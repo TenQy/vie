@@ -39,17 +39,7 @@ class FinancesHomeScreen extends ConsumerWidget {
 
     return Scaffold(
       backgroundColor: Colors.transparent,
-      appBar: AppHeader(
-        title: 'Vie · Finanzas',
-        subtitle: 'Control local de tus cuentas y gastos',
-        actions: [
-          IconButton(
-            tooltip: 'Agregar cuenta',
-            onPressed: () => showAccountFormSheet(context),
-            icon: const Icon(LucideIcons.plusCircle, color: AppColors.primary),
-          ),
-        ],
-      ),
+      appBar: const AppHeader(title: 'Finanzas'),
       body: accounts.isEmpty
           ? EmptyState(
               icon: LucideIcons.wallet,

@@ -45,10 +45,7 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen> {
 
     return Scaffold(
       backgroundColor: Colors.transparent,
-      appBar: const AppHeader(
-        title: 'Movimientos',
-        subtitle: 'Historial mensual agrupado por día',
-      ),
+      appBar: const AppHeader(title: 'Movimientos'),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(16, 8, 16, 96),
         children: [

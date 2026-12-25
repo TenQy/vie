@@ -28,10 +28,7 @@ class AccountsScreen extends ConsumerWidget {
 
     return Scaffold(
       backgroundColor: Colors.transparent,
-      appBar: const AppHeader(
-        title: 'Cuentas y apartados',
-        subtitle: 'Efectivo, débito, prepago y crédito',
-      ),
+      appBar: const AppHeader(title: 'Cuentas'),
       body: accounts.isEmpty
           ? EmptyState(
               icon: LucideIcons.landmark,

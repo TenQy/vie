@@ -8,7 +8,7 @@
 
 Orden vertical pensado para entender tu situación en **2 segundos**:
 
-1. **Header minimalista:** saludo corto o título `Finanzas`, botón de **ojito de privacidad** (oculta/muestra todos los montos) y botón `+` rápido para agregar cuenta.
+1. **Header minimalista:** transparente, solo el título `Finanzas` (sin `"Vie ·"`, sin subtítulo de relleno y sin botón `+` duplicado).
 2. **Hero de Balance (`BalanceHeroCard`):**
    - Degradado oscuro azul profundo con brillo sutil en la esquina superior derecha.
    - Etiqueta `Disponible libre` + cifra gigante con `MoneyText` (decimales tenues).

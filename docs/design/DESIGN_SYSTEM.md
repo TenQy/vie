@@ -52,6 +52,7 @@
 - **Radio de botones / inputs:** `14px`
 - **Radio de pills / barra inferior flotante:** `28px` / `999px`
 - **Barra de navegación inferior:** flotante estilo *pill* en la parte inferior con fondo translúcido/oscuro y acción primaria central (`+`) integrada (evita tapar el último elemento de las listas con un FAB flotante en la esquina).
+- **Headers (`AppHeader`):** transparentes sin borde inferior ni fondo sólido para que el fondo hielo fluya hasta arriba. Títulos cortos de una sola palabra (`Finanzas`, `Cuentas`, `Movimientos`), **sin subtítulos de relleno** ni prefijos `"Vie · ..."`.
 
 ---
 
@@ -74,4 +75,5 @@ La marca personal de **Vie** gira en torno al hielo, los cristales y el frío li
 - *2026-12-24:* Se acuerda mantener un diseño general para toda la app e ir documentándolo aquí en cada iteración.
 - *2026-12-24:* Decimales pequeños y tenues en `MoneyText` + números tabulares.
 - *2026-12-24:* Colores de banco/cuenta usados como acento sutil (Nu morado, MP azul/celeste, Urbani verde, Efectivo esmeralda).
-- *2026-12-24:* Se define la identidad de marca **"Hielo / Escarcha"**; se inicia probando **únicamente** el fondo con **facetas de cristal** (`IceBackground`).
+- *2026-12-24:* Se define la identidad de marca **"Hielo / Escarcha"**; aprobado fondo `iceCaustics` + facetas sutiles (`IceBackground`).
+- *2026-12-24:* Headers minimalistas y transparentes (sin borde ni fondo sólido), títulos de una palabra (`Finanzas`, `Cuentas`, `Movimientos`), cero subtítulos de relleno y sin `+` duplicado en el header.

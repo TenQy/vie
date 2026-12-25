@@ -18,30 +18,41 @@ class AppHeader extends StatelessWidget implements PreferredSizeWidget {
   });
 
   @override
-  Size get preferredSize => Size.fromHeight(subtitle != null ? 70 : 60);
+  Size get preferredSize => Size.fromHeight(subtitle != null ? 68 : 58);
 
   @override
   Widget build(BuildContext context) {
     return AppBar(
-      backgroundColor: AppColors.surface,
+      backgroundColor: Colors.transparent,
+      surfaceTintColor: Colors.transparent,
       elevation: 0,
       scrolledUnderElevation: 0,
       centerTitle: centerTitle,
+      titleSpacing: leading == null ? 20 : 4,
       leading: leading,
       title: _buildTitle(),
-      actions: actions,
-      shape: const Border(
-        bottom: BorderSide(color: AppColors.border, width: 1),
-      ),
+      actions: actions == null
+          ? null
+          : [
+              ...actions!,
+              const SizedBox(width: 8),
+            ],
     );
   }
 
   Widget _buildTitle() {
+    final titleWidget = Text(
+      title,
+      style: AppTypography.displayMedium.copyWith(
+        fontSize: 26,
+        fontWeight: FontWeight.w700,
+        letterSpacing: -0.5,
+        color: AppColors.textPrimary,
+      ),
+    );
+
     if (subtitle == null) {
-      return Text(
-        title,
-        style: AppTypography.displayMedium.copyWith(fontSize: 24),
-      );
+      return titleWidget;
     }
 
     return Column(
@@ -49,14 +60,13 @@ class AppHeader extends StatelessWidget implements PreferredSizeWidget {
           centerTitle ? CrossAxisAlignment.center : CrossAxisAlignment.start,
       mainAxisSize: MainAxisSize.min,
       children: [
-        Text(
-          title,
-          style: AppTypography.titleLarge,
-        ),
+        titleWidget,
         const SizedBox(height: 2),
         Text(
           subtitle!,
-          style: AppTypography.bodyMedium,
+          style: AppTypography.bodyMedium.copyWith(
+            color: AppColors.textMuted,
+          ),
         ),
       ],
     );
