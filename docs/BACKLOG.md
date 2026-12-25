@@ -16,4 +16,9 @@
 
 ## Módulo de Finanzas (`finances`)
 
-*(Las ideas futuras de funcionalidad y UX se irán anotando aquí conforme probemos la app).*
+- [ ] **Inversiones y acciones (futura versión):**
+  - Soporte para instrumentos como **CETES**, **GBM** y acciones (rendimiento, aportaciones, valor actual separado del gasto).
+- [ ] **Configuración avanzada de Tarjeta de Crédito (post-creación):**
+  - Ajustar deuda/usado actual, **fecha de corte** y **fecha de pago** (calcular una a partir de la otra y permitir editarla manualmente).
+- [ ] **UI agrupada por Banco / Institución en `Cuentas`:**
+  - Mostrar dentro de cada cuenta bancaria (`Nu`, `Mercado Pago`) su saldo libre, tarjetas de crédito ligadas (`parentAccountId`) y apartados.

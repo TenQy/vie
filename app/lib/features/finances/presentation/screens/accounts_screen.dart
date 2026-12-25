@@ -65,6 +65,13 @@ class AccountsScreen extends ConsumerWidget {
                         isCredit: false,
                         accountId: acc.id,
                       ),
+                      onAddCreditCard: acc.type == AccountType.debit
+                          ? () => showAccountFormSheet(
+                                context,
+                                initialType: AccountType.credit,
+                                parentAccountId: acc.id,
+                              )
+                          : null,
                     ),
                   ),
                 const SizedBox(height: 16),

@@ -6,14 +6,18 @@ import '../../domain/entities/transaction_entity.dart';
 
 abstract final class FinancesVisuals {
   static const List<String> colorPaletteHex = [
-    '38BDF8', // Sky
-    '10B981', // Emerald
-    '8B5CF6', // Purple (Nu)
-    'F59E0B', // Amber
-    'EC4899', // Pink
-    'F43F5E', // Rose
-    '0EA5E9', // Blue
-    '64748B', // Slate
+    '9BC7E8', // Hielo pastel (Vie)
+    'B3A4E8', // Morado pastel (Nu)
+    '7BBCE8', // Celeste (Mercado Pago)
+    '6E9BD4', // Azul banco (BBVA / Citibanamex)
+    '8ED4B8', // Menta (Urbani)
+    '96D6A6', // Esmeralda (Efectivo)
+    'E59494', // Coral / Rojo suave (Santander / HSBC)
+    'DC858F', // Carmesí pastel (Banorte)
+    'EBB082', // Naranja suave (Hey / Otros)
+    'E8CE8E', // Ámbar pastel (Oxxo / Spin)
+    'E6B2C6', // Rosa pastel
+    'A7B6C8', // Grafito frío
   ];
 
   static Color parseColor(String hex, {Color fallback = AppColors.primary}) {

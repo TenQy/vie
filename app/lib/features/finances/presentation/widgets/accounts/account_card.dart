@@ -10,6 +10,7 @@ class AccountCard extends StatelessWidget {
   final int pocketsTotalCents;
   final VoidCallback onEdit;
   final VoidCallback onAdjust;
+  final VoidCallback? onAddCreditCard;
 
   const AccountCard({
     super.key,
@@ -17,6 +18,7 @@ class AccountCard extends StatelessWidget {
     this.pocketsTotalCents = 0,
     required this.onEdit,
     required this.onAdjust,
+    this.onAddCreditCard,
   });
 
   @override
@@ -74,11 +76,17 @@ class AccountCard extends StatelessWidget {
             color: AppColors.surfaceElevated,
             onSelected: (v) {
               if (v == 'adjust') onAdjust();
+              if (v == 'add_credit') onAddCreditCard?.call();
               if (v == 'edit') onEdit();
             },
-            itemBuilder: (_) => const [
-              PopupMenuItem(value: 'adjust', child: Text('Ajustar saldo')),
-              PopupMenuItem(value: 'edit', child: Text('Editar')),
+            itemBuilder: (_) => [
+              const PopupMenuItem(value: 'adjust', child: Text('Ajustar saldo')),
+              if (onAddCreditCard != null)
+                const PopupMenuItem(
+                  value: 'add_credit',
+                  child: Text('Agregar tarjeta de crédito'),
+                ),
+              const PopupMenuItem(value: 'edit', child: Text('Editar')),
             ],
           ),
         ],

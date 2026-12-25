@@ -59,6 +59,16 @@ Diseñado estilo fintech para registrar un movimiento en **2–3 segundos**:
 
 ---
 
-## 5. Notas / Ajustes Pendientes tras Prueba en Teléfono
+## 5. Modal de Nueva / Editar Cuenta (`account_form_sheet.dart`)
+
+- **Sheet de cristal helado** (`BackdropFilter` blur + degradado ahumado + borde superior fino + handle centrado).
+- **Vista previa en vivo (`AccountPreviewCard`)** mostrando icono, nombre, tipo, `MoneyText` y barra de uso si es crédito.
+- **Selector de tipo por píldoras (`AccountTypeChips`)**: `Efectivo`, `Débito`, `Prepago`, `Crédito` (sin dropdown).
+- **Paleta pastel** (`#9BC7E8`, `#B3A4E8`, `#83C5E8`, `#8ED4B8`, `#96D6A6`, `#E6B2C6`, `#E8C89B`, `#A7B6C8`).
+- **Botón principal** en cápsula degradada hielo pastel (`#CDE5F7` → `#8ABBE0`), más opción de **Archivar cuenta** con confirmación al editar.
+
+---
+
+## 6. Notas / Ajustes Pendientes tras Prueba en Teléfono
 
 *(Iremos anotando aquí todo lo que te agrade o no te agrade al probarla).*

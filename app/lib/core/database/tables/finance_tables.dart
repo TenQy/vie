@@ -8,6 +8,8 @@ class FinanceAccounts extends Table {
   /// For non-credit accounts: available liquid balance (excluding pockets).
   /// For credit accounts: current used amount / debt owed.
   IntColumn get balanceCents => integer().withDefault(const Constant(0))();
+  /// Optional parent bank account id (used to group credit cards under a bank).
+  TextColumn get parentAccountId => text().nullable()();
   /// Credit limit in cents (only meaningful when type == 'credit').
   IntColumn get creditLimitCents => integer().nullable()();
   TextColumn get colorHex => text().withDefault(const Constant('38BDF8'))();

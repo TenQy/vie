@@ -3087,6 +3087,17 @@ class $FinanceAccountsTable extends FinanceAccounts
     requiredDuringInsert: false,
     defaultValue: const Constant(0),
   );
+  static const VerificationMeta _parentAccountIdMeta = const VerificationMeta(
+    'parentAccountId',
+  );
+  @override
+  late final GeneratedColumn<String> parentAccountId = GeneratedColumn<String>(
+    'parent_account_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
   static const VerificationMeta _creditLimitCentsMeta = const VerificationMeta(
     'creditLimitCents',
   );
@@ -3191,6 +3202,7 @@ class $FinanceAccountsTable extends FinanceAccounts
     name,
     type,
     balanceCents,
+    parentAccountId,
     creditLimitCents,
     colorHex,
     iconKey,
@@ -3239,6 +3251,15 @@ class $FinanceAccountsTable extends FinanceAccounts
         balanceCents.isAcceptableOrUnknown(
           data['balance_cents']!,
           _balanceCentsMeta,
+        ),
+      );
+    }
+    if (data.containsKey('parent_account_id')) {
+      context.handle(
+        _parentAccountIdMeta,
+        parentAccountId.isAcceptableOrUnknown(
+          data['parent_account_id']!,
+          _parentAccountIdMeta,
         ),
       );
     }
@@ -3318,6 +3339,10 @@ class $FinanceAccountsTable extends FinanceAccounts
         DriftSqlType.int,
         data['${effectivePrefix}balance_cents'],
       )!,
+      parentAccountId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}parent_account_id'],
+      ),
       creditLimitCents: attachedDatabase.typeMapping.read(
         DriftSqlType.int,
         data['${effectivePrefix}credit_limit_cents'],
@@ -3370,6 +3395,9 @@ class FinanceAccount extends DataClass implements Insertable<FinanceAccount> {
   /// For credit accounts: current used amount / debt owed.
   final int balanceCents;
 
+  /// Optional parent bank account id (used to group credit cards under a bank).
+  final String? parentAccountId;
+
   /// Credit limit in cents (only meaningful when type == 'credit').
   final int? creditLimitCents;
   final String colorHex;
@@ -3384,6 +3412,7 @@ class FinanceAccount extends DataClass implements Insertable<FinanceAccount> {
     required this.name,
     required this.type,
     required this.balanceCents,
+    this.parentAccountId,
     this.creditLimitCents,
     required this.colorHex,
     required this.iconKey,
@@ -3400,6 +3429,9 @@ class FinanceAccount extends DataClass implements Insertable<FinanceAccount> {
     map['name'] = Variable<String>(name);
     map['type'] = Variable<String>(type);
     map['balance_cents'] = Variable<int>(balanceCents);
+    if (!nullToAbsent || parentAccountId != null) {
+      map['parent_account_id'] = Variable<String>(parentAccountId);
+    }
     if (!nullToAbsent || creditLimitCents != null) {
       map['credit_limit_cents'] = Variable<int>(creditLimitCents);
     }
@@ -3419,6 +3451,9 @@ class FinanceAccount extends DataClass implements Insertable<FinanceAccount> {
       name: Value(name),
       type: Value(type),
       balanceCents: Value(balanceCents),
+      parentAccountId: parentAccountId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(parentAccountId),
       creditLimitCents: creditLimitCents == null && nullToAbsent
           ? const Value.absent()
           : Value(creditLimitCents),
@@ -3442,6 +3477,7 @@ class FinanceAccount extends DataClass implements Insertable<FinanceAccount> {
       name: serializer.fromJson<String>(json['name']),
       type: serializer.fromJson<String>(json['type']),
       balanceCents: serializer.fromJson<int>(json['balanceCents']),
+      parentAccountId: serializer.fromJson<String?>(json['parentAccountId']),
       creditLimitCents: serializer.fromJson<int?>(json['creditLimitCents']),
       colorHex: serializer.fromJson<String>(json['colorHex']),
       iconKey: serializer.fromJson<String>(json['iconKey']),
@@ -3460,6 +3496,7 @@ class FinanceAccount extends DataClass implements Insertable<FinanceAccount> {
       'name': serializer.toJson<String>(name),
       'type': serializer.toJson<String>(type),
       'balanceCents': serializer.toJson<int>(balanceCents),
+      'parentAccountId': serializer.toJson<String?>(parentAccountId),
       'creditLimitCents': serializer.toJson<int?>(creditLimitCents),
       'colorHex': serializer.toJson<String>(colorHex),
       'iconKey': serializer.toJson<String>(iconKey),
@@ -3476,6 +3513,7 @@ class FinanceAccount extends DataClass implements Insertable<FinanceAccount> {
     String? name,
     String? type,
     int? balanceCents,
+    Value<String?> parentAccountId = const Value.absent(),
     Value<int?> creditLimitCents = const Value.absent(),
     String? colorHex,
     String? iconKey,
@@ -3489,6 +3527,9 @@ class FinanceAccount extends DataClass implements Insertable<FinanceAccount> {
     name: name ?? this.name,
     type: type ?? this.type,
     balanceCents: balanceCents ?? this.balanceCents,
+    parentAccountId: parentAccountId.present
+        ? parentAccountId.value
+        : this.parentAccountId,
     creditLimitCents: creditLimitCents.present
         ? creditLimitCents.value
         : this.creditLimitCents,
@@ -3508,6 +3549,9 @@ class FinanceAccount extends DataClass implements Insertable<FinanceAccount> {
       balanceCents: data.balanceCents.present
           ? data.balanceCents.value
           : this.balanceCents,
+      parentAccountId: data.parentAccountId.present
+          ? data.parentAccountId.value
+          : this.parentAccountId,
       creditLimitCents: data.creditLimitCents.present
           ? data.creditLimitCents.value
           : this.creditLimitCents,
@@ -3534,6 +3578,7 @@ class FinanceAccount extends DataClass implements Insertable<FinanceAccount> {
           ..write('name: $name, ')
           ..write('type: $type, ')
           ..write('balanceCents: $balanceCents, ')
+          ..write('parentAccountId: $parentAccountId, ')
           ..write('creditLimitCents: $creditLimitCents, ')
           ..write('colorHex: $colorHex, ')
           ..write('iconKey: $iconKey, ')
@@ -3552,6 +3597,7 @@ class FinanceAccount extends DataClass implements Insertable<FinanceAccount> {
     name,
     type,
     balanceCents,
+    parentAccountId,
     creditLimitCents,
     colorHex,
     iconKey,
@@ -3569,6 +3615,7 @@ class FinanceAccount extends DataClass implements Insertable<FinanceAccount> {
           other.name == this.name &&
           other.type == this.type &&
           other.balanceCents == this.balanceCents &&
+          other.parentAccountId == this.parentAccountId &&
           other.creditLimitCents == this.creditLimitCents &&
           other.colorHex == this.colorHex &&
           other.iconKey == this.iconKey &&
@@ -3584,6 +3631,7 @@ class FinanceAccountsCompanion extends UpdateCompanion<FinanceAccount> {
   final Value<String> name;
   final Value<String> type;
   final Value<int> balanceCents;
+  final Value<String?> parentAccountId;
   final Value<int?> creditLimitCents;
   final Value<String> colorHex;
   final Value<String> iconKey;
@@ -3598,6 +3646,7 @@ class FinanceAccountsCompanion extends UpdateCompanion<FinanceAccount> {
     this.name = const Value.absent(),
     this.type = const Value.absent(),
     this.balanceCents = const Value.absent(),
+    this.parentAccountId = const Value.absent(),
     this.creditLimitCents = const Value.absent(),
     this.colorHex = const Value.absent(),
     this.iconKey = const Value.absent(),
@@ -3613,6 +3662,7 @@ class FinanceAccountsCompanion extends UpdateCompanion<FinanceAccount> {
     required String name,
     required String type,
     this.balanceCents = const Value.absent(),
+    this.parentAccountId = const Value.absent(),
     this.creditLimitCents = const Value.absent(),
     this.colorHex = const Value.absent(),
     this.iconKey = const Value.absent(),
@@ -3630,6 +3680,7 @@ class FinanceAccountsCompanion extends UpdateCompanion<FinanceAccount> {
     Expression<String>? name,
     Expression<String>? type,
     Expression<int>? balanceCents,
+    Expression<String>? parentAccountId,
     Expression<int>? creditLimitCents,
     Expression<String>? colorHex,
     Expression<String>? iconKey,
@@ -3645,6 +3696,7 @@ class FinanceAccountsCompanion extends UpdateCompanion<FinanceAccount> {
       if (name != null) 'name': name,
       if (type != null) 'type': type,
       if (balanceCents != null) 'balance_cents': balanceCents,
+      if (parentAccountId != null) 'parent_account_id': parentAccountId,
       if (creditLimitCents != null) 'credit_limit_cents': creditLimitCents,
       if (colorHex != null) 'color_hex': colorHex,
       if (iconKey != null) 'icon_key': iconKey,
@@ -3662,6 +3714,7 @@ class FinanceAccountsCompanion extends UpdateCompanion<FinanceAccount> {
     Value<String>? name,
     Value<String>? type,
     Value<int>? balanceCents,
+    Value<String?>? parentAccountId,
     Value<int?>? creditLimitCents,
     Value<String>? colorHex,
     Value<String>? iconKey,
@@ -3677,6 +3730,7 @@ class FinanceAccountsCompanion extends UpdateCompanion<FinanceAccount> {
       name: name ?? this.name,
       type: type ?? this.type,
       balanceCents: balanceCents ?? this.balanceCents,
+      parentAccountId: parentAccountId ?? this.parentAccountId,
       creditLimitCents: creditLimitCents ?? this.creditLimitCents,
       colorHex: colorHex ?? this.colorHex,
       iconKey: iconKey ?? this.iconKey,
@@ -3703,6 +3757,9 @@ class FinanceAccountsCompanion extends UpdateCompanion<FinanceAccount> {
     }
     if (balanceCents.present) {
       map['balance_cents'] = Variable<int>(balanceCents.value);
+    }
+    if (parentAccountId.present) {
+      map['parent_account_id'] = Variable<String>(parentAccountId.value);
     }
     if (creditLimitCents.present) {
       map['credit_limit_cents'] = Variable<int>(creditLimitCents.value);
@@ -3741,6 +3798,7 @@ class FinanceAccountsCompanion extends UpdateCompanion<FinanceAccount> {
           ..write('name: $name, ')
           ..write('type: $type, ')
           ..write('balanceCents: $balanceCents, ')
+          ..write('parentAccountId: $parentAccountId, ')
           ..write('creditLimitCents: $creditLimitCents, ')
           ..write('colorHex: $colorHex, ')
           ..write('iconKey: $iconKey, ')
@@ -8747,6 +8805,7 @@ typedef $$FinanceAccountsTableCreateCompanionBuilder =
       required String name,
       required String type,
       Value<int> balanceCents,
+      Value<String?> parentAccountId,
       Value<int?> creditLimitCents,
       Value<String> colorHex,
       Value<String> iconKey,
@@ -8763,6 +8822,7 @@ typedef $$FinanceAccountsTableUpdateCompanionBuilder =
       Value<String> name,
       Value<String> type,
       Value<int> balanceCents,
+      Value<String?> parentAccountId,
       Value<int?> creditLimitCents,
       Value<String> colorHex,
       Value<String> iconKey,
@@ -8828,6 +8888,11 @@ class $$FinanceAccountsTableFilterComposer
 
   ColumnFilters<int> get balanceCents => $composableBuilder(
     column: $table.balanceCents,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get parentAccountId => $composableBuilder(
+    column: $table.parentAccountId,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -8926,6 +8991,11 @@ class $$FinanceAccountsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get parentAccountId => $composableBuilder(
+    column: $table.parentAccountId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<int> get creditLimitCents => $composableBuilder(
     column: $table.creditLimitCents,
     builder: (column) => ColumnOrderings(column),
@@ -8987,6 +9057,11 @@ class $$FinanceAccountsTableAnnotationComposer
 
   GeneratedColumn<int> get balanceCents => $composableBuilder(
     column: $table.balanceCents,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get parentAccountId => $composableBuilder(
+    column: $table.parentAccountId,
     builder: (column) => column,
   );
 
@@ -9082,6 +9157,7 @@ class $$FinanceAccountsTableTableManager
                 Value<String> name = const Value.absent(),
                 Value<String> type = const Value.absent(),
                 Value<int> balanceCents = const Value.absent(),
+                Value<String?> parentAccountId = const Value.absent(),
                 Value<int?> creditLimitCents = const Value.absent(),
                 Value<String> colorHex = const Value.absent(),
                 Value<String> iconKey = const Value.absent(),
@@ -9096,6 +9172,7 @@ class $$FinanceAccountsTableTableManager
                 name: name,
                 type: type,
                 balanceCents: balanceCents,
+                parentAccountId: parentAccountId,
                 creditLimitCents: creditLimitCents,
                 colorHex: colorHex,
                 iconKey: iconKey,
@@ -9112,6 +9189,7 @@ class $$FinanceAccountsTableTableManager
                 required String name,
                 required String type,
                 Value<int> balanceCents = const Value.absent(),
+                Value<String?> parentAccountId = const Value.absent(),
                 Value<int?> creditLimitCents = const Value.absent(),
                 Value<String> colorHex = const Value.absent(),
                 Value<String> iconKey = const Value.absent(),
@@ -9126,6 +9204,7 @@ class $$FinanceAccountsTableTableManager
                 name: name,
                 type: type,
                 balanceCents: balanceCents,
+                parentAccountId: parentAccountId,
                 creditLimitCents: creditLimitCents,
                 colorHex: colorHex,
                 iconKey: iconKey,

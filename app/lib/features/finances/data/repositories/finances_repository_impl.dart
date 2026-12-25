@@ -30,16 +30,41 @@ class FinancesRepositoryImpl implements FinancesRepository {
   @override
   Future<void> ensureDefaultCategories() async {
     final existing = await _db.select(_db.financeCategories).get();
-    if (existing.isNotEmpty) return;
+    if (existing.isEmpty) {
+      final defaults = buildDefaultCategories(DateTime.now());
+      await _db.batch((batch) {
+        batch.insertAll(
+          _db.financeCategories,
+          defaults.map((c) => c.toCompanion()).toList(),
+          mode: InsertMode.insertOrIgnore,
+        );
+      });
+    }
+    await _ensureDefaultCashAccount();
+  }
 
-    final defaults = buildDefaultCategories(DateTime.now());
-    await _db.batch((batch) {
-      batch.insertAll(
-        _db.financeCategories,
-        defaults.map((c) => c.toCompanion()).toList(),
-        mode: InsertMode.insertOrIgnore,
-      );
-    });
+  /// Ensures a single default Cash ("Efectivo") account exists.
+  Future<void> _ensureDefaultCashAccount() async {
+    final existingCash = await (_db.select(_db.financeAccounts)
+          ..where((t) => t.type.equals(AccountType.cash.value)))
+        .get();
+    if (existingCash.isNotEmpty) return;
+
+    final now = DateTime.now();
+    await _db.into(_db.financeAccounts).insert(
+          AccountEntity(
+            id: 'acc_cash_default',
+            name: 'Efectivo',
+            type: AccountType.cash,
+            balanceCents: 0,
+            colorHex: '96D6A6',
+            iconKey: 'banknote',
+            orderIndex: -1,
+            createdAt: now,
+            updatedAt: now,
+          ).toCompanion(),
+          mode: InsertMode.insertOrIgnore,
+        );
   }
 
   @override

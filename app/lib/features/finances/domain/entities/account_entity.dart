@@ -1,6 +1,6 @@
 enum AccountType {
   cash('cash', 'Efectivo'),
-  debit('debit', 'Débito'),
+  debit('debit', 'Bancaria'),
   prepaid('prepaid', 'Prepago'),
   credit('credit', 'Crédito');
 
@@ -10,6 +10,7 @@ enum AccountType {
   const AccountType(this.value, this.label);
 
   static AccountType fromValue(String value) {
+    if (value == 'bank') return AccountType.debit;
     return AccountType.values.firstWhere(
       (t) => t.value == value,
       orElse: () => AccountType.debit,
@@ -21,6 +22,8 @@ class AccountEntity {
   final String id;
   final String name;
   final AccountType type;
+  /// Optional parent bank account id (groups credit cards inside a bank).
+  final String? parentAccountId;
   /// For non-credit: free liquid balance (excluding pockets).
   /// For credit: current used amount / debt owed.
   final int balanceCents;
@@ -37,9 +40,10 @@ class AccountEntity {
     required this.id,
     required this.name,
     required this.type,
+    this.parentAccountId,
     required this.balanceCents,
     this.creditLimitCents,
-    this.colorHex = '38BDF8',
+    this.colorHex = '7BBCE8',
     this.iconKey = 'wallet',
     this.isArchived = false,
     this.orderIndex = 0,
@@ -68,6 +72,7 @@ class AccountEntity {
     String? id,
     String? name,
     AccountType? type,
+    String? parentAccountId,
     int? balanceCents,
     int? creditLimitCents,
     String? colorHex,
@@ -82,6 +87,7 @@ class AccountEntity {
       id: id ?? this.id,
       name: name ?? this.name,
       type: type ?? this.type,
+      parentAccountId: parentAccountId ?? this.parentAccountId,
       balanceCents: balanceCents ?? this.balanceCents,
       creditLimitCents: creditLimitCents ?? this.creditLimitCents,
       colorHex: colorHex ?? this.colorHex,

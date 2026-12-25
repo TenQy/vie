@@ -5,6 +5,7 @@ import '../../../../core/theme/theme.dart';
 import '../../../../core/utils/money_formatter.dart';
 import '../../../../core/widgets/app_header.dart';
 import '../../../../core/widgets/empty_state.dart';
+import '../../domain/entities/account_entity.dart';
 import '../../domain/entities/quick_template_entity.dart';
 import '../controllers/finances_providers.dart';
 import '../providers/finances_repository_provider.dart';
@@ -37,15 +38,22 @@ class FinancesHomeScreen extends ConsumerWidget {
 
     final recent = transactions.take(8).toList();
 
+    final onlyEmptyDefaultCash = accounts.isEmpty ||
+        (accounts.every(
+              (a) => a.type == AccountType.cash && a.balanceCents == 0,
+            ) &&
+            transactions.isEmpty &&
+            pockets.isEmpty);
+
     return Scaffold(
       backgroundColor: Colors.transparent,
       appBar: const AppHeader(title: 'Finanzas'),
-      body: accounts.isEmpty
+      body: onlyEmptyDefaultCash
           ? EmptyState(
               icon: LucideIcons.wallet,
-              title: 'Sin cuentas todavía',
+              title: 'Agrega tus cuentas',
               description:
-                  'Agrega tu efectivo, tarjetas o apartados para empezar.',
+                  'Efectivo ya está listo por defecto. Añade tus cuentas bancarias o prepago.',
               actionLabel: 'Agregar cuenta',
               actionIcon: LucideIcons.plus,
               onAction: () => showAccountFormSheet(context),
