@@ -38,6 +38,7 @@ class TransactionEndpointFields extends StatelessWidget {
           EndpointPickerField(
             label: isPayment ? 'Pagar desde' : 'Origen',
             value: source,
+            showCreditAvailable: true,
             onTap: onPickSource,
           ),
         ],

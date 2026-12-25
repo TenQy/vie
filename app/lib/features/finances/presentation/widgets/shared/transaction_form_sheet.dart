@@ -12,6 +12,7 @@ import '../../../../../core/widgets/ice_bottom_sheet.dart';
 import '../../../../../core/widgets/ice_confirm_dialog.dart';
 import '../../../../../core/widgets/ice_date_picker_panel.dart';
 import '../../../../../core/widgets/ice_primary_button.dart';
+import '../../../domain/entities/balance_check.dart';
 import '../../../domain/entities/category_entity.dart';
 import '../../../domain/entities/transaction_entity.dart';
 import '../../controllers/finances_providers.dart';
@@ -86,6 +87,7 @@ class _TransactionFormSheetState extends ConsumerState<_TransactionFormSheet> {
     _amountCtrl = TextEditingController(
       text: e == null ? '' : MoneyFormatter.toEditableText(e.amountCents),
     );
+    _amountCtrl.addListener(_onAmountChanged);
     _titleCtrl = TextEditingController(text: e?.title ?? '');
     _notesCtrl = TextEditingController(text: e?.notes ?? '');
     _showNotes = (e?.notes?.trim().isNotEmpty ?? false);
@@ -93,8 +95,11 @@ class _TransactionFormSheetState extends ConsumerState<_TransactionFormSheet> {
     _occurredAt = e?.occurredAt ?? DateTime.now();
   }
 
+  void _onAmountChanged() => setState(() => _error = null);
+
   @override
   void dispose() {
+    _amountCtrl.removeListener(_onAmountChanged);
     _amountCtrl.dispose();
     _titleCtrl.dispose();
     _notesCtrl.dispose();
@@ -142,6 +147,7 @@ class _TransactionFormSheetState extends ConsumerState<_TransactionFormSheet> {
             title: isPayment ? 'Pagar desde' : 'Elegir origen',
             options: sourceOptions,
             selectedKey: _source?.key,
+            showCreditAvailable: true,
             onSelect: (v) => setState(() {
               _source = v;
               _pickerMode = _PickerMode.none;
@@ -187,6 +193,7 @@ class _TransactionFormSheetState extends ConsumerState<_TransactionFormSheet> {
 
   Widget _buildForm(List<CategoryEntity> allCats, {required bool canSwap}) {
     final accent = FinancesVisuals.colorForTransactionType(_type);
+    final balanceWarning = _evaluateBalance();
     return Column(
       key: const ValueKey('tx_form'),
       mainAxisSize: MainAxisSize.min,
@@ -233,6 +240,13 @@ class _TransactionFormSheetState extends ConsumerState<_TransactionFormSheet> {
           const SizedBox(height: 14),
         ],
         _HeroAmountField(controller: _amountCtrl, accent: accent),
+        if (balanceWarning != null && balanceWarning.isInsufficient) ...[
+          const SizedBox(height: 8),
+          _BalanceWarningPill(
+            result: balanceWarning,
+            sourceLabel: _source?.label ?? 'esta cuenta',
+          ),
+        ],
         const SizedBox(height: 12),
         Row(
           children: [
@@ -385,6 +399,28 @@ class _TransactionFormSheetState extends ConsumerState<_TransactionFormSheet> {
         _source?.key == _destination?.key) {
       return setState(() => _error = 'Origen y destino deben ser distintos.');
     }
+    final balanceCheck = _evaluateBalance();
+    if (balanceCheck != null && balanceCheck.isInsufficient) {
+      final sourceName = _source?.label ?? 'la cuenta elegida';
+      final shortfall = MoneyFormatter.format(
+        balanceCheck.shortfallCents,
+        compactZeroDecimals: true,
+      );
+      final title = balanceCheck.isCreditLimit
+          ? 'Límite de crédito excedido'
+          : 'Saldo insuficiente';
+      final message = balanceCheck.isCreditLimit
+          ? 'Este cargo supera tu crédito disponible en $sourceName por $shortfall. ¿Guardar de todos modos?'
+          : 'Te faltan $shortfall en $sourceName para este movimiento. ¿Guardar de todos modos?';
+      final proceed = await showIceConfirmDialog(
+        context,
+        title: title,
+        message: message,
+        confirmLabel: 'Guardar igual',
+        icon: LucideIcons.triangleAlert,
+      );
+      if (!proceed) return;
+    }
     final now = DateTime.now();
     final tx = TransactionEntity(
       id: widget.existing?.id ?? const Uuid().v4(),
@@ -410,6 +446,26 @@ class _TransactionFormSheetState extends ConsumerState<_TransactionFormSheet> {
       await repo.updateTransaction(tx);
     }
     if (mounted) Navigator.of(context).pop();
+  }
+
+  BalanceCheckResult? _evaluateBalance() {
+    if (!_type.needsSource || _source == null) return null;
+    final cents = MoneyFormatter.parseToCents(_amountCtrl.text);
+    if (cents == null || cents <= 0) return null;
+    final e = widget.existing;
+    final existingSourceKey = e == null || !e.type.needsSource
+        ? null
+        : (e.sourcePocketId != null
+            ? 'pkt:${e.sourcePocketId}'
+            : (e.sourceAccountId != null ? 'acc:${e.sourceAccountId}' : null));
+    final refunded = existingSourceKey == _source!.key ? e!.amountCents : 0;
+    return checkOutgoingBalance(
+      amountCents: cents,
+      balanceCents: _source!.balanceCents,
+      creditLimitCents: _source!.creditLimitCents,
+      isCredit: _source!.isCredit,
+      refundedPreviousCents: refunded,
+    );
   }
 
   Future<void> _confirmDelete() async {
@@ -502,6 +558,48 @@ class _HeroAmountField extends StatelessWidget {
           ),
         ],
       ),
+    );
+  }
+}
+
+class _BalanceWarningPill extends StatelessWidget {
+  final BalanceCheckResult result;
+  final String sourceLabel;
+
+  const _BalanceWarningPill({
+    required this.result,
+    required this.sourceLabel,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final shortfall = MoneyFormatter.format(
+      result.shortfallCents,
+      compactZeroDecimals: true,
+    );
+    final text = result.isCreditLimit
+        ? 'Excede tu crédito disponible por $shortfall'
+        : 'Te faltan $shortfall en $sourceLabel';
+    return Row(
+      children: [
+        const Icon(
+          LucideIcons.triangleAlert,
+          size: 13,
+          color: AppColors.iceDebtAmber,
+        ),
+        const SizedBox(width: 6),
+        Expanded(
+          child: Text(
+            text,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: AppTypography.labelSmall.copyWith(
+              fontSize: 11.5,
+              color: AppColors.iceDebtAmber,
+            ),
+          ),
+        ),
+      ],
     );
   }
 }

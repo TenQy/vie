@@ -5,7 +5,9 @@ import '../../../../core/theme/theme.dart';
 import '../../../../core/utils/money_formatter.dart';
 import '../../../../core/widgets/app_header.dart';
 import '../../../../core/widgets/empty_state.dart';
+import '../../../../core/widgets/ice_confirm_dialog.dart';
 import '../../domain/entities/account_entity.dart';
+import '../../domain/entities/balance_check.dart';
 import '../../domain/entities/quick_template_entity.dart';
 import '../controllers/finances_providers.dart';
 import '../providers/finances_repository_provider.dart';
@@ -130,6 +132,55 @@ class FinancesHomeScreen extends ConsumerWidget {
     WidgetRef ref,
     QuickTemplateEntity template,
   ) async {
+    if (template.sourcePocketId != null || template.sourceAccountId != null) {
+      final accounts =
+          ref.read(financeAccountsProvider).valueOrNull ?? const [];
+      final pockets = ref.read(financePocketsProvider).valueOrNull ?? const [];
+      final pocket = template.sourcePocketId == null
+          ? null
+          : pockets
+              .where((p) => p.id == template.sourcePocketId)
+              .firstOrNull;
+      final account = template.sourceAccountId == null
+          ? null
+          : accounts
+              .where((a) => a.id == template.sourceAccountId)
+              .firstOrNull;
+      final check = pocket != null
+          ? checkOutgoingBalance(
+              amountCents: template.amountCents,
+              balanceCents: pocket.balanceCents,
+              isCredit: false,
+            )
+          : (account != null
+              ? checkOutgoingBalance(
+                  amountCents: template.amountCents,
+                  balanceCents: account.balanceCents,
+                  creditLimitCents: account.creditLimitCents,
+                  isCredit: account.isCredit,
+                )
+              : null);
+      if (check != null && check.isInsufficient) {
+        final name = pocket?.name ?? account?.name ?? 'tu cuenta';
+        final shortfall = MoneyFormatter.format(
+          check.shortfallCents,
+          compactZeroDecimals: true,
+        );
+        final proceed = await showIceConfirmDialog(
+          context,
+          title: check.isCreditLimit
+              ? 'Límite de crédito excedido'
+              : 'Saldo insuficiente',
+          message: check.isCreditLimit
+              ? '"${template.title}" supera el crédito disponible en $name por $shortfall. ¿Registrar igual?'
+              : 'Te faltan $shortfall en $name para "${template.title}". ¿Registrar igual?',
+          confirmLabel: 'Registrar igual',
+          icon: LucideIcons.triangleAlert,
+        );
+        if (!proceed) return;
+      }
+    }
+
     await ref.read(financesRepositoryProvider).executeQuickTemplate(template);
     if (!context.mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(

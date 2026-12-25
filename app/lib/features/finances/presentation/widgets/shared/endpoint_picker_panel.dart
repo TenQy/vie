@@ -11,12 +11,14 @@ class EndpointPickerField extends StatelessWidget {
   final String label;
   final MoneyEndpoint? value;
   final VoidCallback onTap;
+  final bool showCreditAvailable;
 
   const EndpointPickerField({
     super.key,
     required this.label,
     required this.value,
     required this.onTap,
+    this.showCreditAvailable = false,
   });
 
   @override
@@ -80,16 +82,9 @@ class EndpointPickerField extends StatelessWidget {
             ),
             if (selected != null) ...[
               const SizedBox(width: 8),
-              MoneyText(
-                selected.balanceCents,
-                compactZeroDecimals: true,
-                style: AppTypography.labelSmall.copyWith(
-                  fontSize: 12,
-                  fontWeight: FontWeight.w600,
-                  color: selected.isCredit
-                      ? AppColors.iceDebtAmber
-                      : AppColors.iceTextSoft,
-                ),
+              _EndpointAmountText(
+                endpoint: selected,
+                showCreditAvailable: showCreditAvailable,
               ),
             ],
             const SizedBox(width: 6),
@@ -112,6 +107,7 @@ class EndpointPickerPanel extends StatelessWidget {
   final String? selectedKey;
   final ValueChanged<MoneyEndpoint> onSelect;
   final VoidCallback onBack;
+  final bool showCreditAvailable;
 
   const EndpointPickerPanel({
     super.key,
@@ -120,6 +116,7 @@ class EndpointPickerPanel extends StatelessWidget {
     required this.selectedKey,
     required this.onSelect,
     required this.onBack,
+    this.showCreditAvailable = false,
   });
 
   @override
@@ -196,6 +193,7 @@ class EndpointPickerPanel extends StatelessWidget {
                         child: _EndpointRow(
                           option: option,
                           isSelected: option.key == selectedKey,
+                          showCreditAvailable: showCreditAvailable,
                           onTap: () {
                             HapticFeedback.selectionClick();
                             onSelect(option);
@@ -215,11 +213,13 @@ class EndpointPickerPanel extends StatelessWidget {
 class _EndpointRow extends StatelessWidget {
   final MoneyEndpoint option;
   final bool isSelected;
+  final bool showCreditAvailable;
   final VoidCallback onTap;
 
   const _EndpointRow({
     required this.option,
     required this.isSelected,
+    required this.showCreditAvailable,
     required this.onTap,
   });
 
@@ -264,19 +264,44 @@ class _EndpointRow extends StatelessWidget {
               ),
             ),
             const SizedBox(width: 8),
-            MoneyText(
-              option.balanceCents,
-              compactZeroDecimals: true,
-              style: AppTypography.labelSmall.copyWith(
-                fontSize: 12,
-                fontWeight: FontWeight.w600,
-                color: option.isCredit
-                    ? AppColors.iceDebtAmber
-                    : AppColors.iceTextSoft,
-              ),
+            _EndpointAmountText(
+              endpoint: option,
+              showCreditAvailable: showCreditAvailable,
             ),
           ],
         ),
+      ),
+    );
+  }
+}
+
+class _EndpointAmountText extends StatelessWidget {
+  final MoneyEndpoint endpoint;
+  final bool showCreditAvailable;
+
+  const _EndpointAmountText({
+    required this.endpoint,
+    required this.showCreditAvailable,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final useAvailable = showCreditAvailable &&
+        endpoint.isCredit &&
+        endpoint.creditLimitCents != null;
+    final amount = useAvailable ? endpoint.availableCents : endpoint.balanceCents;
+    final color = useAvailable
+        ? (amount <= 0 ? AppColors.iceCoral : AppColors.iceTextSoft)
+        : (endpoint.isCredit ? AppColors.iceDebtAmber : AppColors.iceTextSoft);
+
+    return MoneyText(
+      amount,
+      prefix: useAvailable ? 'Disp. ' : '',
+      compactZeroDecimals: true,
+      style: AppTypography.labelSmall.copyWith(
+        fontSize: 12,
+        fontWeight: FontWeight.w600,
+        color: color,
       ),
     );
   }

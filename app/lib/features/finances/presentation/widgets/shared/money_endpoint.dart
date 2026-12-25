@@ -17,6 +17,7 @@ class MoneyEndpoint {
   final bool isCredit;
   final bool isPrepaid;
   final int balanceCents;
+  final int? creditLimitCents;
 
   const MoneyEndpoint({
     required this.accountId,
@@ -29,11 +30,16 @@ class MoneyEndpoint {
     required this.isCredit,
     this.isPrepaid = false,
     required this.balanceCents,
+    this.creditLimitCents,
   });
 
   String get key => pocketId == null ? 'acc:$accountId' : 'pkt:$pocketId';
 
   bool get isPocket => pocketId != null;
+
+  int get availableCents => isCredit && creditLimitCents != null
+      ? creditLimitCents! - balanceCents
+      : balanceCents;
 
   @override
   bool operator ==(Object other) =>
@@ -84,6 +90,7 @@ class MoneyEndpoint {
           isCredit: account.isCredit,
           isPrepaid: account.isPrepaid,
           balanceCents: account.balanceCents,
+          creditLimitCents: account.creditLimitCents,
         ),
       );
 
