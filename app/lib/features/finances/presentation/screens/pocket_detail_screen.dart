@@ -1,0 +1,283 @@
+import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:material_ui/material_ui.dart';
+import '../../../../core/theme/theme.dart';
+import '../../../../core/widgets/app_header.dart';
+import '../../../../core/widgets/ice_background.dart';
+import '../../../../core/widgets/ice_confirm_dialog.dart';
+import '../../../../core/widgets/money_text.dart';
+import '../../domain/entities/pocket_entity.dart';
+import '../controllers/finances_providers.dart';
+import '../providers/finances_repository_provider.dart';
+import '../utils/finances_visuals.dart';
+import '../widgets/accounts/account_detail_actions.dart';
+import '../widgets/accounts/account_glass_surface.dart';
+import '../widgets/accounts/adjust_balance_sheet.dart';
+import '../widgets/accounts/credit_backing_toggle.dart';
+import '../widgets/accounts/pocket_form_sheet.dart';
+import '../widgets/shared/transaction_form_sheet.dart';
+import '../widgets/shared/transaction_tile.dart';
+
+/// Dedicated screen to view and manage a single pocket without stacked sheets.
+class PocketDetailScreen extends ConsumerWidget {
+  final String pocketId;
+
+  const PocketDetailScreen({super.key, required this.pocketId});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final pockets = ref.watch(financePocketsProvider).valueOrNull ?? const [];
+    final accounts = ref.watch(financeAccountsProvider).valueOrNull ?? const [];
+    final allTx = ref.watch(financeTransactionsProvider).valueOrNull ?? const [];
+    final categories =
+        ref.watch(financeCategoriesProvider).valueOrNull ?? const [];
+
+    final pocket = pockets.where((p) => p.id == pocketId).firstOrNull;
+    if (pocket == null) {
+      return IceBackground(
+        child: Scaffold(
+          backgroundColor: Colors.transparent,
+          appBar: AppHeader(title: 'Apartado', leading: _backButton(context)),
+          body: const Center(child: Text('Apartado no encontrado o archivado.')),
+        ),
+      );
+    }
+
+    final parentName = accounts
+            .where((a) => a.id == pocket.accountId)
+            .firstOrNull
+            ?.name ??
+        'Cuenta';
+    final accent = FinancesVisuals.parseColor(pocket.colorHex);
+    final recentTx = allTx
+        .where((t) =>
+            t.sourcePocketId == pocket.id ||
+            t.destinationPocketId == pocket.id)
+        .take(20)
+        .toList();
+
+    return IceBackground(
+      child: Scaffold(
+        backgroundColor: Colors.transparent,
+        appBar: AppHeader(
+          title: pocket.name,
+          leading: _backButton(context),
+          actions: [
+            IceArchiveAction(
+              tooltip: 'Archivar apartado',
+              onTap: () => _confirmArchive(context, ref, pocket),
+            ),
+            const SizedBox(width: 6),
+          ],
+        ),
+        body: ListView(
+          padding: const EdgeInsets.fromLTRB(16, 6, 16, 40),
+          children: [
+            _PocketHeroCard(
+              pocket: pocket,
+              parentName: parentName,
+              accent: accent,
+            ),
+            const SizedBox(height: 14),
+            AccountDetailActions(
+              items: [
+                DetailActionItem(
+                  icon: LucideIcons.slidersHorizontal,
+                  label: 'Ajustar saldo',
+                  accent: accent,
+                  onTap: () => showAdjustBalanceSheet(
+                    context,
+                    title: pocket.name,
+                    currentBalanceCents: pocket.balanceCents,
+                    isCredit: false,
+                    pocketId: pocket.id,
+                  ),
+                ),
+                DetailActionItem(
+                  icon: LucideIcons.pencil,
+                  label: 'Modificar',
+                  accent: AppColors.iceBlue,
+                  onTap: () => showPocketFormSheet(
+                    context,
+                    existing: pocket,
+                    showArchive: false,
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 16),
+            CreditBackingCard(
+              value: pocket.isCreditBacking,
+              onChanged: (next) => _toggleCreditBacking(ref, pocket, next),
+            ),
+            const SizedBox(height: 22),
+            Text(
+              'Movimientos',
+              style: AppTypography.titleMedium.copyWith(
+                color: AppColors.iceTextPrimary,
+              ),
+            ),
+            const SizedBox(height: 8),
+            if (recentTx.isEmpty)
+              Text(
+                'Sin movimientos registrados en este apartado.',
+                style: AppTypography.bodyMedium,
+              )
+            else
+              for (final tx in recentTx)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 8),
+                  child: TransactionTile(
+                    transaction: tx,
+                    accounts: accounts,
+                    pockets: pockets,
+                    categories: categories,
+                    onTap: () =>
+                        showTransactionFormSheet(context, existing: tx),
+                  ),
+                ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _backButton(BuildContext context) {
+    return IconButton(
+      tooltip: 'Volver',
+      onPressed: () => Navigator.of(context).pop(),
+      icon: const Icon(
+        LucideIcons.chevronLeft,
+        color: AppColors.iceTextSoft,
+      ),
+    );
+  }
+
+  Future<void> _toggleCreditBacking(
+    WidgetRef ref,
+    PocketEntity pocket,
+    bool next,
+  ) async {
+    HapticFeedback.selectionClick();
+    await ref.read(financesRepositoryProvider).savePocket(
+          pocket.copyWith(isCreditBacking: next, updatedAt: DateTime.now()),
+        );
+  }
+
+  Future<void> _confirmArchive(
+    BuildContext context,
+    WidgetRef ref,
+    PocketEntity pocket,
+  ) async {
+    final ok = await showIceConfirmDialog(
+      context,
+      title: 'Archivar apartado',
+      message:
+          '¿Archivar "${pocket.name}"? Su saldo dejará de sumarse en Apartados.',
+      confirmLabel: 'Archivar',
+    );
+    if (!ok) return;
+    await ref.read(financesRepositoryProvider).archivePocket(pocket.id);
+    if (context.mounted) Navigator.of(context).pop();
+  }
+}
+
+class _PocketHeroCard extends StatelessWidget {
+  final PocketEntity pocket;
+  final String parentName;
+  final Color accent;
+
+  const _PocketHeroCard({
+    required this.pocket,
+    required this.parentName,
+    required this.accent,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final progress = pocket.goalProgress;
+    final goal = pocket.goalCents;
+    final remaining = goal == null ? null : goal - pocket.balanceCents;
+
+    return AccountGlassSurface(
+      accent: accent,
+      watermarkIcon: FinancesVisuals.iconForKey(pocket.iconKey),
+      borderRadius: 24,
+      gradientStrength: 0.24,
+      padding: const EdgeInsets.all(20),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Container(
+                width: 7,
+                height: 7,
+                decoration: BoxDecoration(color: accent, shape: BoxShape.circle),
+              ),
+              const SizedBox(width: 7),
+              Expanded(
+                child: Text(
+                  pocket.isCreditBacking
+                      ? '$parentName · Respaldo TDC'
+                      : parentName,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: AppTypography.labelSmall.copyWith(color: accent),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 6),
+          MoneyText(
+            pocket.balanceCents,
+            style: AppTypography.moneyHero.copyWith(
+              color: AppColors.iceTextPrimary,
+            ),
+          ),
+          if (progress != null && goal != null) ...[
+            const SizedBox(height: 14),
+            ClipRRect(
+              borderRadius: BorderRadius.circular(4),
+              child: LinearProgressIndicator(
+                value: progress,
+                minHeight: 5,
+                backgroundColor: Colors.white.withValues(alpha: 0.08),
+                valueColor: AlwaysStoppedAnimation<Color>(accent),
+              ),
+            ),
+            const SizedBox(height: 8),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                MoneyText(
+                  goal,
+                  prefix: 'Meta ',
+                  compactZeroDecimals: true,
+                  style: AppTypography.labelSmall.copyWith(
+                    color: AppColors.iceTextSoft,
+                  ),
+                ),
+                if (remaining != null && remaining > 0)
+                  MoneyText(
+                    remaining,
+                    prefix: 'Faltan ',
+                    compactZeroDecimals: true,
+                    style: AppTypography.labelSmall.copyWith(
+                      color: AppColors.iceTextMuted,
+                    ),
+                  )
+                else
+                  Text(
+                    'Meta alcanzada',
+                    style: AppTypography.labelSmall.copyWith(color: accent),
+                  ),
+              ],
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+}

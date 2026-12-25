@@ -1,4 +1,3 @@
-import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 import '../../../../../core/theme/theme.dart';
 import '../../../../../core/widgets/money_text.dart';
@@ -6,19 +5,17 @@ import '../../../domain/entities/pocket_entity.dart';
 import '../../utils/finances_visuals.dart';
 import 'account_glass_surface.dart';
 
-/// Glass pocket card with blended watermark icon and no overflow menu.
+/// Glass pocket card with blended watermark icon navigating to pocket detail.
 class PocketCard extends StatelessWidget {
   final PocketEntity pocket;
   final String parentAccountName;
-  final VoidCallback onEdit;
-  final VoidCallback onAdjust;
+  final VoidCallback onTap;
 
   const PocketCard({
     super.key,
     required this.pocket,
     required this.parentAccountName,
-    required this.onEdit,
-    required this.onAdjust,
+    required this.onTap,
   });
 
   @override
@@ -30,12 +27,12 @@ class PocketCard extends StatelessWidget {
         : parentAccountName;
 
     return GestureDetector(
-      onTap: onEdit,
+      onTap: onTap,
       child: AccountGlassSurface(
         accent: accent,
         watermarkIcon: FinancesVisuals.iconForKey(pocket.iconKey),
         gradientStrength: 0.18,
-        padding: const EdgeInsets.fromLTRB(18, 14, 14, 14),
+        padding: const EdgeInsets.fromLTRB(18, 14, 16, 14),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
@@ -87,25 +84,6 @@ class PocketCard extends StatelessWidget {
                     fontSize: 18,
                     fontWeight: FontWeight.w700,
                     color: AppColors.iceTextPrimary,
-                  ),
-                ),
-                const SizedBox(width: 8),
-                GestureDetector(
-                  onTap: onAdjust,
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 9,
-                      vertical: 5,
-                    ),
-                    decoration: BoxDecoration(
-                      color: Colors.white.withValues(alpha: 0.06),
-                      borderRadius: BorderRadius.circular(999),
-                    ),
-                    child: const Icon(
-                      LucideIcons.slidersHorizontal,
-                      size: 13,
-                      color: AppColors.iceTextSoft,
-                    ),
                   ),
                 ),
               ],

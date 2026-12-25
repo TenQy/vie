@@ -20,6 +20,7 @@ import '../widgets/accounts/pocket_card.dart';
 import '../widgets/accounts/pocket_form_sheet.dart';
 import '../widgets/shared/transaction_form_sheet.dart';
 import '../widgets/shared/transaction_tile.dart';
+import 'pocket_detail_screen.dart';
 
 class AccountDetailScreen extends ConsumerWidget {
   final String accountId;
@@ -186,15 +187,7 @@ class AccountDetailScreen extends ConsumerWidget {
                               .firstOrNull
                               ?.name ??
                           account.name,
-                      onEdit: () =>
-                          showPocketFormSheet(context, existing: pocket),
-                      onAdjust: () => showAdjustBalanceSheet(
-                        context,
-                        title: pocket.name,
-                        currentBalanceCents: pocket.balanceCents,
-                        isCredit: false,
-                        pocketId: pocket.id,
-                      ),
+                      onTap: () => _openPocketDetail(context, pocket.id),
                     ),
                   ),
             ],
@@ -245,6 +238,14 @@ class AccountDetailScreen extends ConsumerWidget {
     Navigator.of(context).push(
       MaterialPageRoute<void>(
         builder: (_) => AccountDetailScreen(accountId: id),
+      ),
+    );
+  }
+
+  void _openPocketDetail(BuildContext context, String id) {
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => PocketDetailScreen(pocketId: id),
       ),
     );
   }
