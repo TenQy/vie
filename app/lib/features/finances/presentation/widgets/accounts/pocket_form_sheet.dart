@@ -13,6 +13,7 @@ import '../../../domain/entities/account_entity.dart';
 import '../../../domain/entities/pocket_entity.dart';
 import '../../controllers/finances_providers.dart';
 import '../../providers/finances_repository_provider.dart';
+import '../../utils/finances_visuals.dart';
 import 'credit_backing_toggle.dart';
 import 'pocket_icon_picker.dart';
 
@@ -63,6 +64,7 @@ class _PocketFormSheetState extends ConsumerState<_PocketFormSheet> {
   bool _isCreditBacking = false;
   late String _iconKey;
   late String _colorHex;
+  bool _showingIcons = false;
   String? _error;
 
   @override
@@ -107,7 +109,35 @@ class _PocketFormSheetState extends ConsumerState<_PocketFormSheet> {
       _accountId = candidates.first.id;
     }
 
-    return _buildForm(candidates);
+    return AnimatedSwitcher(
+      duration: const Duration(milliseconds: 240),
+      switchInCurve: Curves.easeOutCubic,
+      switchOutCurve: Curves.easeInCubic,
+      child: _showingIcons
+          ? PocketIconPalettePanel(
+              key: const ValueKey('pocket_icons'),
+              selectedKey: _iconKey,
+              onSelect: (option) {
+                _selectIcon(option);
+                setState(() => _showingIcons = false);
+              },
+              onBack: () => setState(() => _showingIcons = false),
+            )
+          : _buildForm(candidates),
+    );
+  }
+
+  void _selectIcon(PocketIconOption option) {
+    setState(() {
+      final wasShield = _iconKey == 'shield';
+      _iconKey = option.key;
+      _colorHex = option.colorHex;
+      if (option.key == 'shield') {
+        _isCreditBacking = true;
+      } else if (wasShield) {
+        _isCreditBacking = false;
+      }
+    });
   }
 
   Widget _buildForm(List<AccountEntity> candidates) {
@@ -210,13 +240,12 @@ class _PocketFormSheetState extends ConsumerState<_PocketFormSheet> {
         const SizedBox(height: 14),
         Text('Icono', style: AppTypography.labelSmall),
         const SizedBox(height: 10),
-        PocketIconPicker(
+        PocketIconRow(
           selectedKey: _iconKey,
-          onSelect: (option) {
-            setState(() {
-              _iconKey = option.key;
-              _colorHex = option.colorHex;
-            });
+          onSelect: _selectIcon,
+          onOpenMore: () {
+            FocusScope.of(context).unfocus();
+            setState(() => _showingIcons = true);
           },
         ),
         if (_error != null) ...[

@@ -100,27 +100,26 @@ class AccountDetailScreen extends ConsumerWidget {
         : AccountDetailActions(items: actionItems);
 
     final useTabbedLayout = account.isInstitution && canHavePockets;
+    final topPadding = MediaQuery.paddingOf(context).top + 58;
 
     return IceBackground(
-      child: Scaffold(
-        backgroundColor: Colors.transparent,
-        appBar: AppHeader(
-          title: account.name,
-          leading: _backButton(context),
-          actions: [
-            IconButton(
-              tooltip: 'Editar',
-              onPressed: () => _openEdit(context, accounts, account),
-              icon: const Icon(
-                LucideIcons.pencil,
-                size: 19,
-                color: AppColors.iceTextSoft,
-              ),
+      child: IceScrollHeaderScaffold(
+        title: account.name,
+        leading: _backButton(context),
+        actions: [
+          IconButton(
+            tooltip: 'Editar',
+            onPressed: () => _openEdit(context, accounts, account),
+            icon: const Icon(
+              LucideIcons.pencil,
+              size: 19,
+              color: AppColors.iceTextSoft,
             ),
-          ],
-        ),
+          ),
+        ],
         body: useTabbedLayout
             ? _InstitutionTabbedBody(
+                topPadding: topPadding,
                 account: account,
                 accent: accent,
                 hero: hero,
@@ -137,7 +136,7 @@ class AccountDetailScreen extends ConsumerWidget {
                 defaultPocketOwnerId: defaultPocketOwnerId,
               )
             : ListView(
-                padding: const EdgeInsets.fromLTRB(16, 6, 16, 40),
+                padding: EdgeInsets.fromLTRB(16, topPadding + 6, 16, 40),
                 children: [
                   hero,
                   if (actions != null) ...[
@@ -217,9 +216,19 @@ class AccountDetailScreen extends ConsumerWidget {
     if (account.isCredit) {
       return [
         DetailActionItem(
+          icon: LucideIcons.shoppingBag,
+          label: 'Compra',
+          accent: accent,
+          onTap: () => showTransactionFormSheet(
+            context,
+            initialType: TransactionType.expense,
+            preselectedSourceAccountId: account.id,
+          ),
+        ),
+        DetailActionItem(
           icon: LucideIcons.arrowDownLeft,
           label: 'Pagar',
-          accent: accent,
+          accent: AppColors.success,
           onTap: () => showTransactionFormSheet(
             context,
             initialType: TransactionType.creditPayment,
@@ -228,7 +237,7 @@ class AccountDetailScreen extends ConsumerWidget {
         ),
         DetailActionItem(
           icon: LucideIcons.slidersHorizontal,
-          label: 'Ajustar deuda',
+          label: 'Ajustar',
           accent: AppColors.warning,
           onTap: () => showAdjustBalanceSheet(
             context,
@@ -241,10 +250,21 @@ class AccountDetailScreen extends ConsumerWidget {
       ];
     }
     return [
+      if (account.isDebit || account.isCash)
+        DetailActionItem(
+          icon: LucideIcons.arrowLeftRight,
+          label: 'Transferir',
+          accent: accent,
+          onTap: () => showTransactionFormSheet(
+            context,
+            initialType: TransactionType.transfer,
+            preselectedSourceAccountId: account.id,
+          ),
+        ),
       DetailActionItem(
         icon: LucideIcons.slidersHorizontal,
         label: 'Ajustar saldo',
-        accent: accent,
+        accent: account.isPrepaid ? accent : AppColors.iceBlue,
         onTap: () => showAdjustBalanceSheet(
           context,
           title: account.name,
@@ -258,6 +278,7 @@ class AccountDetailScreen extends ConsumerWidget {
 }
 
 class _InstitutionTabbedBody extends StatefulWidget {
+  final double topPadding;
   final AccountEntity account;
   final Color accent;
   final Widget hero;
@@ -274,6 +295,7 @@ class _InstitutionTabbedBody extends StatefulWidget {
   final String defaultPocketOwnerId;
 
   const _InstitutionTabbedBody({
+    required this.topPadding,
     required this.account,
     required this.accent,
     required this.hero,
@@ -316,7 +338,7 @@ class _InstitutionTabbedBodyState extends State<_InstitutionTabbedBody>
       headerSliverBuilder: (_, _) => [
         SliverToBoxAdapter(
           child: Padding(
-            padding: const EdgeInsets.fromLTRB(16, 6, 16, 8),
+            padding: EdgeInsets.fromLTRB(16, widget.topPadding + 6, 16, 8),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [

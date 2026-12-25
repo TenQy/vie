@@ -3109,6 +3109,28 @@ class $FinanceAccountsTable extends FinanceAccounts
     type: DriftSqlType.int,
     requiredDuringInsert: false,
   );
+  static const VerificationMeta _statementDayMeta = const VerificationMeta(
+    'statementDay',
+  );
+  @override
+  late final GeneratedColumn<int> statementDay = GeneratedColumn<int>(
+    'statement_day',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _paymentDueDayMeta = const VerificationMeta(
+    'paymentDueDay',
+  );
+  @override
+  late final GeneratedColumn<int> paymentDueDay = GeneratedColumn<int>(
+    'payment_due_day',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
   static const VerificationMeta _colorHexMeta = const VerificationMeta(
     'colorHex',
   );
@@ -3204,6 +3226,8 @@ class $FinanceAccountsTable extends FinanceAccounts
     balanceCents,
     parentAccountId,
     creditLimitCents,
+    statementDay,
+    paymentDueDay,
     colorHex,
     iconKey,
     isArchived,
@@ -3269,6 +3293,24 @@ class $FinanceAccountsTable extends FinanceAccounts
         creditLimitCents.isAcceptableOrUnknown(
           data['credit_limit_cents']!,
           _creditLimitCentsMeta,
+        ),
+      );
+    }
+    if (data.containsKey('statement_day')) {
+      context.handle(
+        _statementDayMeta,
+        statementDay.isAcceptableOrUnknown(
+          data['statement_day']!,
+          _statementDayMeta,
+        ),
+      );
+    }
+    if (data.containsKey('payment_due_day')) {
+      context.handle(
+        _paymentDueDayMeta,
+        paymentDueDay.isAcceptableOrUnknown(
+          data['payment_due_day']!,
+          _paymentDueDayMeta,
         ),
       );
     }
@@ -3347,6 +3389,14 @@ class $FinanceAccountsTable extends FinanceAccounts
         DriftSqlType.int,
         data['${effectivePrefix}credit_limit_cents'],
       ),
+      statementDay: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}statement_day'],
+      ),
+      paymentDueDay: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}payment_due_day'],
+      ),
       colorHex: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}color_hex'],
@@ -3400,6 +3450,12 @@ class FinanceAccount extends DataClass implements Insertable<FinanceAccount> {
 
   /// Credit limit in cents (only meaningful when type == 'credit').
   final int? creditLimitCents;
+
+  /// Optional billing statement cut-off day (1..31) for credit cards.
+  final int? statementDay;
+
+  /// Optional payment due day (1..31) for credit cards.
+  final int? paymentDueDay;
   final String colorHex;
   final String iconKey;
   final bool isArchived;
@@ -3414,6 +3470,8 @@ class FinanceAccount extends DataClass implements Insertable<FinanceAccount> {
     required this.balanceCents,
     this.parentAccountId,
     this.creditLimitCents,
+    this.statementDay,
+    this.paymentDueDay,
     required this.colorHex,
     required this.iconKey,
     required this.isArchived,
@@ -3434,6 +3492,12 @@ class FinanceAccount extends DataClass implements Insertable<FinanceAccount> {
     }
     if (!nullToAbsent || creditLimitCents != null) {
       map['credit_limit_cents'] = Variable<int>(creditLimitCents);
+    }
+    if (!nullToAbsent || statementDay != null) {
+      map['statement_day'] = Variable<int>(statementDay);
+    }
+    if (!nullToAbsent || paymentDueDay != null) {
+      map['payment_due_day'] = Variable<int>(paymentDueDay);
     }
     map['color_hex'] = Variable<String>(colorHex);
     map['icon_key'] = Variable<String>(iconKey);
@@ -3457,6 +3521,12 @@ class FinanceAccount extends DataClass implements Insertable<FinanceAccount> {
       creditLimitCents: creditLimitCents == null && nullToAbsent
           ? const Value.absent()
           : Value(creditLimitCents),
+      statementDay: statementDay == null && nullToAbsent
+          ? const Value.absent()
+          : Value(statementDay),
+      paymentDueDay: paymentDueDay == null && nullToAbsent
+          ? const Value.absent()
+          : Value(paymentDueDay),
       colorHex: Value(colorHex),
       iconKey: Value(iconKey),
       isArchived: Value(isArchived),
@@ -3479,6 +3549,8 @@ class FinanceAccount extends DataClass implements Insertable<FinanceAccount> {
       balanceCents: serializer.fromJson<int>(json['balanceCents']),
       parentAccountId: serializer.fromJson<String?>(json['parentAccountId']),
       creditLimitCents: serializer.fromJson<int?>(json['creditLimitCents']),
+      statementDay: serializer.fromJson<int?>(json['statementDay']),
+      paymentDueDay: serializer.fromJson<int?>(json['paymentDueDay']),
       colorHex: serializer.fromJson<String>(json['colorHex']),
       iconKey: serializer.fromJson<String>(json['iconKey']),
       isArchived: serializer.fromJson<bool>(json['isArchived']),
@@ -3498,6 +3570,8 @@ class FinanceAccount extends DataClass implements Insertable<FinanceAccount> {
       'balanceCents': serializer.toJson<int>(balanceCents),
       'parentAccountId': serializer.toJson<String?>(parentAccountId),
       'creditLimitCents': serializer.toJson<int?>(creditLimitCents),
+      'statementDay': serializer.toJson<int?>(statementDay),
+      'paymentDueDay': serializer.toJson<int?>(paymentDueDay),
       'colorHex': serializer.toJson<String>(colorHex),
       'iconKey': serializer.toJson<String>(iconKey),
       'isArchived': serializer.toJson<bool>(isArchived),
@@ -3515,6 +3589,8 @@ class FinanceAccount extends DataClass implements Insertable<FinanceAccount> {
     int? balanceCents,
     Value<String?> parentAccountId = const Value.absent(),
     Value<int?> creditLimitCents = const Value.absent(),
+    Value<int?> statementDay = const Value.absent(),
+    Value<int?> paymentDueDay = const Value.absent(),
     String? colorHex,
     String? iconKey,
     bool? isArchived,
@@ -3533,6 +3609,10 @@ class FinanceAccount extends DataClass implements Insertable<FinanceAccount> {
     creditLimitCents: creditLimitCents.present
         ? creditLimitCents.value
         : this.creditLimitCents,
+    statementDay: statementDay.present ? statementDay.value : this.statementDay,
+    paymentDueDay: paymentDueDay.present
+        ? paymentDueDay.value
+        : this.paymentDueDay,
     colorHex: colorHex ?? this.colorHex,
     iconKey: iconKey ?? this.iconKey,
     isArchived: isArchived ?? this.isArchived,
@@ -3555,6 +3635,12 @@ class FinanceAccount extends DataClass implements Insertable<FinanceAccount> {
       creditLimitCents: data.creditLimitCents.present
           ? data.creditLimitCents.value
           : this.creditLimitCents,
+      statementDay: data.statementDay.present
+          ? data.statementDay.value
+          : this.statementDay,
+      paymentDueDay: data.paymentDueDay.present
+          ? data.paymentDueDay.value
+          : this.paymentDueDay,
       colorHex: data.colorHex.present ? data.colorHex.value : this.colorHex,
       iconKey: data.iconKey.present ? data.iconKey.value : this.iconKey,
       isArchived: data.isArchived.present
@@ -3580,6 +3666,8 @@ class FinanceAccount extends DataClass implements Insertable<FinanceAccount> {
           ..write('balanceCents: $balanceCents, ')
           ..write('parentAccountId: $parentAccountId, ')
           ..write('creditLimitCents: $creditLimitCents, ')
+          ..write('statementDay: $statementDay, ')
+          ..write('paymentDueDay: $paymentDueDay, ')
           ..write('colorHex: $colorHex, ')
           ..write('iconKey: $iconKey, ')
           ..write('isArchived: $isArchived, ')
@@ -3599,6 +3687,8 @@ class FinanceAccount extends DataClass implements Insertable<FinanceAccount> {
     balanceCents,
     parentAccountId,
     creditLimitCents,
+    statementDay,
+    paymentDueDay,
     colorHex,
     iconKey,
     isArchived,
@@ -3617,6 +3707,8 @@ class FinanceAccount extends DataClass implements Insertable<FinanceAccount> {
           other.balanceCents == this.balanceCents &&
           other.parentAccountId == this.parentAccountId &&
           other.creditLimitCents == this.creditLimitCents &&
+          other.statementDay == this.statementDay &&
+          other.paymentDueDay == this.paymentDueDay &&
           other.colorHex == this.colorHex &&
           other.iconKey == this.iconKey &&
           other.isArchived == this.isArchived &&
@@ -3633,6 +3725,8 @@ class FinanceAccountsCompanion extends UpdateCompanion<FinanceAccount> {
   final Value<int> balanceCents;
   final Value<String?> parentAccountId;
   final Value<int?> creditLimitCents;
+  final Value<int?> statementDay;
+  final Value<int?> paymentDueDay;
   final Value<String> colorHex;
   final Value<String> iconKey;
   final Value<bool> isArchived;
@@ -3648,6 +3742,8 @@ class FinanceAccountsCompanion extends UpdateCompanion<FinanceAccount> {
     this.balanceCents = const Value.absent(),
     this.parentAccountId = const Value.absent(),
     this.creditLimitCents = const Value.absent(),
+    this.statementDay = const Value.absent(),
+    this.paymentDueDay = const Value.absent(),
     this.colorHex = const Value.absent(),
     this.iconKey = const Value.absent(),
     this.isArchived = const Value.absent(),
@@ -3664,6 +3760,8 @@ class FinanceAccountsCompanion extends UpdateCompanion<FinanceAccount> {
     this.balanceCents = const Value.absent(),
     this.parentAccountId = const Value.absent(),
     this.creditLimitCents = const Value.absent(),
+    this.statementDay = const Value.absent(),
+    this.paymentDueDay = const Value.absent(),
     this.colorHex = const Value.absent(),
     this.iconKey = const Value.absent(),
     this.isArchived = const Value.absent(),
@@ -3682,6 +3780,8 @@ class FinanceAccountsCompanion extends UpdateCompanion<FinanceAccount> {
     Expression<int>? balanceCents,
     Expression<String>? parentAccountId,
     Expression<int>? creditLimitCents,
+    Expression<int>? statementDay,
+    Expression<int>? paymentDueDay,
     Expression<String>? colorHex,
     Expression<String>? iconKey,
     Expression<bool>? isArchived,
@@ -3698,6 +3798,8 @@ class FinanceAccountsCompanion extends UpdateCompanion<FinanceAccount> {
       if (balanceCents != null) 'balance_cents': balanceCents,
       if (parentAccountId != null) 'parent_account_id': parentAccountId,
       if (creditLimitCents != null) 'credit_limit_cents': creditLimitCents,
+      if (statementDay != null) 'statement_day': statementDay,
+      if (paymentDueDay != null) 'payment_due_day': paymentDueDay,
       if (colorHex != null) 'color_hex': colorHex,
       if (iconKey != null) 'icon_key': iconKey,
       if (isArchived != null) 'is_archived': isArchived,
@@ -3716,6 +3818,8 @@ class FinanceAccountsCompanion extends UpdateCompanion<FinanceAccount> {
     Value<int>? balanceCents,
     Value<String?>? parentAccountId,
     Value<int?>? creditLimitCents,
+    Value<int?>? statementDay,
+    Value<int?>? paymentDueDay,
     Value<String>? colorHex,
     Value<String>? iconKey,
     Value<bool>? isArchived,
@@ -3732,6 +3836,8 @@ class FinanceAccountsCompanion extends UpdateCompanion<FinanceAccount> {
       balanceCents: balanceCents ?? this.balanceCents,
       parentAccountId: parentAccountId ?? this.parentAccountId,
       creditLimitCents: creditLimitCents ?? this.creditLimitCents,
+      statementDay: statementDay ?? this.statementDay,
+      paymentDueDay: paymentDueDay ?? this.paymentDueDay,
       colorHex: colorHex ?? this.colorHex,
       iconKey: iconKey ?? this.iconKey,
       isArchived: isArchived ?? this.isArchived,
@@ -3763,6 +3869,12 @@ class FinanceAccountsCompanion extends UpdateCompanion<FinanceAccount> {
     }
     if (creditLimitCents.present) {
       map['credit_limit_cents'] = Variable<int>(creditLimitCents.value);
+    }
+    if (statementDay.present) {
+      map['statement_day'] = Variable<int>(statementDay.value);
+    }
+    if (paymentDueDay.present) {
+      map['payment_due_day'] = Variable<int>(paymentDueDay.value);
     }
     if (colorHex.present) {
       map['color_hex'] = Variable<String>(colorHex.value);
@@ -3800,6 +3912,8 @@ class FinanceAccountsCompanion extends UpdateCompanion<FinanceAccount> {
           ..write('balanceCents: $balanceCents, ')
           ..write('parentAccountId: $parentAccountId, ')
           ..write('creditLimitCents: $creditLimitCents, ')
+          ..write('statementDay: $statementDay, ')
+          ..write('paymentDueDay: $paymentDueDay, ')
           ..write('colorHex: $colorHex, ')
           ..write('iconKey: $iconKey, ')
           ..write('isArchived: $isArchived, ')
@@ -8853,6 +8967,8 @@ typedef $$FinanceAccountsTableCreateCompanionBuilder =
       Value<int> balanceCents,
       Value<String?> parentAccountId,
       Value<int?> creditLimitCents,
+      Value<int?> statementDay,
+      Value<int?> paymentDueDay,
       Value<String> colorHex,
       Value<String> iconKey,
       Value<bool> isArchived,
@@ -8870,6 +8986,8 @@ typedef $$FinanceAccountsTableUpdateCompanionBuilder =
       Value<int> balanceCents,
       Value<String?> parentAccountId,
       Value<int?> creditLimitCents,
+      Value<int?> statementDay,
+      Value<int?> paymentDueDay,
       Value<String> colorHex,
       Value<String> iconKey,
       Value<bool> isArchived,
@@ -8944,6 +9062,16 @@ class $$FinanceAccountsTableFilterComposer
 
   ColumnFilters<int> get creditLimitCents => $composableBuilder(
     column: $table.creditLimitCents,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get statementDay => $composableBuilder(
+    column: $table.statementDay,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get paymentDueDay => $composableBuilder(
+    column: $table.paymentDueDay,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -9047,6 +9175,16 @@ class $$FinanceAccountsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<int> get statementDay => $composableBuilder(
+    column: $table.statementDay,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get paymentDueDay => $composableBuilder(
+    column: $table.paymentDueDay,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<String> get colorHex => $composableBuilder(
     column: $table.colorHex,
     builder: (column) => ColumnOrderings(column),
@@ -9113,6 +9251,16 @@ class $$FinanceAccountsTableAnnotationComposer
 
   GeneratedColumn<int> get creditLimitCents => $composableBuilder(
     column: $table.creditLimitCents,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get statementDay => $composableBuilder(
+    column: $table.statementDay,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get paymentDueDay => $composableBuilder(
+    column: $table.paymentDueDay,
     builder: (column) => column,
   );
 
@@ -9205,6 +9353,8 @@ class $$FinanceAccountsTableTableManager
                 Value<int> balanceCents = const Value.absent(),
                 Value<String?> parentAccountId = const Value.absent(),
                 Value<int?> creditLimitCents = const Value.absent(),
+                Value<int?> statementDay = const Value.absent(),
+                Value<int?> paymentDueDay = const Value.absent(),
                 Value<String> colorHex = const Value.absent(),
                 Value<String> iconKey = const Value.absent(),
                 Value<bool> isArchived = const Value.absent(),
@@ -9220,6 +9370,8 @@ class $$FinanceAccountsTableTableManager
                 balanceCents: balanceCents,
                 parentAccountId: parentAccountId,
                 creditLimitCents: creditLimitCents,
+                statementDay: statementDay,
+                paymentDueDay: paymentDueDay,
                 colorHex: colorHex,
                 iconKey: iconKey,
                 isArchived: isArchived,
@@ -9237,6 +9389,8 @@ class $$FinanceAccountsTableTableManager
                 Value<int> balanceCents = const Value.absent(),
                 Value<String?> parentAccountId = const Value.absent(),
                 Value<int?> creditLimitCents = const Value.absent(),
+                Value<int?> statementDay = const Value.absent(),
+                Value<int?> paymentDueDay = const Value.absent(),
                 Value<String> colorHex = const Value.absent(),
                 Value<String> iconKey = const Value.absent(),
                 Value<bool> isArchived = const Value.absent(),
@@ -9252,6 +9406,8 @@ class $$FinanceAccountsTableTableManager
                 balanceCents: balanceCents,
                 parentAccountId: parentAccountId,
                 creditLimitCents: creditLimitCents,
+                statementDay: statementDay,
+                paymentDueDay: paymentDueDay,
                 colorHex: colorHex,
                 iconKey: iconKey,
                 isArchived: isArchived,

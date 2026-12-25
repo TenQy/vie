@@ -15,6 +15,8 @@ Future<void> showTransactionFormSheet(
   BuildContext context, {
   TransactionEntity? existing,
   TransactionType initialType = TransactionType.expense,
+  String? preselectedSourceAccountId,
+  String? preselectedSourcePocketId,
   String? preselectedDestinationAccountId,
 }) {
   return showModalBottomSheet<void>(
@@ -27,6 +29,8 @@ Future<void> showTransactionFormSheet(
     builder: (_) => _TransactionFormSheet(
       existing: existing,
       initialType: existing?.type ?? initialType,
+      preselectedSourceAccountId: preselectedSourceAccountId,
+      preselectedSourcePocketId: preselectedSourcePocketId,
       preselectedDestinationAccountId: preselectedDestinationAccountId,
     ),
   );
@@ -35,11 +39,15 @@ Future<void> showTransactionFormSheet(
 class _TransactionFormSheet extends ConsumerStatefulWidget {
   final TransactionEntity? existing;
   final TransactionType initialType;
+  final String? preselectedSourceAccountId;
+  final String? preselectedSourcePocketId;
   final String? preselectedDestinationAccountId;
 
   const _TransactionFormSheet({
     this.existing,
     required this.initialType,
+    this.preselectedSourceAccountId,
+    this.preselectedSourcePocketId,
     this.preselectedDestinationAccountId,
   });
 
@@ -194,6 +202,11 @@ class _TransactionFormSheetState extends ConsumerState<_TransactionFormSheet> {
   void _hydrateEndpoints(List<MoneyEndpoint> all) {
     final e = widget.existing;
     if (e == null) {
+      _source ??= MoneyEndpoint.resolveById(
+        options: all,
+        accountId: widget.preselectedSourceAccountId,
+        pocketId: widget.preselectedSourcePocketId,
+      );
       _destination ??= MoneyEndpoint.resolveById(
         options: all,
         accountId: widget.preselectedDestinationAccountId,

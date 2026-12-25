@@ -26,21 +26,68 @@ class PocketIconOption {
   const PocketIconOption(this.key, this.label, this.colorHex);
 }
 
+class PocketIconGroup {
+  final String title;
+  final List<PocketIconOption> icons;
+
+  const PocketIconGroup(this.title, this.icons);
+}
+
 abstract final class FinancesVisuals {
-  static const List<PocketIconOption> pocketIcons = [
+  static const List<PocketIconOption> quickPocketIcons = [
     PocketIconOption('piggy_bank', 'Ahorro', '8ED4B8'),
-    PocketIconOption('vault', 'Bóveda', '9BC7E8'),
     PocketIconOption('shield', 'Crédito', 'B3A4E8'),
-    PocketIconOption('car', 'Auto', '7E9BB8'),
     PocketIconOption('gift', 'Regalos', 'E6B2C6'),
-    PocketIconOption('love', 'Amor', 'E59494'),
-    PocketIconOption('home', 'Casa', 'EBB082'),
-    PocketIconOption('plane', 'Viaje', '7BBCE8'),
-    PocketIconOption('graduation_cap', 'Estudio', 'A7B8E8'),
-    PocketIconOption('laptop', 'Tech', '86CFD6'),
-    PocketIconOption('shopping_bag', 'Compras', 'E8CE8E'),
+    PocketIconOption('christmas', 'Navidad', '9BC7E8'),
     PocketIconOption('sparkles', 'Meta', '96D6A6'),
   ];
+
+  static const List<PocketIconGroup> pocketIconGroups = [
+    PocketIconGroup('Finanzas y ahorro', [
+      PocketIconOption('piggy_bank', 'Ahorro', '8ED4B8'),
+      PocketIconOption('vault', 'Bóveda', '9BC7E8'),
+      PocketIconOption('shield', 'Crédito', 'B3A4E8'),
+      PocketIconOption('trending_up', 'Inversión', '96D6A6'),
+      PocketIconOption('umbrella', 'Emergencia', 'A7B8E8'),
+    ]),
+    PocketIconGroup('Fechas y personas', [
+      PocketIconOption('christmas', 'Navidad', '9BC7E8'),
+      PocketIconOption('gift', 'Regalos', 'E6B2C6'),
+      PocketIconOption('love', 'Amor', 'E59494'),
+      PocketIconOption('paw_print', 'Mascotas', 'EBB082'),
+      PocketIconOption('baby', 'Familia', 'C99EB2'),
+    ]),
+    PocketIconGroup('Vida diaria y metas', [
+      PocketIconOption('home', 'Casa', 'EBB082'),
+      PocketIconOption('car', 'Auto', '7E9BB8'),
+      PocketIconOption('plane', 'Viaje', '7BBCE8'),
+      PocketIconOption('graduation_cap', 'Estudio', 'A7B8E8'),
+      PocketIconOption('health', 'Salud', 'DC858F'),
+    ]),
+    PocketIconGroup('Gustos y estilo', [
+      PocketIconOption('laptop', 'Tech', '86CFD6'),
+      PocketIconOption('shopping_bag', 'Compras', 'E8CE8E'),
+      PocketIconOption('gamepad', 'Juegos', 'C4A4E0'),
+      PocketIconOption('music', 'Música', 'D6A0CE'),
+      PocketIconOption('sparkles', 'Meta', '96D6A6'),
+    ]),
+    PocketIconGroup('Otros', [
+      PocketIconOption('utensils', 'Comida', 'EBB082'),
+      PocketIconOption('coffee', 'Salidas', 'E8CE8E'),
+      PocketIconOption('shirt', 'Ropa', 'B3A4E8'),
+      PocketIconOption('dumbbell', 'Gym', '8ED4B8'),
+      PocketIconOption('wrench', 'Taller', 'A7B6C8'),
+    ]),
+  ];
+
+  static final List<PocketIconOption> pocketIcons = [
+    for (final group in pocketIconGroups) ...group.icons,
+  ];
+
+  static PocketIconOption pocketIconByKey(String key) {
+    return pocketIcons.where((i) => i.key == key).firstOrNull ??
+        quickPocketIcons.first;
+  }
 
   static const List<FinanceColorGroup> colorGroups = [
     FinanceColorGroup('Fríos', [
@@ -106,6 +153,17 @@ abstract final class FinancesVisuals {
       'repeat' => LucideIcons.repeat,
       'gift' => LucideIcons.gift,
       'love' => LucideIcons.heart,
+      'christmas' => LucideIcons.snowflake,
+      'health' => LucideIcons.heartPulse,
+      'trending_up' => LucideIcons.trendingUp,
+      'umbrella' => LucideIcons.umbrella,
+      'paw_print' => LucideIcons.pawPrint,
+      'baby' => LucideIcons.baby,
+      'music' => LucideIcons.music,
+      'coffee' => LucideIcons.coffee,
+      'shirt' => LucideIcons.shirt,
+      'dumbbell' => LucideIcons.dumbbell,
+      'wrench' => LucideIcons.wrench,
       'gamepad' => LucideIcons.gamepad2,
       'heart' => LucideIcons.heartPulse,
       'briefcase' => LucideIcons.briefcase,

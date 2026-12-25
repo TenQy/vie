@@ -30,6 +30,10 @@ class AccountEntity {
   /// For institution containers: always 0 (money lives on child cards).
   final int balanceCents;
   final int? creditLimitCents;
+  /// Optional billing statement cut-off day (1..31) for credit cards.
+  final int? statementDay;
+  /// Optional payment due day (1..31) for credit cards.
+  final int? paymentDueDay;
   final String colorHex;
   final String iconKey;
   final bool isArchived;
@@ -45,6 +49,8 @@ class AccountEntity {
     this.parentAccountId,
     required this.balanceCents,
     this.creditLimitCents,
+    this.statementDay,
+    this.paymentDueDay,
     this.colorHex = '7BBCE8',
     this.iconKey = 'wallet',
     this.isArchived = false,
@@ -81,6 +87,8 @@ class AccountEntity {
     String? parentAccountId,
     int? balanceCents,
     int? creditLimitCents,
+    int? statementDay,
+    int? paymentDueDay,
     String? colorHex,
     String? iconKey,
     bool? isArchived,
@@ -96,6 +104,8 @@ class AccountEntity {
       parentAccountId: parentAccountId ?? this.parentAccountId,
       balanceCents: balanceCents ?? this.balanceCents,
       creditLimitCents: creditLimitCents ?? this.creditLimitCents,
+      statementDay: statementDay ?? this.statementDay,
+      paymentDueDay: paymentDueDay ?? this.paymentDueDay,
       colorHex: colorHex ?? this.colorHex,
       iconKey: iconKey ?? this.iconKey,
       isArchived: isArchived ?? this.isArchived,

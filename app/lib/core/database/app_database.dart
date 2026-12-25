@@ -23,14 +23,14 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase([QueryExecutor? executor]) : super(executor ?? _openConnection());
 
   @override
-  int get schemaVersion => 4;
+  int get schemaVersion => 5;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
         onCreate: (m) => m.createAll(),
         onUpgrade: (m, from, to) async {
           if (from < 2) {
-            // createTable uses the latest v4 schema with all columns included.
+            // createTable uses the latest v5 schema with all columns included.
             await m.createTable(financeAccounts);
             await m.createTable(financePockets);
             await m.createTable(financeCategories);
@@ -45,6 +45,10 @@ class AppDatabase extends _$AppDatabase {
             }
             if (from < 4) {
               await m.addColumn(financePockets, financePockets.iconKey);
+            }
+            if (from < 5) {
+              await m.addColumn(financeAccounts, financeAccounts.statementDay);
+              await m.addColumn(financeAccounts, financeAccounts.paymentDueDay);
             }
           }
         },

@@ -8,6 +8,7 @@ import '../../../../core/widgets/ice_background.dart';
 import '../../../../core/widgets/ice_confirm_dialog.dart';
 import '../../../../core/widgets/money_text.dart';
 import '../../domain/entities/pocket_entity.dart';
+import '../../domain/entities/transaction_entity.dart';
 import '../controllers/finances_providers.dart';
 import '../providers/finances_repository_provider.dart';
 import '../utils/finances_visuals.dart';
@@ -57,22 +58,20 @@ class PocketDetailScreen extends ConsumerWidget {
         .take(20)
         .toList();
 
+    final topPadding = MediaQuery.paddingOf(context).top + 58;
     return IceBackground(
-      child: Scaffold(
-        backgroundColor: Colors.transparent,
-        appBar: AppHeader(
-          title: pocket.name,
-          leading: _backButton(context),
-          actions: [
-            IceArchiveAction(
-              tooltip: 'Archivar apartado',
-              onTap: () => _confirmArchive(context, ref, pocket),
-            ),
-            const SizedBox(width: 6),
-          ],
-        ),
+      child: IceScrollHeaderScaffold(
+        title: pocket.name,
+        leading: _backButton(context),
+        actions: [
+          IceArchiveAction(
+            tooltip: 'Archivar apartado',
+            onTap: () => _confirmArchive(context, ref, pocket),
+          ),
+          const SizedBox(width: 6),
+        ],
         body: ListView(
-          padding: const EdgeInsets.fromLTRB(16, 6, 16, 40),
+          padding: EdgeInsets.fromLTRB(16, topPadding + 6, 16, 40),
           children: [
             _PocketHeroCard(
               pocket: pocket,
@@ -83,9 +82,19 @@ class PocketDetailScreen extends ConsumerWidget {
             AccountDetailActions(
               items: [
                 DetailActionItem(
-                  icon: LucideIcons.slidersHorizontal,
-                  label: 'Ajustar saldo',
+                  icon: LucideIcons.arrowLeftRight,
+                  label: 'Mover',
                   accent: accent,
+                  onTap: () => showTransactionFormSheet(
+                    context,
+                    initialType: TransactionType.transfer,
+                    preselectedSourcePocketId: pocket.id,
+                  ),
+                ),
+                DetailActionItem(
+                  icon: LucideIcons.slidersHorizontal,
+                  label: 'Ajustar',
+                  accent: AppColors.iceBlue,
                   onTap: () => showAdjustBalanceSheet(
                     context,
                     title: pocket.name,
@@ -96,8 +105,8 @@ class PocketDetailScreen extends ConsumerWidget {
                 ),
                 DetailActionItem(
                   icon: LucideIcons.pencil,
-                  label: 'Modificar',
-                  accent: AppColors.iceBlue,
+                  label: 'Editar',
+                  accent: AppColors.iceTextMuted,
                   onTap: () => showPocketFormSheet(
                     context,
                     existing: pocket,

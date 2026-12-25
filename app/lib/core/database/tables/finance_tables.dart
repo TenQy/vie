@@ -12,6 +12,10 @@ class FinanceAccounts extends Table {
   TextColumn get parentAccountId => text().nullable()();
   /// Credit limit in cents (only meaningful when type == 'credit').
   IntColumn get creditLimitCents => integer().nullable()();
+  /// Optional billing statement cut-off day (1..31) for credit cards.
+  IntColumn get statementDay => integer().nullable()();
+  /// Optional payment due day (1..31) for credit cards.
+  IntColumn get paymentDueDay => integer().nullable()();
   TextColumn get colorHex => text().withDefault(const Constant('38BDF8'))();
   TextColumn get iconKey => text().withDefault(const Constant('wallet'))();
   BoolColumn get isArchived => boolean().withDefault(const Constant(false))();

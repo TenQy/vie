@@ -35,9 +35,10 @@ class AccountsScreen extends ConsumerWidget {
         .where((a) => a.isCredit && !institutionIds.contains(a.parentAccountId))
         .toList();
 
-    return Scaffold(
-      backgroundColor: Colors.transparent,
-      appBar: const AppHeader(title: 'Cuentas'),
+    final topPadding = MediaQuery.paddingOf(context).top + 58;
+
+    return IceScrollHeaderScaffold(
+      title: 'Cuentas',
       body: accounts.isEmpty
           ? EmptyState(
               icon: LucideIcons.creditCard,
@@ -49,7 +50,7 @@ class AccountsScreen extends ConsumerWidget {
               onAction: () => _createAccount(context),
             )
           : ListView(
-              padding: const EdgeInsets.fromLTRB(16, 6, 16, 112),
+              padding: EdgeInsets.fromLTRB(16, topPadding + 6, 16, 112),
               children: [
                 for (final acc in primaryAccounts) ...[
                   _buildAccountTile(context, acc, accounts, pockets),

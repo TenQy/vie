@@ -18,9 +18,10 @@
 
 - [ ] **Inversiones y acciones (futura versión):**
   - Soporte para instrumentos como **CETES**, **GBM** y acciones (rendimiento, aportaciones, valor actual separado del gasto).
-- [ ] **Configuración avanzada de Tarjeta de Crédito (post-creación):**
-  - Ajustar deuda/usado actual, **fecha de corte** y **fecha de pago** (calcular una a partir de la otra y permitir editarla manualmente).
-- [x] **Pantalla dedicada por cuenta (`AccountDetailScreen`):**
-  - Reemplazado el menú `⋮` por toque directo a `AccountDetailScreen` con modelo contenedor `Banco / App` → `Tarjetas` (`Débito` / `Crédito`) → `Apartados` (solo si hay débito o en `Efectivo`).
-- [x] **UI agrupada por Banco / Institución en `Cuentas`:**
-  - Mostrar dentro de cada cuenta bancaria (`Nu`, `Mercado Pago`) su saldo libre, tarjetas de crédito ligadas (`parentAccountId`) y apartados.
+- [ ] **Compras a meses (MSI / con intereses) en Tarjeta de Crédito:**
+  - Permitir registrar compras con monto total, número de meses, modalidad MSI o con intereses y proyección mensual de cargos.
+- [ ] **Notificaciones de corte y pago de TDC:**
+  - Recordatorios locales antes de la **fecha de corte** y de la **fecha de pago** configuradas en cada tarjeta de crédito.
+- [x] **Configuración de fechas de corte y pago en TDC (base):**
+  - `statementDay` y `paymentDueDay` (1–31) opcionales en `FinanceAccounts` (Drift v5), editables en `card_form_sheet.dart` y visibles en `AccountDetailHero`.
+

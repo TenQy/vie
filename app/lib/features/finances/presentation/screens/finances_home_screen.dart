@@ -45,9 +45,10 @@ class FinancesHomeScreen extends ConsumerWidget {
             transactions.isEmpty &&
             pockets.isEmpty);
 
-    return Scaffold(
-      backgroundColor: Colors.transparent,
-      appBar: const AppHeader(title: 'Finanzas'),
+    final topPadding = MediaQuery.paddingOf(context).top + 58;
+
+    return IceScrollHeaderScaffold(
+      title: 'Finanzas',
       body: onlyEmptyDefaultCash
           ? EmptyState(
               icon: LucideIcons.wallet,
@@ -59,7 +60,7 @@ class FinancesHomeScreen extends ConsumerWidget {
               onAction: () => showAccountFormSheet(context),
             )
           : ListView(
-              padding: const EdgeInsets.fromLTRB(16, 8, 16, 96),
+              padding: EdgeInsets.fromLTRB(16, topPadding + 8, 16, 96),
               children: [
                 BalanceHeroCard(summary: summary),
                 const SizedBox(height: 14),

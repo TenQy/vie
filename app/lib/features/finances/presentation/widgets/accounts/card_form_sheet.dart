@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:uuid/uuid.dart';
@@ -56,6 +57,8 @@ class _CardFormSheet extends ConsumerStatefulWidget {
 class _CardFormSheetState extends ConsumerState<_CardFormSheet> {
   late final TextEditingController _nameCtrl;
   late final TextEditingController _amountCtrl;
+  late final TextEditingController _statementDayCtrl;
+  late final TextEditingController _dueDayCtrl;
   late AccountType _type;
   late String _colorHex;
   bool _showingPalette = false;
@@ -76,6 +79,12 @@ class _CardFormSheetState extends ConsumerState<_CardFormSheet> {
             ? MoneyFormatter.toEditableText(e.creditLimitCents ?? 0)
             : MoneyFormatter.toEditableText(e.balanceCents));
     _amountCtrl = TextEditingController(text: initAmt);
+    _statementDayCtrl = TextEditingController(
+      text: e?.statementDay?.toString() ?? '',
+    );
+    _dueDayCtrl = TextEditingController(
+      text: e?.paymentDueDay?.toString() ?? '',
+    );
     _nameCtrl.addListener(_refresh);
     _amountCtrl.addListener(_refresh);
   }
@@ -86,6 +95,8 @@ class _CardFormSheetState extends ConsumerState<_CardFormSheet> {
   void dispose() {
     _nameCtrl.dispose();
     _amountCtrl.dispose();
+    _statementDayCtrl.dispose();
+    _dueDayCtrl.dispose();
     super.dispose();
   }
 
@@ -180,6 +191,43 @@ class _CardFormSheetState extends ConsumerState<_CardFormSheet> {
             prefix: '\$ ',
           ),
         ),
+        if (isCredit) ...[
+          const SizedBox(height: 12),
+          Row(
+            children: [
+              Expanded(
+                child: TextField(
+                  controller: _statementDayCtrl,
+                  keyboardType: TextInputType.number,
+                  inputFormatters: [
+                    FilteringTextInputFormatter.digitsOnly,
+                    LengthLimitingTextInputFormatter(2),
+                  ],
+                  textInputAction: TextInputAction.next,
+                  decoration: iceInputDecoration(
+                    label: 'Día de corte',
+                    hint: 'Ej. 15',
+                  ),
+                ),
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: TextField(
+                  controller: _dueDayCtrl,
+                  keyboardType: TextInputType.number,
+                  inputFormatters: [
+                    FilteringTextInputFormatter.digitsOnly,
+                    LengthLimitingTextInputFormatter(2),
+                  ],
+                  decoration: iceInputDecoration(
+                    label: 'Día de pago',
+                    hint: 'Ej. 5',
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ],
         const SizedBox(height: 16),
         Text('Color', style: AppTypography.labelSmall),
         const SizedBox(height: 10),
@@ -246,6 +294,18 @@ class _CardFormSheetState extends ConsumerState<_CardFormSheet> {
     if (isCredit && amountCents <= 0) {
       return setState(() => _error = 'Ingresa el límite de crédito.');
     }
+    int? statementDay;
+    int? paymentDueDay;
+    if (isCredit) {
+      statementDay = _parseDay(_statementDayCtrl.text);
+      if (_statementDayCtrl.text.trim().isNotEmpty && statementDay == null) {
+        return setState(() => _error = 'El día de corte debe ser del 1 al 31.');
+      }
+      paymentDueDay = _parseDay(_dueDayCtrl.text);
+      if (_dueDayCtrl.text.trim().isNotEmpty && paymentDueDay == null) {
+        return setState(() => _error = 'El día de pago debe ser del 1 al 31.');
+      }
+    }
     final now = DateTime.now();
     await ref.read(financesRepositoryProvider).saveAccount(
           AccountEntity(
@@ -256,6 +316,8 @@ class _CardFormSheetState extends ConsumerState<_CardFormSheet> {
             balanceCents:
                 isCredit ? (widget.existing?.balanceCents ?? 0) : amountCents,
             creditLimitCents: isCredit ? amountCents : null,
+            statementDay: isCredit ? statementDay : null,
+            paymentDueDay: isCredit ? paymentDueDay : null,
             colorHex: _colorHex,
             iconKey: widget.existing?.iconKey ??
                 FinancesVisuals.defaultIconKeyForAccountType(_type),
@@ -265,5 +327,13 @@ class _CardFormSheetState extends ConsumerState<_CardFormSheet> {
           ),
         );
     if (mounted) Navigator.of(context).pop();
+  }
+
+  int? _parseDay(String raw) {
+    final trimmed = raw.trim();
+    if (trimmed.isEmpty) return null;
+    final value = int.tryParse(trimmed);
+    if (value == null || value < 1 || value > 31) return null;
+    return value;
   }
 }

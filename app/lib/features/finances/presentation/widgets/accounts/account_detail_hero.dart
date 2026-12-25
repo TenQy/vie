@@ -78,6 +78,7 @@ class AccountDetailHero extends StatelessWidget {
       );
     }
 
+    final netTotal = debitTotal + pocketsTotal - debtTotal;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -120,6 +121,35 @@ class AccountDetailHero extends StatelessWidget {
               ),
           ],
         ),
+        if (creditCards.isNotEmpty) ...[
+          const SizedBox(height: 12),
+          Container(
+            height: 0.7,
+            color: AppColors.frostMist.withValues(alpha: 0.12),
+          ),
+          const SizedBox(height: 10),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Text(
+                'Total neto',
+                style: AppTypography.labelSmall.copyWith(
+                  color: AppColors.iceTextMuted,
+                ),
+              ),
+              MoneyText(
+                netTotal,
+                compactZeroDecimals: true,
+                style: AppTypography.titleMedium.copyWith(
+                  color: netTotal < 0
+                      ? const Color(0xFFE59494)
+                      : AppColors.iceTextPrimary,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+            ],
+          ),
+        ],
       ],
     );
   }
@@ -174,6 +204,8 @@ class AccountDetailHero extends StatelessWidget {
       limitCents: limit,
       ratio: ratio,
       accent: accent,
+      statementDay: account.statementDay,
+      paymentDueDay: account.paymentDueDay,
     );
   }
 }
@@ -184,6 +216,8 @@ class _CreditMetricBlock extends StatelessWidget {
   final int limitCents;
   final double ratio;
   final Color accent;
+  final int? statementDay;
+  final int? paymentDueDay;
 
   const _CreditMetricBlock({
     required this.label,
@@ -191,10 +225,16 @@ class _CreditMetricBlock extends StatelessWidget {
     required this.limitCents,
     required this.ratio,
     required this.accent,
+    this.statementDay,
+    this.paymentDueDay,
   });
 
   @override
   Widget build(BuildContext context) {
+    final cycleParts = <String>[
+      if (statementDay != null) 'Corte día $statementDay',
+      if (paymentDueDay != null) 'Pago día $paymentDueDay',
+    ];
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -242,6 +282,21 @@ class _CreditMetricBlock extends StatelessWidget {
             ),
           ],
         ),
+        if (cycleParts.isNotEmpty) ...[
+          const SizedBox(height: 10),
+          Container(
+            height: 0.7,
+            color: AppColors.frostMist.withValues(alpha: 0.12),
+          ),
+          const SizedBox(height: 8),
+          Text(
+            cycleParts.join(' · '),
+            style: AppTypography.labelSmall.copyWith(
+              color: AppColors.iceTextSoft,
+              fontSize: 11.5,
+            ),
+          ),
+        ],
       ],
     );
   }

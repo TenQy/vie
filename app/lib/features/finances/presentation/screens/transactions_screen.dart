@@ -43,11 +43,12 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen> {
 
     final grouped = _groupByDay(filtered);
 
-    return Scaffold(
-      backgroundColor: Colors.transparent,
-      appBar: const AppHeader(title: 'Movimientos'),
+    final topPadding = MediaQuery.paddingOf(context).top + 58;
+
+    return IceScrollHeaderScaffold(
+      title: 'Movimientos',
       body: ListView(
-        padding: const EdgeInsets.fromLTRB(16, 8, 16, 96),
+        padding: EdgeInsets.fromLTRB(16, topPadding + 8, 16, 96),
         children: [
           MonthSummaryBanner(
             month: month,
