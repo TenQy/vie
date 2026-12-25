@@ -22,6 +22,7 @@
   - Permitir registrar compras con monto total, número de meses, modalidad MSI o con intereses y proyección mensual de cargos.
 - [ ] **Notificaciones de corte y pago de TDC:**
   - Recordatorios locales antes de la **fecha de corte** y de la **fecha de pago** configuradas en cada tarjeta de crédito.
-- [x] **Configuración de fechas de corte y pago en TDC (base):**
-  - `statementDay` y `paymentDueDay` (1–31) opcionales en `FinanceAccounts` (Drift v5), editables en `card_form_sheet.dart` y visibles en `AccountDetailHero`.
+- [ ] **Rendimiento anual (%) en cuentas y apartados:**
+  - Permitir configurar un porcentaje de incremento anual (ej. tasa de rendimiento), contemplando tanto tasa general por cuenta bancaria (como en Mercado Pago) como tasas distintas por apartado (como en Nu, donde unas cajitas dan más y otras menos).
+
 

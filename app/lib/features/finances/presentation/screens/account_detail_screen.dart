@@ -438,17 +438,22 @@ class _CardsListSection extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         if (showHeader) ...[
-          AccountDetailSectionHeader(
-            title: 'Tarjetas',
-            actionLabel: '+ Tarjeta',
-            onAction: openAddCard,
+          Text(
+            'Tarjetas',
+            style: AppTypography.titleMedium.copyWith(
+              color: AppColors.iceTextPrimary,
+            ),
           ),
-          const SizedBox(height: 8),
+          const SizedBox(height: 10),
         ],
         if (childCards.isEmpty)
-          Text(
-            'Aún no has agregado tarjetas a esta cuenta.',
-            style: AppTypography.bodyMedium,
+          Padding(
+            padding: const EdgeInsets.only(bottom: 8),
+            child: Text(
+              'Aún no has agregado tarjetas a esta cuenta.',
+              style: AppTypography.bodyMedium,
+              textAlign: TextAlign.center,
+            ),
           )
         else
           for (final card in childCards)
@@ -472,17 +477,16 @@ class _CardsListSection extends StatelessWidget {
                       onTap: () => _openAccount(context, card.id),
                     ),
             ),
-        if (!showHeader)
-          Padding(
-            padding: const EdgeInsets.only(top: 2),
-            child: Center(
-              child: IceGhostButton(
-                icon: LucideIcons.plus,
-                label: 'Agregar tarjeta',
-                onTap: openAddCard,
-              ),
+        Padding(
+          padding: const EdgeInsets.only(top: 2),
+          child: Center(
+            child: IceGhostButton(
+              icon: LucideIcons.plus,
+              label: 'Agregar tarjeta',
+              onTap: openAddCard,
             ),
           ),
+        ),
       ],
     );
   }
@@ -525,22 +529,23 @@ class _PocketsListSection extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         if (showHeader) ...[
-          AccountDetailSectionHeader(
-            title: 'Apartados',
-            actionLabel: '+ Apartado',
-            onAction: openAddPocket,
+          Text(
+            'Apartados',
+            style: AppTypography.titleMedium.copyWith(
+              color: AppColors.iceTextPrimary,
+            ),
           ),
-          const SizedBox(height: 8),
+          const SizedBox(height: 10),
         ],
         if (pockets.isEmpty)
           Padding(
-            padding: EdgeInsets.only(bottom: showHeader ? 0 : 8),
+            padding: const EdgeInsets.only(bottom: 8),
             child: Text(
               account.isCash
                   ? 'Crea apartados como Alcancía o Guardado.'
                   : 'Crea apartados como Crédito, Ahorro o Navidad.',
               style: AppTypography.bodyMedium,
-              textAlign: showHeader ? TextAlign.start : TextAlign.center,
+              textAlign: TextAlign.center,
             ),
           )
         else
@@ -561,17 +566,16 @@ class _PocketsListSection extends StatelessWidget {
                 ),
               ),
             ),
-        if (!showHeader)
-          Padding(
-            padding: const EdgeInsets.only(top: 2),
-            child: Center(
-              child: IceGhostButton(
-                icon: LucideIcons.plus,
-                label: 'Agregar apartado',
-                onTap: openAddPocket,
-              ),
+        Padding(
+          padding: const EdgeInsets.only(top: 2),
+          child: Center(
+            child: IceGhostButton(
+              icon: LucideIcons.plus,
+              label: 'Agregar apartado',
+              onTap: openAddPocket,
             ),
           ),
+        ),
       ],
     );
   }
