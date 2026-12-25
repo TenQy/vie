@@ -1,8 +1,10 @@
 import 'package:material_ui/material_ui.dart';
 import '../../../../../core/theme/theme.dart';
-import '../../../../../core/utils/money_formatter.dart';
+import '../../../../../core/widgets/money_text.dart';
 import '../../../domain/entities/finances_summary_entity.dart';
+import '../shared/hero_glass_surface.dart';
 
+/// Main aurora-frost summary card for the Finances home screen.
 class BalanceHeroCard extends StatelessWidget {
   final FinancesSummaryEntity summary;
 
@@ -10,68 +12,60 @@ class BalanceHeroCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.all(20),
-      decoration: BoxDecoration(
-        gradient: const LinearGradient(
-          colors: [Color(0xFF132238), Color(0xFF182A46)],
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-        ),
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(
-          color: AppColors.primary.withValues(alpha: 0.35),
-        ),
-      ),
+    final netWorthColor = summary.netWorthCents < 0
+        ? AppColors.iceCoral
+        : AppColors.iceTextPrimary;
+
+    return HeroGlassSurface(
+      accent: AppColors.iceBlue,
+      borderRadius: 24,
+      padding: const EdgeInsets.fromLTRB(20, 18, 20, 18),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
             'Disponible libre',
             style: AppTypography.labelSmall.copyWith(
-              color: AppColors.secondary,
-              fontSize: 13,
+              color: AppColors.iceBlue,
+              fontSize: 12,
+              letterSpacing: 0.25,
             ),
           ),
-          const SizedBox(height: 6),
-          Text(
-            MoneyFormatter.format(summary.availableLiquidCents),
-            style: AppTypography.displayMedium.copyWith(
-              color: AppColors.textPrimary,
-              fontWeight: FontWeight.w800,
+          const SizedBox(height: 4),
+          MoneyText(
+            summary.availableLiquidCents,
+            style: AppTypography.moneyHero.copyWith(
+              fontSize: 34,
+              color: AppColors.iceTextPrimary,
             ),
           ),
           const SizedBox(height: 16),
+          Container(
+            height: 0.7,
+            color: AppColors.frostMist.withValues(alpha: 0.11),
+          ),
+          const SizedBox(height: 13),
           Row(
             children: [
               Expanded(
                 child: _MiniStat(
                   label: 'Apartados',
-                  value: MoneyFormatter.format(
-                    summary.totalPocketsCents,
-                    compactZeroDecimals: true,
-                  ),
-                  valueColor: AppColors.success,
+                  cents: summary.totalPocketsCents,
+                  valueColor: AppColors.iceMint,
                 ),
               ),
               Expanded(
                 child: _MiniStat(
                   label: 'Deuda TDC',
-                  value: MoneyFormatter.format(
-                    summary.totalCreditDebtCents,
-                    compactZeroDecimals: true,
-                  ),
-                  valueColor: AppColors.warning,
+                  cents: summary.totalCreditDebtCents,
+                  valueColor: AppColors.iceDebtAmber,
                 ),
               ),
               Expanded(
                 child: _MiniStat(
                   label: 'Patrimonio',
-                  value: MoneyFormatter.format(
-                    summary.netWorthCents,
-                    compactZeroDecimals: true,
-                  ),
-                  valueColor: AppColors.textPrimary,
+                  cents: summary.netWorthCents,
+                  valueColor: netWorthColor,
                 ),
               ),
             ],
@@ -84,12 +78,12 @@ class BalanceHeroCard extends StatelessWidget {
 
 class _MiniStat extends StatelessWidget {
   final String label;
-  final String value;
+  final int cents;
   final Color valueColor;
 
   const _MiniStat({
     required this.label,
-    required this.value,
+    required this.cents,
     required this.valueColor,
   });
 
@@ -100,14 +94,17 @@ class _MiniStat extends StatelessWidget {
       children: [
         Text(
           label,
-          style: AppTypography.labelSmall.copyWith(color: AppColors.textMuted),
+          style: AppTypography.labelSmall.copyWith(
+            color: AppColors.iceTextMuted,
+            fontSize: 10.5,
+          ),
         ),
         const SizedBox(height: 2),
-        Text(
-          value,
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
+        MoneyText(
+          cents,
+          compactZeroDecimals: true,
           style: AppTypography.bodyLarge.copyWith(
+            fontSize: 15,
             color: valueColor,
             fontWeight: FontWeight.w700,
           ),

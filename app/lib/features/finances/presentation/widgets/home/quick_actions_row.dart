@@ -1,10 +1,12 @@
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/services.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:material_ui/material_ui.dart';
 import '../../../../../core/theme/theme.dart';
-import '../../../../../core/utils/money_formatter.dart';
+import '../../../../../core/widgets/money_text.dart';
 import '../../../domain/entities/quick_template_entity.dart';
 import '../../utils/finances_visuals.dart';
 
+/// Horizontal strip of frosted 1-tap quick actions for frequent movements.
 class QuickActionsRow extends StatelessWidget {
   final List<QuickTemplateEntity> templates;
   final ValueChanged<QuickTemplateEntity> onExecute;
@@ -27,21 +29,50 @@ class QuickActionsRow extends StatelessWidget {
         Row(
           children: [
             Expanded(
-              child: Text('Accesos rápidos', style: AppTypography.titleMedium),
+              child: Text(
+                'Accesos rápidos',
+                style: AppTypography.titleMedium.copyWith(
+                  color: AppColors.iceTextPrimary,
+                ),
+              ),
             ),
-            TextButton.icon(
-              onPressed: onAddTemplate,
-              icon: const Icon(LucideIcons.plus, size: 16),
-              label: const Text('Crear'),
+            GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              onTap: () {
+                HapticFeedback.selectionClick();
+                onAddTemplate();
+              },
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const Icon(
+                      LucideIcons.plus,
+                      size: 14,
+                      color: AppColors.iceBlue,
+                    ),
+                    const SizedBox(width: 4),
+                    Text(
+                      'Crear',
+                      style: AppTypography.labelSmall.copyWith(
+                        fontSize: 12,
+                        color: AppColors.iceBlue,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
             ),
           ],
         ),
-        const SizedBox(height: 6),
+        const SizedBox(height: 8),
         if (templates.isEmpty)
           _EmptyTemplatesHint(onAdd: onAddTemplate)
         else
           SizedBox(
-            height: 76,
+            height: 74,
             child: ListView.separated(
               scrollDirection: Axis.horizontal,
               itemCount: templates.length,
@@ -50,8 +81,14 @@ class QuickActionsRow extends StatelessWidget {
                 final t = templates[index];
                 return _TemplateCard(
                   template: t,
-                  onTap: () => onExecute(t),
-                  onLongPress: () => onLongPressTemplate(t),
+                  onTap: () {
+                    HapticFeedback.lightImpact();
+                    onExecute(t);
+                  },
+                  onLongPress: () {
+                    HapticFeedback.mediumImpact();
+                    onLongPressTemplate(t);
+                  },
                 );
               },
             ),
@@ -75,17 +112,26 @@ class _TemplateCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final color = FinancesVisuals.colorForTransactionType(template.type);
-    return InkWell(
+    return GestureDetector(
       onTap: onTap,
       onLongPress: onLongPress,
-      borderRadius: BorderRadius.circular(14),
       child: Container(
         width: 132,
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
         decoration: BoxDecoration(
-          color: AppColors.surfaceCard,
-          borderRadius: BorderRadius.circular(14),
-          border: Border.all(color: color.withValues(alpha: 0.35)),
+          borderRadius: BorderRadius.circular(16),
+          gradient: LinearGradient(
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+            colors: [
+              color.withValues(alpha: 0.14),
+              Colors.white.withValues(alpha: 0.025),
+            ],
+          ),
+          border: Border.all(
+            color: color.withValues(alpha: 0.28),
+            width: 0.8,
+          ),
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -93,30 +139,30 @@ class _TemplateCard extends StatelessWidget {
           children: [
             Row(
               children: [
-                Icon(LucideIcons.zap, size: 14, color: color),
-                const SizedBox(width: 4),
+                Icon(LucideIcons.zap, size: 13, color: color),
+                const SizedBox(width: 5),
                 Expanded(
                   child: Text(
                     template.title,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: AppTypography.labelSmall.copyWith(
-                      color: AppColors.textPrimary,
-                      fontSize: 13,
+                      color: AppColors.iceTextPrimary,
+                      fontSize: 12.5,
+                      fontWeight: FontWeight.w600,
                     ),
                   ),
                 ),
               ],
             ),
             const SizedBox(height: 6),
-            Text(
-              MoneyFormatter.format(
-                template.amountCents,
-                compactZeroDecimals: true,
-              ),
+            MoneyText(
+              template.amountCents,
+              compactZeroDecimals: true,
               style: AppTypography.titleMedium.copyWith(
+                fontSize: 16,
                 color: color,
-                fontWeight: FontWeight.w800,
+                fontWeight: FontWeight.w700,
               ),
             ),
           ],
@@ -133,22 +179,40 @@ class _EmptyTemplatesHint extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return InkWell(
-      onTap: onAdd,
-      borderRadius: BorderRadius.circular(14),
+    return GestureDetector(
+      onTap: () {
+        HapticFeedback.selectionClick();
+        onAdd();
+      },
       child: Container(
         width: double.infinity,
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
         decoration: BoxDecoration(
-          color: AppColors.surfaceCard,
-          borderRadius: BorderRadius.circular(14),
-          border: Border.all(color: AppColors.border),
-        ),
-        child: Text(
-          'Crea botones de 1 toque para camión (\$17), transbordo (\$8.5), agua, etc.',
-          style: AppTypography.bodyMedium.copyWith(
-            color: AppColors.textSecondary,
+          borderRadius: BorderRadius.circular(16),
+          color: Colors.white.withValues(alpha: 0.03),
+          border: Border.all(
+            color: AppColors.frostMist.withValues(alpha: 0.09),
+            width: 0.75,
           ),
+        ),
+        child: Row(
+          children: [
+            const Icon(
+              LucideIcons.zap,
+              size: 15,
+              color: AppColors.iceBlue,
+            ),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Text(
+                'Crea accesos de 1 toque para camión (\$17), transbordo (\$8.50) o agua (\$20).',
+                style: AppTypography.bodyMedium.copyWith(
+                  fontSize: 12.5,
+                  color: AppColors.iceTextMuted,
+                ),
+              ),
+            ),
+          ],
         ),
       ),
     );

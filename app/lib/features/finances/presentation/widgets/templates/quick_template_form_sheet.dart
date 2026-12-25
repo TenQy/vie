@@ -1,9 +1,15 @@
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:uuid/uuid.dart';
+import '../../../../../core/theme/ice_input_decoration.dart';
 import '../../../../../core/theme/theme.dart';
 import '../../../../../core/utils/money_formatter.dart';
 import '../../../../../core/utils/money_input_formatter.dart';
+import '../../../../../core/widgets/ice_bottom_sheet.dart';
+import '../../../../../core/widgets/ice_confirm_dialog.dart';
+import '../../../../../core/widgets/ice_primary_button.dart';
+import '../../../domain/entities/category_entity.dart';
 import '../../../domain/entities/quick_template_entity.dart';
 import '../../../domain/entities/transaction_entity.dart';
 import '../../controllers/finances_providers.dart';
@@ -16,17 +22,13 @@ import '../shared/transaction_type_selector.dart';
 
 enum _TemplatePickerMode { none, source, destination, category }
 
+/// Frosted sheet to create, edit, or delete a 1-tap quick template.
 Future<void> showQuickTemplateFormSheet(
   BuildContext context, {
   QuickTemplateEntity? existing,
 }) {
-  return showModalBottomSheet<void>(
-    context: context,
-    isScrollControlled: true,
-    backgroundColor: AppColors.surface,
-    shape: const RoundedRectangleBorder(
-      borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
-    ),
+  return showIceBottomSheet<void>(
+    context,
     builder: (_) => _QuickTemplateFormSheet(existing: existing),
   );
 }
@@ -98,116 +100,154 @@ class _QuickTemplateFormSheetState
     _hydrateEndpoints(all);
     final isPayment = _type == TransactionType.creditPayment;
 
-    return Padding(
-      padding: EdgeInsets.fromLTRB(
-        20,
-        20,
-        20,
-        20 + MediaQuery.of(context).viewInsets.bottom,
-      ),
-      child: SingleChildScrollView(
-        child: switch (_pickerMode) {
-          _TemplatePickerMode.source => EndpointPickerPanel(
-              title: isPayment ? 'Pagar desde' : 'Elegir origen',
-              options: sourceOptions,
-              selectedKey: _source?.key,
-              onSelect: (v) => setState(() {
-                _source = v;
-                _pickerMode = _TemplatePickerMode.none;
-              }),
-              onBack: () => setState(() => _pickerMode = _TemplatePickerMode.none),
-            ),
-          _TemplatePickerMode.destination => EndpointPickerPanel(
-              title: isPayment ? 'Tarjeta destino' : 'Elegir destino',
-              options: destinationOptions,
-              selectedKey: _destination?.key,
-              onSelect: (v) => setState(() {
-                _destination = v;
-                _pickerMode = _TemplatePickerMode.none;
-              }),
-              onBack: () => setState(() => _pickerMode = _TemplatePickerMode.none),
-            ),
-          _TemplatePickerMode.category => CategoryPickerPanel(
-              categories: filterCategoriesForTransaction(_type, allCats),
-              selectedId: _categoryId,
-              onSelect: (id) => setState(() {
-                _categoryId = id;
-                _pickerMode = _TemplatePickerMode.none;
-              }),
-              onBack: () => setState(() => _pickerMode = _TemplatePickerMode.none),
-            ),
-          _TemplatePickerMode.none => Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
+    return AnimatedSwitcher(
+      duration: const Duration(milliseconds: 220),
+      switchInCurve: Curves.easeOutCubic,
+      switchOutCurve: Curves.easeInCubic,
+      child: switch (_pickerMode) {
+        _TemplatePickerMode.source => EndpointPickerPanel(
+            key: const ValueKey('tpl_src'),
+            title: isPayment ? 'Pagar desde' : 'Elegir origen',
+            options: sourceOptions,
+            selectedKey: _source?.key,
+            showCreditAvailable: true,
+            onSelect: (v) => setState(() {
+              _source = v;
+              _pickerMode = _TemplatePickerMode.none;
+              _error = null;
+            }),
+            onBack: () => setState(() => _pickerMode = _TemplatePickerMode.none),
+          ),
+        _TemplatePickerMode.destination => EndpointPickerPanel(
+            key: const ValueKey('tpl_dst'),
+            title: isPayment ? 'Tarjeta destino' : 'Elegir destino',
+            options: destinationOptions,
+            selectedKey: _destination?.key,
+            onSelect: (v) => setState(() {
+              _destination = v;
+              _pickerMode = _TemplatePickerMode.none;
+              _error = null;
+            }),
+            onBack: () => setState(() => _pickerMode = _TemplatePickerMode.none),
+          ),
+        _TemplatePickerMode.category => CategoryPickerPanel(
+            key: const ValueKey('tpl_cat'),
+            categories: filterCategoriesForTransaction(_type, allCats),
+            selectedId: _categoryId,
+            onSelect: (id) => setState(() {
+              _categoryId = id;
+              _pickerMode = _TemplatePickerMode.none;
+            }),
+            onBack: () => setState(() => _pickerMode = _TemplatePickerMode.none),
+          ),
+        _TemplatePickerMode.none => _buildForm(allCats),
+      },
+    );
+  }
+
+  Widget _buildForm(List<CategoryEntity> allCats) {
+    return Column(
+      key: const ValueKey('tpl_form'),
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Row(
           children: [
-            Text(
-              widget.existing == null
-                  ? 'Nuevo acceso rápido'
-                  : 'Editar acceso rápido',
-              style: AppTypography.titleLarge,
-            ),
-            const SizedBox(height: 6),
-            Text(
-              'Registra en 1 toque gastos o recargas frecuentes',
-              style: AppTypography.bodyMedium,
-            ),
-            const SizedBox(height: 14),
-            TransactionTypeSelector(
-              selected: _type,
-              secondaryOptions: const [TransactionType.creditPayment],
-              onChanged: (next) => setState(() {
-                _type = next;
-                _categoryId = null;
-              }),
-            ),
-            const SizedBox(height: 12),
-            TextField(
-              controller: _titleCtrl,
-              textCapitalization: TextCapitalization.sentences,
-              decoration: const InputDecoration(
-                labelText: 'Nombre (ej. Camión, Transbordo, Agua)',
+            Expanded(
+              child: Text(
+                widget.existing == null
+                    ? 'Nuevo acceso rápido'
+                    : 'Editar acceso rápido',
+                style: AppTypography.titleLarge.copyWith(fontSize: 22),
               ),
             ),
-            const SizedBox(height: 12),
-            TextField(
-              controller: _amountCtrl,
-              keyboardType: const TextInputType.numberWithOptions(decimal: true),
-              inputFormatters: const [MoneyInputFormatter()],
-              decoration: const InputDecoration(
-                labelText: 'Monto (MXN)',
-                prefixText: '\$ ',
+            if (widget.existing != null)
+              GestureDetector(
+                behavior: HitTestBehavior.opaque,
+                onTap: _confirmDelete,
+                child: const Padding(
+                  padding: EdgeInsets.symmetric(horizontal: 6, vertical: 6),
+                  child: Text(
+                    'Eliminar',
+                    style: TextStyle(
+                      fontSize: 13,
+                      fontWeight: FontWeight.w600,
+                      color: AppColors.iceCoral,
+                    ),
+                  ),
+                ),
               ),
-            ),
-            TransactionEndpointFields(
-              type: _type,
-              source: _source,
-              destination: _destination,
-              onPickSource: () =>
-                  setState(() => _pickerMode = _TemplatePickerMode.source),
-              onPickDestination: () =>
-                  setState(() => _pickerMode = _TemplatePickerMode.destination),
-            ),
-            TransactionCategorySection(
-              type: _type,
-              allCategories: allCats,
-              selectedId: _categoryId,
-              onChanged: (id) => setState(() => _categoryId = id),
-              onOpenMore: () =>
-                  setState(() => _pickerMode = _TemplatePickerMode.category),
-            ),
-            if (_error != null) ...[
-              const SizedBox(height: 10),
-              Text(_error!, style: AppTypography.bodyMedium.copyWith(color: AppColors.error)),
-            ],
-            const SizedBox(height: 16),
-            ElevatedButton(
-              onPressed: _submit,
-              child: const Text('Guardar acceso rápido'),
-            ),
           ],
         ),
-        },
-      ),
+        const SizedBox(height: 14),
+        TransactionTypeSelector(
+          selected: _type,
+          secondaryOptions: const [TransactionType.creditPayment],
+          onChanged: (next) => setState(() {
+            _type = next;
+            _categoryId = null;
+            _error = null;
+          }),
+        ),
+        const SizedBox(height: 12),
+        TextField(
+          controller: _titleCtrl,
+          textCapitalization: TextCapitalization.sentences,
+          textInputAction: TextInputAction.next,
+          decoration: iceInputDecoration(
+            label: 'Nombre',
+            hint: 'Ej. Camión, Transbordo, Agua',
+          ),
+        ),
+        const SizedBox(height: 12),
+        TextField(
+          controller: _amountCtrl,
+          keyboardType: const TextInputType.numberWithOptions(decimal: true),
+          inputFormatters: const [MoneyInputFormatter()],
+          decoration: iceInputDecoration(
+            label: 'Monto',
+            hint: '0.00',
+            prefix: '\$ ',
+          ),
+        ),
+        TransactionEndpointFields(
+          type: _type,
+          source: _source,
+          destination: _destination,
+          onPickSource: () {
+            FocusScope.of(context).unfocus();
+            setState(() => _pickerMode = _TemplatePickerMode.source);
+          },
+          onPickDestination: () {
+            FocusScope.of(context).unfocus();
+            setState(() => _pickerMode = _TemplatePickerMode.destination);
+          },
+        ),
+        TransactionCategorySection(
+          type: _type,
+          allCategories: allCats,
+          selectedId: _categoryId,
+          onChanged: (id) => setState(() => _categoryId = id),
+          onOpenMore: () {
+            FocusScope.of(context).unfocus();
+            setState(() => _pickerMode = _TemplatePickerMode.category);
+          },
+        ),
+        if (_error != null) ...[
+          const SizedBox(height: 10),
+          Text(
+            _error!,
+            style: AppTypography.bodyMedium.copyWith(color: AppColors.iceCoral),
+          ),
+        ],
+        const SizedBox(height: 20),
+        IcePrimaryButton(
+          label: widget.existing == null
+              ? 'Guardar acceso rápido'
+              : 'Guardar cambios',
+          onTap: _submit,
+        ),
+      ],
     );
   }
 
@@ -226,17 +266,36 @@ class _QuickTemplateFormSheetState
     );
   }
 
+  Future<void> _confirmDelete() async {
+    final existing = widget.existing;
+    if (existing == null) return;
+    final ok = await showIceConfirmDialog(
+      context,
+      title: 'Eliminar acceso rápido',
+      message: '¿Eliminar "${existing.title}" de tus accesos rápidos?',
+      confirmLabel: 'Eliminar',
+      icon: LucideIcons.trash2,
+    );
+    if (!ok) return;
+    await ref
+        .read(financesRepositoryProvider)
+        .deleteQuickTemplate(existing.id);
+    if (mounted) Navigator.of(context).pop();
+  }
+
   Future<void> _submit() async {
     final title = _titleCtrl.text.trim();
     final cents = MoneyFormatter.parseToCents(_amountCtrl.text);
     if (title.isEmpty || cents == null || cents <= 0) {
-      setState(() => _error = 'Completa nombre y un monto mayor a 0.');
-      return;
+      return setState(
+        () => _error = 'Completa nombre y un monto mayor a 0.',
+      );
     }
     if ((_type.needsSource && _source == null) ||
         (_type.needsDestination && _destination == null)) {
-      setState(() => _error = 'Selecciona origen y destino según corresponda.');
-      return;
+      return setState(
+        () => _error = 'Selecciona origen y destino según corresponda.',
+      );
     }
     final now = DateTime.now();
     await ref.read(financesRepositoryProvider).saveQuickTemplate(

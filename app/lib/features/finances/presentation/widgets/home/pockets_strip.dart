@@ -1,10 +1,12 @@
 import 'package:material_ui/material_ui.dart';
 import '../../../../../core/theme/theme.dart';
-import '../../../../../core/utils/money_formatter.dart';
+import '../../../../../core/widgets/money_text.dart';
 import '../../../domain/entities/account_entity.dart';
 import '../../../domain/entities/pocket_entity.dart';
 import '../../utils/finances_visuals.dart';
+import '../accounts/account_glass_surface.dart';
 
+/// Horizontal strip of compact glass pocket tiles with real icon watermarks.
 class PocketsStrip extends StatelessWidget {
   final List<PocketEntity> pockets;
   final List<AccountEntity> accounts;
@@ -23,22 +25,32 @@ class PocketsStrip extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text('Apartados', style: AppTypography.titleMedium),
+        Text(
+          'Apartados',
+          style: AppTypography.titleMedium.copyWith(
+            color: AppColors.iceTextPrimary,
+          ),
+        ),
         const SizedBox(height: 10),
         SizedBox(
-          height: 88,
+          height: 90,
           child: ListView.separated(
             scrollDirection: Axis.horizontal,
             itemCount: pockets.length,
             separatorBuilder: (_, _) => const SizedBox(width: 10),
             itemBuilder: (_, index) {
               final pocket = pockets[index];
-              final parent = accounts
+              final owner = accounts
                   .where((a) => a.id == pocket.accountId)
                   .firstOrNull;
+              final parent = owner?.parentAccountId == null
+                  ? owner
+                  : accounts
+                      .where((a) => a.id == owner!.parentAccountId)
+                      .firstOrNull;
               return _PocketMiniCard(
                 pocket: pocket,
-                parentName: parent?.name ?? '',
+                parentLabel: parent?.name ?? owner?.name ?? '',
                 onTap: () => onTapPocket(pocket),
               );
             },
@@ -51,73 +63,62 @@ class PocketsStrip extends StatelessWidget {
 
 class _PocketMiniCard extends StatelessWidget {
   final PocketEntity pocket;
-  final String parentName;
+  final String parentLabel;
   final VoidCallback onTap;
 
   const _PocketMiniCard({
     required this.pocket,
-    required this.parentName,
+    required this.parentLabel,
     required this.onTap,
   });
 
   @override
   Widget build(BuildContext context) {
-    final color = FinancesVisuals.parseColor(pocket.colorHex);
-    return InkWell(
+    final accent = FinancesVisuals.parseColor(pocket.colorHex);
+    return GestureDetector(
       onTap: onTap,
-      borderRadius: BorderRadius.circular(14),
-      child: Container(
+      child: SizedBox(
         width: 152,
-        padding: const EdgeInsets.all(12),
-        decoration: BoxDecoration(
-          color: AppColors.surfaceCard,
-          borderRadius: BorderRadius.circular(14),
-          border: Border.all(color: AppColors.border),
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            Row(
-              children: [
-                Container(
-                  width: 8,
-                  height: 8,
-                  decoration:
-                      BoxDecoration(color: color, shape: BoxShape.circle),
+        child: AccountGlassSurface(
+          accent: accent,
+          watermarkIcon: FinancesVisuals.iconForKey(pocket.iconKey),
+          borderRadius: 16,
+          gradientStrength: 0.16,
+          padding: const EdgeInsets.fromLTRB(14, 12, 12, 12),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Text(
+                pocket.name,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: AppTypography.labelSmall.copyWith(
+                  color: AppColors.iceTextSoft,
+                  fontSize: 12,
+                  fontWeight: FontWeight.w600,
                 ),
-                const SizedBox(width: 6),
-                Expanded(
-                  child: Text(
-                    pocket.name,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: AppTypography.labelSmall.copyWith(
-                      color: AppColors.textPrimary,
-                      fontSize: 12,
-                    ),
-                  ),
-                ),
-              ],
-            ),
-            Text(
-              MoneyFormatter.format(
+              ),
+              MoneyText(
                 pocket.balanceCents,
                 compactZeroDecimals: true,
+                style: AppTypography.titleMedium.copyWith(
+                  fontSize: 17,
+                  fontWeight: FontWeight.w700,
+                  color: AppColors.iceTextPrimary,
+                ),
               ),
-              style: AppTypography.titleMedium.copyWith(
-                fontWeight: FontWeight.w800,
+              Text(
+                parentLabel,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: AppTypography.labelSmall.copyWith(
+                  color: accent.withValues(alpha: 0.85),
+                  fontSize: 10.5,
+                ),
               ),
-            ),
-            Text(
-              parentName,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: AppTypography.labelSmall.copyWith(
-                color: AppColors.textMuted,
-              ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );

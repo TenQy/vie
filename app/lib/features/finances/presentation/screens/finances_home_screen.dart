@@ -1,25 +1,26 @@
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:material_ui/material_ui.dart';
 import '../../../../core/theme/theme.dart';
 import '../../../../core/utils/money_formatter.dart';
 import '../../../../core/widgets/app_header.dart';
 import '../../../../core/widgets/empty_state.dart';
 import '../../../../core/widgets/ice_confirm_dialog.dart';
+import '../../../../core/widgets/ice_toast.dart';
 import '../../domain/entities/account_entity.dart';
 import '../../domain/entities/balance_check.dart';
 import '../../domain/entities/quick_template_entity.dart';
 import '../controllers/finances_providers.dart';
 import '../providers/finances_repository_provider.dart';
+import '../utils/finances_visuals.dart';
 import '../widgets/accounts/account_form_sheet.dart';
-import '../widgets/accounts/adjust_balance_sheet.dart';
 import '../widgets/home/balance_hero_card.dart';
 import '../widgets/home/credit_coverage_card.dart';
 import '../widgets/home/pockets_strip.dart';
 import '../widgets/home/quick_actions_row.dart';
-import '../widgets/shared/transaction_form_sheet.dart';
-import '../widgets/shared/transaction_tile.dart';
+import '../widgets/shared/grouped_transactions_list.dart';
 import '../widgets/templates/quick_template_form_sheet.dart';
+import 'pocket_detail_screen.dart';
 
 class FinancesHomeScreen extends ConsumerWidget {
   final VoidCallback onOpenAccounts;
@@ -39,7 +40,6 @@ class FinancesHomeScreen extends ConsumerWidget {
     final summary = ref.watch(financesSummaryProvider);
 
     final recent = transactions.take(8).toList();
-
     final onlyEmptyDefaultCash = accounts.isEmpty ||
         (accounts.every(
               (a) => a.type == AccountType.cash && a.balanceCents == 0,
@@ -62,7 +62,7 @@ class FinancesHomeScreen extends ConsumerWidget {
               onAction: () => showAccountFormSheet(context),
             )
           : ListView(
-              padding: EdgeInsets.fromLTRB(16, topPadding + 8, 16, 96),
+              padding: EdgeInsets.fromLTRB(16, topPadding + 8, 16, 112),
               children: [
                 BalanceHeroCard(summary: summary),
                 const SizedBox(height: 14),
@@ -74,18 +74,17 @@ class FinancesHomeScreen extends ConsumerWidget {
                   templates: templates,
                   onExecute: (t) => _executeTemplate(context, ref, t),
                   onAddTemplate: () => showQuickTemplateFormSheet(context),
-                  onLongPressTemplate: (t) => _templateOptions(context, ref, t),
+                  onLongPressTemplate: (t) =>
+                      showQuickTemplateFormSheet(context, existing: t),
                 ),
                 const SizedBox(height: 18),
                 PocketsStrip(
                   pockets: pockets,
                   accounts: accounts,
-                  onTapPocket: (p) => showAdjustBalanceSheet(
-                    context,
-                    title: p.name,
-                    currentBalanceCents: p.balanceCents,
-                    isCredit: false,
-                    pocketId: p.id,
+                  onTapPocket: (p) => Navigator.of(context).push(
+                    MaterialPageRoute<void>(
+                      builder: (_) => PocketDetailScreen(pocketId: p.id),
+                    ),
                   ),
                 ),
                 if (pockets.isNotEmpty) const SizedBox(height: 18),
@@ -94,34 +93,35 @@ class FinancesHomeScreen extends ConsumerWidget {
                     Expanded(
                       child: Text(
                         'Recientes',
-                        style: AppTypography.titleMedium,
+                        style: AppTypography.titleMedium.copyWith(
+                          color: AppColors.iceTextPrimary,
+                        ),
                       ),
                     ),
                     TextButton(
                       onPressed: onOpenAccounts,
-                      child: const Text('Ver cuentas'),
+                      child: Text(
+                        'Ver cuentas',
+                        style: AppTypography.labelSmall.copyWith(
+                          color: AppColors.iceBlue,
+                          fontSize: 12,
+                        ),
+                      ),
                     ),
                   ],
                 ),
-                const SizedBox(height: 6),
                 if (recent.isEmpty)
                   Text(
                     'Aún no has registrado movimientos. Usa "+ Anotar" o un acceso rápido.',
                     style: AppTypography.bodyMedium,
                   )
                 else
-                  for (final tx in recent)
-                    Padding(
-                      padding: const EdgeInsets.only(bottom: 8),
-                      child: TransactionTile(
-                        transaction: tx,
-                        accounts: accounts,
-                        pockets: pockets,
-                        categories: categories,
-                        onTap: () =>
-                            showTransactionFormSheet(context, existing: tx),
-                      ),
-                    ),
+                  GroupedTransactionsList(
+                    transactions: recent,
+                    accounts: accounts,
+                    pockets: pockets,
+                    categories: categories,
+                  ),
               ],
             ),
     );
@@ -183,52 +183,12 @@ class FinancesHomeScreen extends ConsumerWidget {
 
     await ref.read(financesRepositoryProvider).executeQuickTemplate(template);
     if (!context.mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(
-          'Registrado: ${template.title} (${MoneyFormatter.format(template.amountCents, compactZeroDecimals: true)})',
-        ),
-        duration: const Duration(seconds: 2),
-      ),
-    );
-  }
-
-  Future<void> _templateOptions(
-    BuildContext context,
-    WidgetRef ref,
-    QuickTemplateEntity template,
-  ) async {
-    await showModalBottomSheet<void>(
-      context: context,
-      backgroundColor: AppColors.surface,
-      builder: (ctx) => SafeArea(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            ListTile(
-              leading: const Icon(LucideIcons.pencil),
-              title: Text('Editar "${template.title}"'),
-              onTap: () {
-                Navigator.of(ctx).pop();
-                showQuickTemplateFormSheet(context, existing: template);
-              },
-            ),
-            ListTile(
-              leading: const Icon(LucideIcons.trash2, color: AppColors.error),
-              title: const Text(
-                'Eliminar acceso rápido',
-                style: TextStyle(color: AppColors.error),
-              ),
-              onTap: () async {
-                Navigator.of(ctx).pop();
-                await ref
-                    .read(financesRepositoryProvider)
-                    .deleteQuickTemplate(template.id);
-              },
-            ),
-          ],
-        ),
-      ),
+    showIceToast(
+      context,
+      message:
+          '${template.title} · ${MoneyFormatter.format(template.amountCents, compactZeroDecimals: true)}',
+      icon: LucideIcons.check,
+      accent: FinancesVisuals.colorForTransactionType(template.type),
     );
   }
 }
