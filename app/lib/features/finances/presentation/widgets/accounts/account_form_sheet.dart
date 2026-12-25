@@ -1,11 +1,12 @@
-import 'dart:ui';
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:uuid/uuid.dart';
+import '../../../../../core/theme/ice_input_decoration.dart';
 import '../../../../../core/theme/theme.dart';
 import '../../../../../core/utils/money_formatter.dart';
+import '../../../../../core/widgets/ice_bottom_sheet.dart';
+import '../../../../../core/widgets/ice_primary_button.dart';
 import '../../../domain/entities/account_entity.dart';
 import '../../controllers/finances_providers.dart';
 import '../../providers/finances_repository_provider.dart';
@@ -21,15 +22,8 @@ Future<void> showAccountFormSheet(
   AccountType initialType = AccountType.debit,
   String? parentAccountId,
 }) {
-  return showModalBottomSheet<void>(
-    context: context,
-    isScrollControlled: true,
-    backgroundColor: Colors.transparent,
-    sheetAnimationStyle: const AnimationStyle(
-      duration: Duration(milliseconds: 300),
-      reverseDuration: Duration(milliseconds: 220),
-      curve: Curves.easeOutCubic,
-    ),
+  return showIceBottomSheet<void>(
+    context,
     builder: (_) => _AccountFormSheet(
       existing: existing,
       initialType: existing?.type ?? initialType,
@@ -69,7 +63,6 @@ class _AccountFormSheetState extends ConsumerState<_AccountFormSheet> {
     _type = widget.initialType;
     _hasPickedColor = e != null;
     _nameCtrl = TextEditingController(text: e?.name ?? '');
-    // Always 2 inputs: for credit it edits limit; for others it edits free balance.
     final initialAmount = e == null
         ? ''
         : (_type == AccountType.credit
@@ -77,11 +70,11 @@ class _AccountFormSheetState extends ConsumerState<_AccountFormSheet> {
             : MoneyFormatter.toEditableText(e.balanceCents));
     _amountCtrl = TextEditingController(text: initialAmount);
     _colorHex = e?.colorHex ?? _defaultColorFor(_type);
-    _nameCtrl.addListener(_refreshPreview);
-    _amountCtrl.addListener(_refreshPreview);
+    _nameCtrl.addListener(_refresh);
+    _amountCtrl.addListener(_refresh);
   }
 
-  void _refreshPreview() => setState(() {});
+  void _refresh() => setState(() {});
 
   @override
   void dispose() {
@@ -93,85 +86,30 @@ class _AccountFormSheetState extends ConsumerState<_AccountFormSheet> {
   @override
   Widget build(BuildContext context) {
     final isCredit = _type == AccountType.credit;
-    final bottomInset = MediaQuery.viewInsetsOf(context).bottom;
     final parsedAmount = MoneyFormatter.parseToCents(_amountCtrl.text) ?? 0;
 
-    // Keeping keyboard padding outside the blur avoids re-blurring hidden area per frame.
-    return Padding(
-      padding: EdgeInsets.only(bottom: bottomInset),
-      child: RepaintBoundary(
-        child: ClipRRect(
-          borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
-          child: BackdropFilter(
-            filter: ImageFilter.blur(sigmaX: 14, sigmaY: 14),
-            child: Container(
-              padding: const EdgeInsets.fromLTRB(20, 10, 20, 24),
-              decoration: BoxDecoration(
-                borderRadius:
-                    const BorderRadius.vertical(top: Radius.circular(28)),
-                gradient: LinearGradient(
-                  begin: Alignment.topCenter,
-                  end: Alignment.bottomCenter,
-                  colors: [
-                    const Color(0xFF152235).withValues(alpha: 0.92),
-                    const Color(0xFF0A111D).withValues(alpha: 0.96),
-                  ],
-                ),
-                border: Border(
-                  top: BorderSide(
-                    color: const Color(0xFFCFE4F5).withValues(alpha: 0.2),
-                    width: 0.9,
-                  ),
-                ),
-              ),
-              child: SingleChildScrollView(
-                keyboardDismissBehavior:
-                    ScrollViewKeyboardDismissBehavior.onDrag,
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    Center(
-                      child: Container(
-                        width: 38,
-                        height: 4,
-                        margin: const EdgeInsets.only(bottom: 14),
-                        decoration: BoxDecoration(
-                          color:
-                              const Color(0xFFCFE4F5).withValues(alpha: 0.22),
-                          borderRadius: BorderRadius.circular(2),
-                        ),
-                      ),
-                    ),
-                    AnimatedSwitcher(
-                      duration: const Duration(milliseconds: 240),
-                      switchInCurve: Curves.easeOutCubic,
-                      switchOutCurve: Curves.easeInCubic,
-                      child: _showingPalette
-                          ? ColorPalettePanel(
-                              key: const ValueKey('palette'),
-                              selectedHex: _colorHex,
-                              onSelect: (hex) {
-                                _selectColor(hex);
-                                setState(() => _showingPalette = false);
-                              },
-                              onBack: () =>
-                                  setState(() => _showingPalette = false),
-                            )
-                          : _buildFormBody(isCredit, parsedAmount),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          ),
-        ),
-      ),
+    return AnimatedSwitcher(
+      duration: const Duration(milliseconds: 240),
+      switchInCurve: Curves.easeOutCubic,
+      switchOutCurve: Curves.easeInCubic,
+      child: _showingPalette
+          ? ColorPalettePanel(
+              key: const ValueKey('palette'),
+              selectedHex: _colorHex,
+              onSelect: (hex) {
+                _selectColor(hex);
+                setState(() => _showingPalette = false);
+              },
+              onBack: () => setState(() => _showingPalette = false),
+            )
+          : _buildFormBody(isCredit, parsedAmount),
     );
   }
 
   Widget _buildFormBody(bool isCredit, int parsedAmount) {
     final recentColors = ref.watch(recentFinanceColorsProvider);
+    final canArchive =
+        widget.existing != null && widget.existing!.type != AccountType.cash;
     return Column(
       key: const ValueKey('form'),
       mainAxisSize: MainAxisSize.min,
@@ -185,8 +123,7 @@ class _AccountFormSheetState extends ConsumerState<_AccountFormSheet> {
                 style: AppTypography.titleLarge.copyWith(fontSize: 22),
               ),
             ),
-            if (widget.existing != null &&
-                widget.existing!.type != AccountType.cash)
+            if (canArchive)
               IconButton(
                 tooltip: 'Archivar cuenta',
                 onPressed: _confirmArchive,
@@ -223,7 +160,7 @@ class _AccountFormSheetState extends ConsumerState<_AccountFormSheet> {
           controller: _nameCtrl,
           textCapitalization: TextCapitalization.sentences,
           textInputAction: TextInputAction.next,
-          decoration: _fieldDecoration(
+          decoration: iceInputDecoration(
             label: 'Nombre',
             hint: _nameHintFor(_type),
           ),
@@ -232,7 +169,7 @@ class _AccountFormSheetState extends ConsumerState<_AccountFormSheet> {
         TextField(
           controller: _amountCtrl,
           keyboardType: const TextInputType.numberWithOptions(decimal: true),
-          decoration: _fieldDecoration(
+          decoration: iceInputDecoration(
             label: isCredit ? 'Límite de crédito' : 'Saldo libre actual',
             hint: '0.00',
             prefix: '\$ ',
@@ -258,7 +195,7 @@ class _AccountFormSheetState extends ConsumerState<_AccountFormSheet> {
           ),
         ],
         const SizedBox(height: 20),
-        _IceSubmitButton(
+        IcePrimaryButton(
           label: widget.existing == null ? 'Crear cuenta' : 'Guardar cambios',
           onTap: _submit,
         ),
@@ -272,56 +209,25 @@ class _AccountFormSheetState extends ConsumerState<_AccountFormSheet> {
       _hasPickedColor = true;
     });
     final current = ref.read(recentFinanceColorsProvider);
-    final next = [
+    ref.read(recentFinanceColorsProvider.notifier).state = [
       hex,
       ...current.where((c) => c.toUpperCase() != hex.toUpperCase()),
     ].take(2).toList();
-    ref.read(recentFinanceColorsProvider.notifier).state = next;
   }
 
-  InputDecoration _fieldDecoration({
-    required String label,
-    String? hint,
-    String? prefix,
-  }) {
-    final border = OutlineInputBorder(
-      borderRadius: BorderRadius.circular(14),
-      borderSide: BorderSide(
-        color: const Color(0xFFCFE4F5).withValues(alpha: 0.10),
-      ),
-    );
-    return InputDecoration(
-      labelText: label,
-      hintText: hint,
-      prefixText: prefix,
-      filled: true,
-      fillColor: Colors.white.withValues(alpha: 0.045),
-      enabledBorder: border,
-      border: border,
-      focusedBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(14),
-        borderSide: const BorderSide(color: Color(0xFF9BC7E8), width: 1.1),
-      ),
-    );
-  }
+  String _nameHintFor(AccountType type) => switch (type) {
+        AccountType.cash => 'Ej. Cartera, Alcancía...',
+        AccountType.debit => 'Ej. Mercado Pago, Nu',
+        AccountType.prepaid => 'Ej. Urbani',
+        AccountType.credit => 'Ej. Nu C, Mercado Pago C',
+      };
 
-  String _nameHintFor(AccountType type) {
-    return switch (type) {
-      AccountType.cash => 'Ej. Cartera, Alcancía...',
-      AccountType.debit => 'Ej. Mercado Pago, Nu',
-      AccountType.prepaid => 'Ej. Urbani',
-      AccountType.credit => 'Ej. Nu C, Mercado Pago C',
-    };
-  }
-
-  String _defaultColorFor(AccountType type) {
-    return switch (type) {
-      AccountType.cash => '96D6A6',
-      AccountType.debit => '7BBCE8',
-      AccountType.prepaid => '8ED4B8',
-      AccountType.credit => 'B3A4E8',
-    };
-  }
+  String _defaultColorFor(AccountType type) => switch (type) {
+        AccountType.cash => '96D6A6',
+        AccountType.debit => '7BBCE8',
+        AccountType.prepaid => '8ED4B8',
+        AccountType.credit => 'B3A4E8',
+      };
 
   Future<void> _confirmArchive() async {
     final existing = widget.existing;
@@ -329,7 +235,7 @@ class _AccountFormSheetState extends ConsumerState<_AccountFormSheet> {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        backgroundColor: const Color(0xFF132033),
+        backgroundColor: AppColors.iceDialogSurface,
         title: const Text('Archivar cuenta'),
         content: Text(
           '¿Archivar "${existing.name}"? Sus movimientos previos seguirán en tu historial.',
@@ -357,20 +263,17 @@ class _AccountFormSheetState extends ConsumerState<_AccountFormSheet> {
   Future<void> _submit() async {
     final name = _nameCtrl.text.trim();
     if (name.isEmpty) {
-      setState(() => _error = 'Escribe un nombre para la cuenta.');
-      return;
+      return setState(() => _error = 'Escribe un nombre para la cuenta.');
     }
     final amountCents = _amountCtrl.text.trim().isEmpty
         ? 0
         : MoneyFormatter.parseToCents(_amountCtrl.text);
     if (amountCents == null) {
-      setState(() => _error = 'Ingresa un monto válido.');
-      return;
+      return setState(() => _error = 'Ingresa un monto válido.');
     }
     final isCredit = _type == AccountType.credit;
     if (isCredit && amountCents <= 0) {
-      setState(() => _error = 'Ingresa el límite de crédito.');
-      return;
+      return setState(() => _error = 'Ingresa el límite de crédito.');
     }
     final now = DateTime.now();
     await ref.read(financesRepositoryProvider).saveAccount(
@@ -379,9 +282,8 @@ class _AccountFormSheetState extends ConsumerState<_AccountFormSheet> {
             name: name,
             type: _type,
             parentAccountId: widget.parentAccountId,
-            balanceCents: isCredit
-                ? (widget.existing?.balanceCents ?? 0)
-                : amountCents,
+            balanceCents:
+                isCredit ? (widget.existing?.balanceCents ?? 0) : amountCents,
             creditLimitCents: isCredit ? amountCents : null,
             colorHex: _colorHex,
             iconKey: widget.existing?.iconKey ??
@@ -392,62 +294,5 @@ class _AccountFormSheetState extends ConsumerState<_AccountFormSheet> {
           ),
         );
     if (mounted) Navigator.of(context).pop();
-  }
-}
-
-class _IceSubmitButton extends StatefulWidget {
-  final String label;
-  final VoidCallback onTap;
-
-  const _IceSubmitButton({required this.label, required this.onTap});
-
-  @override
-  State<_IceSubmitButton> createState() => _IceSubmitButtonState();
-}
-
-class _IceSubmitButtonState extends State<_IceSubmitButton> {
-  bool _pressed = false;
-
-  @override
-  Widget build(BuildContext context) {
-    return GestureDetector(
-      onTapDown: (_) => setState(() => _pressed = true),
-      onTapCancel: () => setState(() => _pressed = false),
-      onTapUp: (_) {
-        setState(() => _pressed = false);
-        HapticFeedback.lightImpact();
-        widget.onTap();
-      },
-      child: AnimatedScale(
-        scale: _pressed ? 0.97 : 1.0,
-        duration: const Duration(milliseconds: 110),
-        child: Container(
-          height: 50,
-          alignment: Alignment.center,
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(16),
-            gradient: const LinearGradient(
-              colors: [Color(0xFFCDE5F7), Color(0xFF8ABBE0)],
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-            ),
-            boxShadow: [
-              BoxShadow(
-                color: const Color(0xFF9BC7E8).withValues(alpha: 0.24),
-                blurRadius: 16,
-                offset: const Offset(0, 6),
-              ),
-            ],
-          ),
-          child: Text(
-            widget.label,
-            style: AppTypography.titleMedium.copyWith(
-              color: const Color(0xFF0A111D),
-              fontWeight: FontWeight.w700,
-            ),
-          ),
-        ),
-      ),
-    );
   }
 }

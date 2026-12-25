@@ -8,18 +8,20 @@ import '../../domain/entities/quick_template_entity.dart';
 import '../../domain/entities/transaction_entity.dart';
 import '../../domain/repositories/finances_repository.dart';
 import '../helpers/balance_adjustment_helper.dart';
+import '../helpers/default_seed_helper.dart';
 import '../helpers/transaction_balance_applier.dart';
 import '../mappers/finances_mappers.dart';
-import '../seed/default_categories.dart';
 
 class FinancesRepositoryImpl implements FinancesRepository {
   final AppDatabase _db;
   final TransactionBalanceApplier _applier;
   final BalanceAdjustmentHelper _adjustments;
+  final DefaultSeedHelper _seeder;
   final Uuid _uuid;
 
   FinancesRepositoryImpl(this._db, {Uuid? uuid})
       : _applier = TransactionBalanceApplier(_db),
+        _seeder = DefaultSeedHelper(_db),
         _uuid = uuid ?? const Uuid(),
         _adjustments = BalanceAdjustmentHelper(
           _db,
@@ -28,44 +30,7 @@ class FinancesRepositoryImpl implements FinancesRepository {
         );
 
   @override
-  Future<void> ensureDefaultCategories() async {
-    final existing = await _db.select(_db.financeCategories).get();
-    if (existing.isEmpty) {
-      final defaults = buildDefaultCategories(DateTime.now());
-      await _db.batch((batch) {
-        batch.insertAll(
-          _db.financeCategories,
-          defaults.map((c) => c.toCompanion()).toList(),
-          mode: InsertMode.insertOrIgnore,
-        );
-      });
-    }
-    await _ensureDefaultCashAccount();
-  }
-
-  /// Ensures a single default Cash ("Efectivo") account exists.
-  Future<void> _ensureDefaultCashAccount() async {
-    final existingCash = await (_db.select(_db.financeAccounts)
-          ..where((t) => t.type.equals(AccountType.cash.value)))
-        .get();
-    if (existingCash.isNotEmpty) return;
-
-    final now = DateTime.now();
-    await _db.into(_db.financeAccounts).insert(
-          AccountEntity(
-            id: 'acc_cash_default',
-            name: 'Efectivo',
-            type: AccountType.cash,
-            balanceCents: 0,
-            colorHex: '96D6A6',
-            iconKey: 'banknote',
-            orderIndex: -1,
-            createdAt: now,
-            updatedAt: now,
-          ).toCompanion(),
-          mode: InsertMode.insertOrIgnore,
-        );
-  }
+  Future<void> ensureDefaults() => _seeder.ensureDefaults();
 
   @override
   Stream<List<AccountEntity>> watchAccounts({bool includeArchived = false}) {

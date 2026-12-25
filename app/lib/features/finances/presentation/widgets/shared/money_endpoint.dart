@@ -75,6 +75,16 @@ class MoneyEndpoint {
     return result;
   }
 
+  static MoneyEndpoint? resolveById({
+    required List<MoneyEndpoint> options,
+    required String? accountId,
+    required String? pocketId,
+  }) {
+    if (accountId == null && pocketId == null) return null;
+    final key = pocketId != null ? 'pkt:$pocketId' : 'acc:$accountId';
+    return options.where((o) => o.key == key).firstOrNull;
+  }
+
   static String resolveLabel({
     required String? accountId,
     required String? pocketId,

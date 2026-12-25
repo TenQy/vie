@@ -1,7 +1,9 @@
 import 'dart:ui';
 import 'package:flutter/services.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:material_ui/material_ui.dart';
+import '../theme/app_colors.dart';
+import 'ice_nav_chrome.dart';
 
 class AppNavItem {
   final IconData icon;
@@ -21,8 +23,6 @@ class AppBottomNavBar extends StatelessWidget {
   final VoidCallback? onPrimaryAction;
   final String primaryActionTooltip;
 
-  static const _iceBlue = Color(0xFF9BC7E8);
-  static const _frostEdge = Color(0xFFCFE4F5);
   static const _barHeight = 64.0;
 
   const AppBottomNavBar({
@@ -53,7 +53,7 @@ class AppBottomNavBar extends StatelessWidget {
             ),
             if (onPrimaryAction != null) ...[
               const SizedBox(width: 12),
-              _IceActionButton(
+              IceActionButton(
                 size: _barHeight,
                 tooltip: primaryActionTooltip,
                 onTap: onPrimaryAction!,
@@ -91,7 +91,7 @@ class _FrostedNavPill extends StatelessWidget {
             offset: const Offset(0, 8),
           ),
           BoxShadow(
-            color: AppBottomNavBar._iceBlue.withValues(alpha: 0.08),
+            color: AppColors.iceBlue.withValues(alpha: 0.08),
             blurRadius: 18,
             offset: const Offset(0, -1),
           ),
@@ -102,7 +102,7 @@ class _FrostedNavPill extends StatelessWidget {
         child: BackdropFilter(
           filter: ImageFilter.blur(sigmaX: 18, sigmaY: 18),
           child: CustomPaint(
-            foregroundPainter: const _CrystalRimPainter(radius: 34),
+            foregroundPainter: const CrystalRimPainter(radius: 34),
             child: Container(
               padding: const EdgeInsets.all(5),
               decoration: BoxDecoration(
@@ -124,7 +124,6 @@ class _FrostedNavPill extends StatelessWidget {
                   final slotWidth = constraints.maxWidth / count;
                   return Stack(
                     children: [
-                      // Soft glacial aura travelling beneath the active tab.
                       AnimatedPositioned(
                         duration: const Duration(milliseconds: 260),
                         curve: Curves.easeOutCubic,
@@ -132,7 +131,7 @@ class _FrostedNavPill extends StatelessWidget {
                         top: 0,
                         bottom: 0,
                         width: slotWidth,
-                        child: _ActiveIceCapsule(),
+                        child: const _ActiveIceCapsule(),
                       ),
                       Row(
                         children: [
@@ -164,6 +163,8 @@ class _FrostedNavPill extends StatelessWidget {
 }
 
 class _ActiveIceCapsule extends StatelessWidget {
+  const _ActiveIceCapsule();
+
   @override
   Widget build(BuildContext context) {
     return DecoratedBox(
@@ -173,54 +174,24 @@ class _ActiveIceCapsule extends StatelessWidget {
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
           colors: [
-            AppBottomNavBar._frostEdge.withValues(alpha: 0.22),
-            AppBottomNavBar._iceBlue.withValues(alpha: 0.12),
-            const Color(0xFF5C8FB5).withValues(alpha: 0.14),
+            AppColors.frostMist.withValues(alpha: 0.22),
+            AppColors.iceBlue.withValues(alpha: 0.12),
+            AppColors.iceArcticSteel.withValues(alpha: 0.14),
           ],
         ),
         border: Border.all(
-          color: AppBottomNavBar._frostEdge.withValues(alpha: 0.24),
+          color: AppColors.frostMist.withValues(alpha: 0.24),
           width: 0.7,
         ),
         boxShadow: [
           BoxShadow(
-            color: AppBottomNavBar._iceBlue.withValues(alpha: 0.20),
+            color: AppColors.iceBlue.withValues(alpha: 0.20),
             blurRadius: 14,
           ),
         ],
       ),
     );
   }
-}
-
-/// Paints a diagonal refractive border — brighter frost on opposing corners.
-class _CrystalRimPainter extends CustomPainter {
-  final double radius;
-
-  const _CrystalRimPainter({required this.radius});
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final rect = Offset.zero & size;
-    final rrect = RRect.fromRectAndRadius(rect.deflate(0.5), Radius.circular(radius));
-    final paint = Paint()
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 1.0
-      ..shader = LinearGradient(
-        begin: Alignment.topLeft,
-        end: Alignment.bottomRight,
-        colors: [
-          AppBottomNavBar._frostEdge.withValues(alpha: 0.34),
-          AppBottomNavBar._iceBlue.withValues(alpha: 0.06),
-          AppBottomNavBar._frostEdge.withValues(alpha: 0.22),
-        ],
-        stops: const [0.0, 0.5, 1.0],
-      ).createShader(rect);
-    canvas.drawRRect(rrect, paint);
-  }
-
-  @override
-  bool shouldRepaint(covariant _CrystalRimPainter old) => old.radius != radius;
 }
 
 class _NavPillTab extends StatelessWidget {
@@ -236,9 +207,7 @@ class _NavPillTab extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final color = isSelected
-        ? const Color(0xFFECF6FC)
-        : const Color(0xFF8CA0B6);
+    final color = isSelected ? AppColors.iceTextPrimary : AppColors.iceTextMuted;
     return GestureDetector(
       behavior: HitTestBehavior.opaque,
       onTap: onTap,
@@ -256,7 +225,7 @@ class _NavPillTab extends StatelessWidget {
               shadows: isSelected
                   ? [
                       Shadow(
-                        color: AppBottomNavBar._iceBlue.withValues(alpha: 0.55),
+                        color: AppColors.iceBlue.withValues(alpha: 0.55),
                         blurRadius: 10,
                       ),
                     ]
@@ -276,74 +245,6 @@ class _NavPillTab extends StatelessWidget {
             ),
           ),
         ],
-      ),
-    );
-  }
-}
-
-class _IceActionButton extends StatefulWidget {
-  final double size;
-  final String tooltip;
-  final VoidCallback onTap;
-
-  const _IceActionButton({
-    required this.size,
-    required this.tooltip,
-    required this.onTap,
-  });
-
-  @override
-  State<_IceActionButton> createState() => _IceActionButtonState();
-}
-
-class _IceActionButtonState extends State<_IceActionButton> {
-  bool _pressed = false;
-
-  @override
-  Widget build(BuildContext context) {
-    return Tooltip(
-      message: widget.tooltip,
-      child: GestureDetector(
-        onTapDown: (_) => setState(() => _pressed = true),
-        onTapCancel: () => setState(() => _pressed = false),
-        onTapUp: (_) {
-          setState(() => _pressed = false);
-          HapticFeedback.lightImpact();
-          widget.onTap();
-        },
-        child: AnimatedScale(
-          scale: _pressed ? 0.91 : 1.0,
-          duration: const Duration(milliseconds: 120),
-          curve: Curves.easeOut,
-          child: Container(
-            width: widget.size,
-            height: widget.size,
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              gradient: const LinearGradient(
-                colors: [Color(0xFFCDE5F7), Color(0xFF8ABBE0)],
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-              ),
-              border: Border.all(
-                color: Colors.white.withValues(alpha: 0.5),
-                width: 0.9,
-              ),
-              boxShadow: [
-                BoxShadow(
-                  color: AppBottomNavBar._iceBlue.withValues(alpha: 0.30),
-                  blurRadius: 18,
-                  offset: const Offset(0, 6),
-                ),
-              ],
-            ),
-            child: const Icon(
-              LucideIcons.plus,
-              color: Color(0xFF0A111D),
-              size: 25,
-            ),
-          ),
-        ),
       ),
     );
   }

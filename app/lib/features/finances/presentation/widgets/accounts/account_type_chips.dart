@@ -57,11 +57,9 @@ class _TypeTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    const frost = Color(0xFFCFE4F5);
-    const iceBlue = Color(0xFF9BC7E8);
     final fgColor = isSelected
-        ? const Color(0xFFECF6FC)
-        : const Color(0xFF8CA0B6).withValues(alpha: enabled ? 0.9 : 0.45);
+        ? AppColors.iceTextPrimary
+        : AppColors.iceTextMuted.withValues(alpha: enabled ? 0.9 : 0.45);
 
     return GestureDetector(
       onTap: onTap,
@@ -72,12 +70,12 @@ class _TypeTile extends StatelessWidget {
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(16),
           color: isSelected
-              ? iceBlue.withValues(alpha: 0.16)
+              ? AppColors.iceBlue.withValues(alpha: 0.16)
               : Colors.white.withValues(alpha: 0.03),
           border: Border.all(
             color: isSelected
-                ? frost.withValues(alpha: 0.30)
-                : frost.withValues(alpha: 0.07),
+                ? AppColors.frostMist.withValues(alpha: 0.30)
+                : AppColors.frostMist.withValues(alpha: 0.07),
             width: 0.85,
           ),
         ),

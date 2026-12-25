@@ -50,26 +50,9 @@ abstract final class FinancesVisuals {
     ]),
   ];
 
-  static const List<String> colorPaletteHex = [
-    '9BC7E8', '7BBCE8', '6E9BD4', '7E9BB8', 'A7B8E8',
-    'B3A4E8', 'C4A4E0', 'D6A0CE', 'E6B2C6', 'C99EB2',
-    '8ED4B8', '86CFD6', '96D6A6', '9EC2A8', 'B8D69B',
-    'E59494', 'DC858F', 'EBB082', 'E8CE8E', 'A7B6C8',
-  ];
-
   static const List<String> quickColorHex = [
     '9BC7E8', '7BBCE8', 'B3A4E8', '8ED4B8', 'A7B6C8',
   ];
-
-  static String colorLabelFor(String hex) {
-    final normalized = hex.replaceAll('#', '').toUpperCase();
-    for (final group in colorGroups) {
-      for (final option in group.colors) {
-        if (option.hex.toUpperCase() == normalized) return option.label;
-      }
-    }
-    return 'Personal';
-  }
 
   static Color parseColor(String hex, {Color fallback = AppColors.primary}) {
     final cleaned = hex.replaceAll('#', '').trim();

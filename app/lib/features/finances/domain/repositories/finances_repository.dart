@@ -5,8 +5,8 @@ import '../entities/quick_template_entity.dart';
 import '../entities/transaction_entity.dart';
 
 abstract class FinancesRepository {
-  // Seeding
-  Future<void> ensureDefaultCategories();
+  // Seeding (default categories and unique default Cash account)
+  Future<void> ensureDefaults();
 
   // Streams
   Stream<List<AccountEntity>> watchAccounts({bool includeArchived = false});

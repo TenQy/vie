@@ -7,9 +7,9 @@ import '../../domain/entities/quick_template_entity.dart';
 import '../../domain/entities/transaction_entity.dart';
 import '../providers/finances_repository_provider.dart';
 
-/// Seeds default categories once when finances module initializes.
+/// Seeds default categories and the unique Cash account once on startup.
 final financesInitProvider = FutureProvider<void>((ref) async {
-  await ref.read(financesRepositoryProvider).ensureDefaultCategories();
+  await ref.read(financesRepositoryProvider).ensureDefaults();
 });
 
 final financeAccountsProvider = StreamProvider<List<AccountEntity>>((ref) {

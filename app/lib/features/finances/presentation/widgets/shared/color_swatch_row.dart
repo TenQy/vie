@@ -51,7 +51,7 @@ class ColorSwatchRow extends StatelessWidget {
           Container(
             width: 1,
             height: 16,
-            color: const Color(0xFFCFE4F5).withValues(alpha: 0.14),
+            color: AppColors.frostMist.withValues(alpha: 0.14),
           ),
           const SizedBox(width: 8),
           for (final hex in extras) ...[
@@ -149,7 +149,7 @@ class _PaletteTrigger extends StatelessWidget {
           color: Colors.white.withValues(alpha: 0.05),
           borderRadius: BorderRadius.circular(999),
           border: Border.all(
-            color: const Color(0xFFCFE4F5).withValues(alpha: 0.14),
+            color: AppColors.frostMist.withValues(alpha: 0.14),
             width: 0.8,
           ),
         ),
@@ -166,7 +166,7 @@ class _PaletteTrigger extends StatelessWidget {
               'Más',
               style: AppTypography.labelSmall.copyWith(
                 fontSize: 11,
-                color: const Color(0xFFD6E9F7),
+                color: AppColors.iceTextSoft,
                 fontWeight: FontWeight.w600,
               ),
             ),

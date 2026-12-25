@@ -79,7 +79,7 @@ class AccountPreviewCard extends StatelessWidget {
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: AppTypography.titleMedium.copyWith(
-                        color: const Color(0xFFECF6FC),
+                        color: AppColors.iceTextPrimary,
                       ),
                     ),
                     Text(
@@ -98,7 +98,7 @@ class AccountPreviewCard extends StatelessWidget {
                   fontWeight: FontWeight.w700,
                   color: isCredit
                       ? const Color(0xFFEFC999)
-                      : const Color(0xFFECF6FC),
+                      : AppColors.iceTextPrimary,
                 ),
               ),
             ],
@@ -129,7 +129,7 @@ class AccountPreviewCard extends StatelessWidget {
                   prefix: 'Disp. ',
                   compactZeroDecimals: true,
                   style: AppTypography.labelSmall.copyWith(
-                    color: const Color(0xFFD6E9F7),
+                    color: AppColors.iceTextSoft,
                   ),
                 ),
               ],

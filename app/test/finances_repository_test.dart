@@ -15,7 +15,7 @@ void main() {
   setUp(() async {
     db = AppDatabase(NativeDatabase.memory());
     repo = FinancesRepositoryImpl(db);
-    await repo.ensureDefaultCategories();
+    await repo.ensureDefaults();
 
     await repo.saveAccount(
       AccountEntity(
@@ -182,5 +182,32 @@ void main() {
     await repo.executeQuickTemplate(template);
 
     expect((await getAccounts())['urbani']!.balanceCents, 18300);
+  });
+
+  test('ensureDefaults seeds a single Cash account idempotently', () async {
+    await repo.ensureDefaults();
+    await repo.ensureDefaults();
+    final cashAccounts = (await repo.watchAccounts().first)
+        .where((a) => a.type == AccountType.cash)
+        .toList();
+    expect(cashAccounts.length, 1);
+    expect(cashAccounts.first.id, 'acc_cash_default');
+  });
+
+  test('persists parentAccountId for credit cards linked to a bank', () async {
+    await repo.saveAccount(
+      AccountEntity(
+        id: 'mp_c',
+        name: 'Mercado Pago C',
+        type: AccountType.credit,
+        parentAccountId: 'mp',
+        balanceCents: 0,
+        creditLimitCents: 800000,
+        createdAt: now,
+        updatedAt: now,
+      ),
+    );
+    final card = (await getAccounts())['mp_c']!;
+    expect(card.parentAccountId, 'mp');
   });
 }

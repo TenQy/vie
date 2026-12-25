@@ -172,18 +172,16 @@ class _QuickTemplateFormSheetState
   void _hydrateEndpoints(List<MoneyEndpoint> all) {
     final e = widget.existing;
     if (e == null) return;
-    if (_source == null && e.sourceAccountId != null) {
-      final k = e.sourcePocketId != null
-          ? 'pkt:${e.sourcePocketId}'
-          : 'acc:${e.sourceAccountId}';
-      _source = all.where((o) => o.key == k).firstOrNull;
-    }
-    if (_destination == null && e.destinationAccountId != null) {
-      final k = e.destinationPocketId != null
-          ? 'pkt:${e.destinationPocketId}'
-          : 'acc:${e.destinationAccountId}';
-      _destination = all.where((o) => o.key == k).firstOrNull;
-    }
+    _source ??= MoneyEndpoint.resolveById(
+      options: all,
+      accountId: e.sourceAccountId,
+      pocketId: e.sourcePocketId,
+    );
+    _destination ??= MoneyEndpoint.resolveById(
+      options: all,
+      accountId: e.destinationAccountId,
+      pocketId: e.destinationPocketId,
+    );
   }
 
   Future<void> _submit() async {

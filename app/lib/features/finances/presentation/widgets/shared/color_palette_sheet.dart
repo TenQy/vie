@@ -1,8 +1,8 @@
-import 'dart:ui';
 import 'package:flutter/services.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 import '../../../../../core/theme/theme.dart';
+import '../../../../../core/widgets/ice_bottom_sheet.dart';
 import '../../utils/finances_visuals.dart';
 
 /// Opens the curated palette in its own modal (fallback when no parent sheet hosts it).
@@ -10,50 +10,22 @@ Future<String?> showColorPaletteSheet(
   BuildContext context, {
   required String selectedHex,
 }) {
-  return showModalBottomSheet<String>(
-    context: context,
-    isScrollControlled: true,
-    backgroundColor: Colors.transparent,
-    sheetAnimationStyle: const AnimationStyle(
-      duration: Duration(milliseconds: 280),
-      reverseDuration: Duration(milliseconds: 200),
-      curve: Curves.easeOutCubic,
+  return showIceBottomSheet<String>(
+    context,
+    includeHandle: false,
+    contentPadding: EdgeInsets.fromLTRB(
+      20,
+      14,
+      20,
+      20 + MediaQuery.paddingOf(context).bottom,
     ),
-    builder: (ctx) {
-      final bottomPadding = MediaQuery.paddingOf(ctx).bottom;
-      return ClipRRect(
-        borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
-        child: BackdropFilter(
-          filter: ImageFilter.blur(sigmaX: 14, sigmaY: 14),
-          child: Container(
-            padding: EdgeInsets.fromLTRB(20, 14, 20, 20 + bottomPadding),
-            decoration: BoxDecoration(
-              borderRadius:
-                  const BorderRadius.vertical(top: Radius.circular(28)),
-              gradient: LinearGradient(
-                begin: Alignment.topCenter,
-                end: Alignment.bottomCenter,
-                colors: [
-                  const Color(0xFF152235).withValues(alpha: 0.94),
-                  const Color(0xFF0A111D).withValues(alpha: 0.97),
-                ],
-              ),
-              border: Border(
-                top: BorderSide(
-                  color: const Color(0xFFCFE4F5).withValues(alpha: 0.2),
-                  width: 0.9,
-                ),
-              ),
-            ),
-            child: ColorPalettePanel(
-              selectedHex: selectedHex,
-              onSelect: (hex) => Navigator.of(ctx).pop(hex),
-              onBack: () => Navigator.of(ctx).pop(),
-            ),
-          ),
-        ),
-      );
-    },
+    duration: const Duration(milliseconds: 280),
+    reverseDuration: const Duration(milliseconds: 200),
+    builder: (ctx) => ColorPalettePanel(
+      selectedHex: selectedHex,
+      onSelect: (hex) => Navigator.of(ctx).pop(hex),
+      onBack: () => Navigator.of(ctx).pop(),
+    ),
   );
 }
 
@@ -89,7 +61,7 @@ class ColorPalettePanel extends StatelessWidget {
               icon: const Icon(
                 LucideIcons.chevronLeft,
                 size: 22,
-                color: Color(0xFFD6E9F7),
+                color: AppColors.iceTextSoft,
               ),
             ),
             const SizedBox(width: 4),
@@ -104,7 +76,7 @@ class ColorPalettePanel extends StatelessWidget {
           Text(
             group.title,
             style: AppTypography.labelSmall.copyWith(
-              color: const Color(0xFF8CA2BA),
+              color: AppColors.iceTextMuted,
               letterSpacing: 0.5,
             ),
           ),
@@ -179,7 +151,7 @@ class _PaletteTile extends StatelessWidget {
                     child: Icon(
                       LucideIcons.check,
                       size: 18,
-                      color: Color(0xFF0A111D),
+                      color: AppColors.iceInk,
                     ),
                   )
                 : null,
@@ -192,8 +164,8 @@ class _PaletteTile extends StatelessWidget {
             style: AppTypography.labelSmall.copyWith(
               fontSize: 10,
               color: isSelected
-                  ? const Color(0xFFECF6FC)
-                  : const Color(0xFF8CA2BA),
+                  ? AppColors.iceTextPrimary
+                  : AppColors.iceTextMuted,
               fontWeight: isSelected ? FontWeight.w600 : FontWeight.w500,
             ),
           ),

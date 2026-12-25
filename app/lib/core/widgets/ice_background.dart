@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 import 'package:material_ui/material_ui.dart';
+import '../theme/app_colors.dart';
 
 enum IceIntensity {
   subtle(0.65),
@@ -102,10 +103,6 @@ class _GlacialBackgroundPainter extends CustomPainter {
   final double intensity;
   final List<_FacetSpec> facets;
 
-  static const _glacierBlue = Color(0xFF9BC7E8);
-  static const _frostMist = Color(0xFFCFE4F5);
-  static const _arcticSteel = Color(0xFF5C8FB5);
-
   const _GlacialBackgroundPainter({
     required this.progress,
     required this.intensity,
@@ -139,9 +136,9 @@ class _GlacialBackgroundPainter extends CustomPainter {
     final w = size.width;
     final h = size.height;
 
-    _drawPool(canvas, Offset(w * (0.76 + math.sin(t) * 0.10), h * (0.12 + math.cos(t) * 0.04)), w * 0.85, _glacierBlue, 0.11);
-    _drawPool(canvas, Offset(w * (0.18 + math.cos(t) * 0.11), h * (0.44 + math.sin(t) * 0.06)), w * 0.78, _arcticSteel, 0.09);
-    _drawPool(canvas, Offset(w * (0.62 - math.sin(t) * 0.12), h * (0.86 - math.cos(t) * 0.05)), w * 0.80, _frostMist, 0.055);
+    _drawPool(canvas, Offset(w * (0.76 + math.sin(t) * 0.10), h * (0.12 + math.cos(t) * 0.04)), w * 0.85, AppColors.iceBlue, 0.11);
+    _drawPool(canvas, Offset(w * (0.18 + math.cos(t) * 0.11), h * (0.44 + math.sin(t) * 0.06)), w * 0.78, AppColors.iceArcticSteel, 0.09);
+    _drawPool(canvas, Offset(w * (0.62 - math.sin(t) * 0.12), h * (0.86 - math.cos(t) * 0.05)), w * 0.80, AppColors.frostMist, 0.055);
   }
 
   void _drawPool(Canvas canvas, Offset center, double radius, Color color, double baseAlpha) {
@@ -155,8 +152,8 @@ class _GlacialBackgroundPainter extends CustomPainter {
 
   void _paintRefractionWaves(Canvas canvas, Size size) {
     final t = progress * math.pi * 2;
-    _drawWaveBand(canvas, size, size.height * (0.20 + math.sin(t) * 0.03), -size.height * 0.08, 28, t, _frostMist, 0.055, 74);
-    _drawWaveBand(canvas, size, size.height * (0.58 + math.cos(t) * 0.04), size.height * 0.06, 22, t + 1.8, _glacierBlue, 0.042, 92);
+    _drawWaveBand(canvas, size, size.height * (0.20 + math.sin(t) * 0.03), -size.height * 0.08, 28, t, AppColors.frostMist, 0.055, 74);
+    _drawWaveBand(canvas, size, size.height * (0.58 + math.cos(t) * 0.04), size.height * 0.06, 22, t + 1.8, AppColors.iceBlue, 0.042, 92);
   }
 
   void _drawWaveBand(Canvas canvas, Size size, double yBase, double tilt, double amp, double phase, Color color, double baseAlpha, double strokeWidth) {
@@ -200,11 +197,11 @@ class _GlacialBackgroundPainter extends CustomPainter {
         ..shader = LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
-          colors: [_frostMist.withValues(alpha: a * 1.4), _glacierBlue.withValues(alpha: a * 0.5), Colors.transparent],
+          colors: [AppColors.frostMist.withValues(alpha: a * 1.4), AppColors.iceBlue.withValues(alpha: a * 0.5), Colors.transparent],
         ).createShader(bounds),
     );
-    canvas.drawLine(pts.first, pts[pts.length ~/ 2], Paint()..color = _frostMist.withValues(alpha: a * 1.1)..strokeWidth = 0.6);
-    canvas.drawPath(path, Paint()..color = _frostMist.withValues(alpha: a * 1.7)..strokeWidth = 0.7..style = PaintingStyle.stroke);
+    canvas.drawLine(pts.first, pts[pts.length ~/ 2], Paint()..color = AppColors.frostMist.withValues(alpha: a * 1.1)..strokeWidth = 0.6);
+    canvas.drawPath(path, Paint()..color = AppColors.frostMist.withValues(alpha: a * 1.7)..strokeWidth = 0.7..style = PaintingStyle.stroke);
     canvas.restore();
   }
 
