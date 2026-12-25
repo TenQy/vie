@@ -43,14 +43,12 @@ class FinancesHomeScreen extends ConsumerWidget {
       body: accounts.isEmpty
           ? EmptyState(
               icon: LucideIcons.wallet,
-              title: 'Configura tus cuentas',
+              title: 'Sin cuentas todavía',
               description:
-                  'Agrega tu Efectivo, Urbani, Débito y Tarjetas de Crédito con sus saldos actuales.',
-              action: ElevatedButton.icon(
-                onPressed: () => showAccountFormSheet(context),
-                icon: const Icon(LucideIcons.plus, size: 18),
-                label: const Text('Agregar primera cuenta'),
-              ),
+                  'Agrega tu efectivo, tarjetas o apartados para empezar.',
+              actionLabel: 'Agregar cuenta',
+              actionIcon: LucideIcons.plus,
+              onAction: () => showAccountFormSheet(context),
             )
           : ListView(
               padding: const EdgeInsets.fromLTRB(16, 8, 16, 96),

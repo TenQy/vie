@@ -31,15 +31,13 @@ class AccountsScreen extends ConsumerWidget {
       appBar: const AppHeader(title: 'Cuentas'),
       body: accounts.isEmpty
           ? EmptyState(
-              icon: LucideIcons.landmark,
-              title: 'Sin cuentas aún',
+              icon: LucideIcons.creditCard,
+              title: 'Nada por aquí aún',
               description:
-                  'Crea tus cuentas reales para controlar disponible, apartados y límite de crédito.',
-              action: ElevatedButton.icon(
-                onPressed: () => showAccountFormSheet(context),
-                icon: const Icon(LucideIcons.plus, size: 18),
-                label: const Text('Nueva cuenta'),
-              ),
+                  'Crea tus cuentas para ver tu disponible y crédito.',
+              actionLabel: 'Nueva cuenta',
+              actionIcon: LucideIcons.plus,
+              onAction: () => showAccountFormSheet(context),
             )
           : ListView(
               padding: const EdgeInsets.fromLTRB(16, 8, 16, 96),

@@ -65,9 +65,10 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen> {
             const Padding(
               padding: EdgeInsets.only(top: 32),
               child: EmptyState(
-                icon: LucideIcons.receipt,
+                icon: LucideIcons.scrollText,
                 title: 'Sin movimientos',
-                description: 'No hay registros en este mes con el filtro actual.',
+                description:
+                    'Cuando anotes un gasto o ingreso aparecerá aquí.',
               ),
             )
           else
