@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import '../../../../../core/theme/theme.dart';
 import '../../../domain/entities/transaction_entity.dart';
 import '../../utils/finances_visuals.dart';

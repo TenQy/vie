@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:app/features/exercise/domain/entities/exercise_entity.dart';
 import 'package:app/features/exercise/presentation/widgets/widgets.dart';
