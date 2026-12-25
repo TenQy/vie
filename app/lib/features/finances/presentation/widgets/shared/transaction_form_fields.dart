@@ -1,3 +1,5 @@
+import 'package:flutter/services.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 import '../../../../../core/theme/theme.dart';
 import '../../../domain/entities/category_entity.dart';
@@ -12,6 +14,7 @@ class TransactionEndpointFields extends StatelessWidget {
   final MoneyEndpoint? destination;
   final VoidCallback onPickSource;
   final VoidCallback onPickDestination;
+  final VoidCallback? onSwap;
 
   const TransactionEndpointFields({
     super.key,
@@ -20,11 +23,13 @@ class TransactionEndpointFields extends StatelessWidget {
     required this.destination,
     required this.onPickSource,
     required this.onPickDestination,
+    this.onSwap,
   });
 
   @override
   Widget build(BuildContext context) {
     final isPayment = type == TransactionType.creditPayment;
+    final showSwap = type == TransactionType.transfer && onSwap != null;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -36,8 +41,37 @@ class TransactionEndpointFields extends StatelessWidget {
             onTap: onPickSource,
           ),
         ],
-        if (type.needsDestination) ...[
+        if (showSwap)
+          Center(
+            child: GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              onTap: () {
+                HapticFeedback.selectionClick();
+                onSwap!();
+              },
+              child: Container(
+                margin: const EdgeInsets.symmetric(vertical: 4),
+                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                decoration: BoxDecoration(
+                  color: Colors.white.withValues(alpha: 0.05),
+                  borderRadius: BorderRadius.circular(999),
+                  border: Border.all(
+                    color: AppColors.frostMist.withValues(alpha: 0.12),
+                    width: 0.7,
+                  ),
+                ),
+                child: const Icon(
+                  LucideIcons.arrowUpDown,
+                  size: 13,
+                  color: AppColors.iceBlue,
+                ),
+              ),
+            ),
+          )
+        else if (type.needsSource && type.needsDestination)
           const SizedBox(height: 10),
+        if (type.needsDestination) ...[
+          if (!type.needsSource) const SizedBox(height: 12),
           EndpointPickerField(
             label: isPayment ? 'Tarjeta destino' : 'Destino',
             value: destination,

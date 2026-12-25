@@ -3,6 +3,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 import '../../../../../core/theme/theme.dart';
 import '../../../../../core/widgets/money_text.dart';
+import '../../utils/finances_visuals.dart';
 import 'money_endpoint.dart';
 
 /// Frosted tap-target field displaying the selected account or pocket.
@@ -21,13 +22,17 @@ class EndpointPickerField extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final selected = value;
+    final accent = selected == null
+        ? AppColors.iceTextMuted
+        : FinancesVisuals.parseColor(selected.colorHex);
+
     return GestureDetector(
       onTap: () {
         HapticFeedback.selectionClick();
         onTap();
       },
       child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(16),
           color: Colors.white.withValues(alpha: 0.04),
@@ -38,6 +43,14 @@ class EndpointPickerField extends StatelessWidget {
         ),
         child: Row(
           children: [
+            if (selected != null) ...[
+              Icon(
+                FinancesVisuals.iconForKey(selected.iconKey),
+                size: 16,
+                color: accent,
+              ),
+              const SizedBox(width: 10),
+            ],
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -49,7 +62,7 @@ class EndpointPickerField extends StatelessWidget {
                       color: AppColors.iceTextMuted,
                     ),
                   ),
-                  const SizedBox(height: 2),
+                  const SizedBox(height: 1),
                   Text(
                     selected?.label ?? 'Seleccionar',
                     maxLines: 1,
@@ -92,7 +105,7 @@ class EndpointPickerField extends StatelessWidget {
   }
 }
 
-/// In-sheet frosted selector panel for picking an account or pocket endpoint.
+/// In-sheet grouped frosted selector panel using each account/pocket's real icon.
 class EndpointPickerPanel extends StatelessWidget {
   final String title;
   final List<MoneyEndpoint> options;
@@ -111,6 +124,11 @@ class EndpointPickerPanel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final grouped = <String, List<MoneyEndpoint>>{};
+    for (final option in options) {
+      grouped.putIfAbsent(option.groupLabel, () => []).add(option);
+    }
+
     return Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -135,7 +153,7 @@ class EndpointPickerPanel extends StatelessWidget {
             Text(title, style: AppTypography.titleLarge.copyWith(fontSize: 20)),
           ],
         ),
-        const SizedBox(height: 10),
+        const SizedBox(height: 8),
         if (options.isEmpty)
           Padding(
             padding: const EdgeInsets.symmetric(vertical: 28),
@@ -148,85 +166,118 @@ class EndpointPickerPanel extends StatelessWidget {
         else
           ConstrainedBox(
             constraints: BoxConstraints(
-              maxHeight: MediaQuery.sizeOf(context).height * 0.48,
+              maxHeight: MediaQuery.sizeOf(context).height * 0.50,
             ),
-            child: ListView.separated(
-              shrinkWrap: true,
-              itemCount: options.length,
-              separatorBuilder: (_, _) => const SizedBox(height: 8),
-              itemBuilder: (_, index) {
-                final option = options[index];
-                final isSelected = option.key == selectedKey;
-                final tint = option.isCredit
-                    ? AppColors.iceDebtAmber
-                    : (option.isPocket ? AppColors.iceMint : AppColors.iceBlue);
-                return GestureDetector(
-                  onTap: () {
-                    HapticFeedback.selectionClick();
-                    onSelect(option);
-                  },
-                  child: AnimatedContainer(
-                    duration: const Duration(milliseconds: 140),
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 14,
-                      vertical: 12,
-                    ),
-                    decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(14),
-                      color: isSelected
-                          ? tint.withValues(alpha: 0.16)
-                          : Colors.white.withValues(alpha: 0.035),
-                      border: Border.all(
-                        color: isSelected
-                            ? tint.withValues(alpha: 0.45)
-                            : AppColors.frostMist.withValues(alpha: 0.07),
-                        width: isSelected ? 0.95 : 0.7,
+            child: SingleChildScrollView(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  for (final entry in grouped.entries) ...[
+                    Padding(
+                      padding: const EdgeInsets.only(
+                        left: 4,
+                        top: 8,
+                        bottom: 6,
+                      ),
+                      child: Text(
+                        entry.key,
+                        style: AppTypography.labelSmall.copyWith(
+                          color: AppColors.iceTextMuted,
+                          letterSpacing: 0.5,
+                        ),
                       ),
                     ),
-                    child: Row(
-                      children: [
-                        Icon(
-                          option.isCredit
-                              ? LucideIcons.creditCard
-                              : (option.isPocket
-                                  ? LucideIcons.piggyBank
-                                  : LucideIcons.wallet),
-                          size: 16,
-                          color: isSelected ? tint : AppColors.iceTextMuted,
+                    for (final option in entry.value)
+                      Padding(
+                        padding: EdgeInsets.only(
+                          left: option.isPocket ? 16 : 0,
+                          bottom: 7,
                         ),
-                        const SizedBox(width: 10),
-                        Expanded(
-                          child: Text(
-                            option.label,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: AppTypography.bodyLarge.copyWith(
-                              fontSize: 14,
-                              fontWeight: isSelected
-                                  ? FontWeight.w700
-                                  : FontWeight.w500,
-                              color: AppColors.iceTextPrimary,
-                            ),
-                          ),
+                        child: _EndpointRow(
+                          option: option,
+                          isSelected: option.key == selectedKey,
+                          onTap: () {
+                            HapticFeedback.selectionClick();
+                            onSelect(option);
+                          },
                         ),
-                        const SizedBox(width: 8),
-                        MoneyText(
-                          option.balanceCents,
-                          compactZeroDecimals: true,
-                          style: AppTypography.labelSmall.copyWith(
-                            fontSize: 12,
-                            fontWeight: FontWeight.w600,
-                            color: tint,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                );
-              },
+                      ),
+                  ],
+                ],
+              ),
             ),
           ),
       ],
+    );
+  }
+}
+
+class _EndpointRow extends StatelessWidget {
+  final MoneyEndpoint option;
+  final bool isSelected;
+  final VoidCallback onTap;
+
+  const _EndpointRow({
+    required this.option,
+    required this.isSelected,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final tint = FinancesVisuals.parseColor(option.colorHex);
+    return GestureDetector(
+      onTap: onTap,
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 140),
+        padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 11),
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(14),
+          color: isSelected
+              ? tint.withValues(alpha: 0.18)
+              : Colors.white.withValues(alpha: 0.035),
+          border: Border.all(
+            color: isSelected
+                ? tint.withValues(alpha: 0.52)
+                : AppColors.frostMist.withValues(alpha: 0.07),
+            width: isSelected ? 0.95 : 0.7,
+          ),
+        ),
+        child: Row(
+          children: [
+            Icon(
+              FinancesVisuals.iconForKey(option.iconKey),
+              size: 16,
+              color: tint,
+            ),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Text(
+                option.shortLabel,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: AppTypography.bodyLarge.copyWith(
+                  fontSize: 14,
+                  fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
+                  color: AppColors.iceTextPrimary,
+                ),
+              ),
+            ),
+            const SizedBox(width: 8),
+            MoneyText(
+              option.balanceCents,
+              compactZeroDecimals: true,
+              style: AppTypography.labelSmall.copyWith(
+                fontSize: 12,
+                fontWeight: FontWeight.w600,
+                color: option.isCredit
+                    ? AppColors.iceDebtAmber
+                    : AppColors.iceTextSoft,
+              ),
+            ),
+          ],
+        ),
+      ),
     );
   }
 }

@@ -107,18 +107,29 @@ class _TransactionFormSheetState extends ConsumerState<_TransactionFormSheet> {
     final pockets = ref.watch(financePocketsProvider).valueOrNull ?? const [];
     final allCats = ref.watch(financeCategoriesProvider).valueOrNull ?? const [];
     final all = MoneyEndpoint.buildAll(accounts: accounts, pockets: pockets);
-    final credit = MoneyEndpoint.buildAll(
+    final sourceOptions = MoneyEndpoint.sourceOptionsFor(
+      _type,
       accounts: accounts,
       pockets: pockets,
-      creditOnly: true,
-      includePockets: false,
     );
-    final nonCredit = MoneyEndpoint.buildAll(
+    final destinationOptions = MoneyEndpoint.destinationOptionsFor(
+      _type,
       accounts: accounts,
       pockets: pockets,
-      excludeCredit: true,
     );
     _hydrateEndpoints(all);
+    if (_source != null && !sourceOptions.any((o) => o.key == _source!.key)) {
+      _source = null;
+    }
+    if (_destination != null &&
+        !destinationOptions.any((o) => o.key == _destination!.key)) {
+      _destination = null;
+    }
+    final canSwap = _type == TransactionType.transfer &&
+        _source != null &&
+        _destination != null &&
+        sourceOptions.any((o) => o.key == _destination!.key) &&
+        destinationOptions.any((o) => o.key == _source!.key);
 
     final isPayment = _type == TransactionType.creditPayment;
     return AnimatedSwitcher(
@@ -129,7 +140,7 @@ class _TransactionFormSheetState extends ConsumerState<_TransactionFormSheet> {
         _PickerMode.source => EndpointPickerPanel(
             key: const ValueKey('pick_src'),
             title: isPayment ? 'Pagar desde' : 'Elegir origen',
-            options: isPayment ? nonCredit : all,
+            options: sourceOptions,
             selectedKey: _source?.key,
             onSelect: (v) => setState(() {
               _source = v;
@@ -141,7 +152,7 @@ class _TransactionFormSheetState extends ConsumerState<_TransactionFormSheet> {
         _PickerMode.destination => EndpointPickerPanel(
             key: const ValueKey('pick_dst'),
             title: isPayment ? 'Tarjeta destino' : 'Elegir destino',
-            options: isPayment ? credit : all,
+            options: destinationOptions,
             selectedKey: _destination?.key,
             onSelect: (v) => setState(() {
               _destination = v;
@@ -169,12 +180,12 @@ class _TransactionFormSheetState extends ConsumerState<_TransactionFormSheet> {
             }),
             onBack: () => setState(() => _pickerMode = _PickerMode.none),
           ),
-        _PickerMode.none => _buildForm(allCats),
+        _PickerMode.none => _buildForm(allCats, canSwap: canSwap),
       },
     );
   }
 
-  Widget _buildForm(List<CategoryEntity> allCats) {
+  Widget _buildForm(List<CategoryEntity> allCats, {required bool canSwap}) {
     final accent = FinancesVisuals.colorForTransactionType(_type);
     return Column(
       key: const ValueKey('tx_form'),
@@ -246,6 +257,13 @@ class _TransactionFormSheetState extends ConsumerState<_TransactionFormSheet> {
           type: _type,
           source: _source,
           destination: _destination,
+          onSwap: canSwap
+              ? () => setState(() {
+                    final temp = _source;
+                    _source = _destination;
+                    _destination = temp;
+                  })
+              : null,
           onPickSource: () {
             FocusScope.of(context).unfocus();
             setState(() => _pickerMode = _PickerMode.source);
@@ -449,29 +467,35 @@ class _HeroAmountField extends StatelessWidget {
           const SizedBox(width: 4),
           Flexible(
             child: IntrinsicWidth(
-              child: TextField(
-                controller: controller,
-                keyboardType:
-                    const TextInputType.numberWithOptions(decimal: true),
-                inputFormatters: const [MoneyInputFormatter()],
-                textAlign: TextAlign.center,
-                style: AppTypography.moneyHero.copyWith(
-                  fontSize: 34,
-                  color: AppColors.iceTextPrimary,
-                  fontFeatures: const [FontFeature.tabularFigures()],
-                ),
-                decoration: InputDecoration(
-                  isDense: true,
-                  hintText: '0.00',
-                  hintStyle: AppTypography.moneyHero.copyWith(
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(minWidth: 16),
+                child: TextField(
+                  controller: controller,
+                  keyboardType:
+                      const TextInputType.numberWithOptions(decimal: true),
+                  inputFormatters: const [MoneyInputFormatter()],
+                  textAlign: TextAlign.start,
+                  cursorColor: accent,
+                  cursorWidth: 2,
+                  cursorHeight: 30,
+                  style: AppTypography.moneyHero.copyWith(
                     fontSize: 34,
-                    color: AppColors.iceTextMuted.withValues(alpha: 0.45),
+                    color: AppColors.iceTextPrimary,
+                    fontFeatures: const [FontFeature.tabularFigures()],
                   ),
-                  filled: false,
-                  border: InputBorder.none,
-                  enabledBorder: InputBorder.none,
-                  focusedBorder: InputBorder.none,
-                  contentPadding: const EdgeInsets.symmetric(vertical: 4),
+                  decoration: InputDecoration(
+                    isDense: true,
+                    hintText: '0.00',
+                    hintStyle: AppTypography.moneyHero.copyWith(
+                      fontSize: 34,
+                      color: AppColors.iceTextMuted.withValues(alpha: 0.45),
+                    ),
+                    filled: false,
+                    border: InputBorder.none,
+                    enabledBorder: InputBorder.none,
+                    focusedBorder: InputBorder.none,
+                    contentPadding: const EdgeInsets.symmetric(vertical: 4),
+                  ),
                 ),
               ),
             ),

@@ -77,16 +77,15 @@ class _QuickTemplateFormSheetState
     final pockets = ref.watch(financePocketsProvider).valueOrNull ?? const [];
     final allCats = ref.watch(financeCategoriesProvider).valueOrNull ?? const [];
     final all = MoneyEndpoint.buildAll(accounts: accounts, pockets: pockets);
-    final credit = MoneyEndpoint.buildAll(
+    final sourceOptions = MoneyEndpoint.sourceOptionsFor(
+      _type,
       accounts: accounts,
       pockets: pockets,
-      creditOnly: true,
-      includePockets: false,
     );
-    final nonCredit = MoneyEndpoint.buildAll(
+    final destinationOptions = MoneyEndpoint.destinationOptionsFor(
+      _type,
       accounts: accounts,
       pockets: pockets,
-      excludeCredit: true,
     );
     _hydrateEndpoints(all);
     final isPayment = _type == TransactionType.creditPayment;
@@ -102,7 +101,7 @@ class _QuickTemplateFormSheetState
         child: switch (_pickerMode) {
           _TemplatePickerMode.source => EndpointPickerPanel(
               title: isPayment ? 'Pagar desde' : 'Elegir origen',
-              options: isPayment ? nonCredit : all,
+              options: sourceOptions,
               selectedKey: _source?.key,
               onSelect: (v) => setState(() {
                 _source = v;
@@ -112,7 +111,7 @@ class _QuickTemplateFormSheetState
             ),
           _TemplatePickerMode.destination => EndpointPickerPanel(
               title: isPayment ? 'Tarjeta destino' : 'Elegir destino',
-              options: isPayment ? credit : all,
+              options: destinationOptions,
               selectedKey: _destination?.key,
               onSelect: (v) => setState(() {
                 _destination = v;

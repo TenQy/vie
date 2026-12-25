@@ -1,21 +1,33 @@
 import '../../../domain/entities/account_entity.dart';
 import '../../../domain/entities/pocket_entity.dart';
+import '../../../domain/entities/transaction_entity.dart';
 
-/// Represents either a standalone account or a pocket belonging to an account.
+/// Represents a selectable account or pocket endpoint with grouping metadata.
 class MoneyEndpoint {
   final String accountId;
   final String? pocketId;
+  /// Short label shown inside the grouped picker panel (e.g. "Débito", "Navidad").
+  final String shortLabel;
+  /// Concise label shown in collapsed fields (e.g. "Nu · Débito", "Efectivo").
   final String label;
-  final String subtitle;
+  /// Group header inside the picker panel (e.g. "Nu", "Efectivo", "Prepago").
+  final String groupLabel;
+  final String colorHex;
+  final String iconKey;
   final bool isCredit;
+  final bool isPrepaid;
   final int balanceCents;
 
   const MoneyEndpoint({
     required this.accountId,
     this.pocketId,
+    required this.shortLabel,
     required this.label,
-    required this.subtitle,
+    required this.groupLabel,
+    required this.colorHex,
+    required this.iconKey,
     required this.isCredit,
+    this.isPrepaid = false,
     required this.balanceCents,
   });
 
@@ -30,22 +42,33 @@ class MoneyEndpoint {
   @override
   int get hashCode => key.hashCode;
 
+  /// Builds all active selectable endpoints ordered by parent bank/group.
   static List<MoneyEndpoint> buildAll({
     required List<AccountEntity> accounts,
     required List<PocketEntity> pockets,
     bool creditOnly = false,
     bool excludeCredit = false,
+    bool excludePrepaid = false,
     bool includePockets = true,
   }) {
     final result = <MoneyEndpoint>[];
-    for (final account in accounts) {
-      if (account.isArchived || account.isInstitution) continue;
+    final activeAccounts = accounts.where((a) => !a.isArchived).toList();
+    final institutionById = {
+      for (final a in activeAccounts)
+        if (a.isInstitution) a.id: a,
+    };
+
+    for (final account in activeAccounts) {
+      if (account.isInstitution) continue;
       if (creditOnly && !account.isCredit) continue;
       if (excludeCredit && account.isCredit) continue;
+      if (excludePrepaid && account.isPrepaid) continue;
 
       final parent = account.parentAccountId == null
           ? null
-          : accounts.where((a) => a.id == account.parentAccountId).firstOrNull;
+          : institutionById[account.parentAccountId];
+      final groupLabel = parent?.name ??
+          (account.isPrepaid ? 'Prepago' : account.name);
       final displayLabel = parent == null
           ? account.name
           : '${parent.name} · ${account.name}';
@@ -53,11 +76,13 @@ class MoneyEndpoint {
       result.add(
         MoneyEndpoint(
           accountId: account.id,
+          shortLabel: account.name,
           label: displayLabel,
-          subtitle: account.isCredit
-              ? 'Crédito · deuda actual'
-              : account.type.label,
+          groupLabel: groupLabel,
+          colorHex: account.colorHex,
+          iconKey: account.iconKey,
           isCredit: account.isCredit,
+          isPrepaid: account.isPrepaid,
           balanceCents: account.balanceCents,
         ),
       );
@@ -67,12 +92,17 @@ class MoneyEndpoint {
         (p) => !p.isArchived && p.accountId == account.id,
       );
       for (final pocket in accountPockets) {
+        final pocketDisplay =
+            parent == null ? pocket.name : '${parent.name} · ${pocket.name}';
         result.add(
           MoneyEndpoint(
             accountId: account.id,
             pocketId: pocket.id,
-            label: '${pocket.name} ($displayLabel)',
-            subtitle: 'Apartado',
+            shortLabel: pocket.name,
+            label: pocketDisplay,
+            groupLabel: groupLabel,
+            colorHex: pocket.colorHex,
+            iconKey: pocket.iconKey,
             isCredit: false,
             balanceCents: pocket.balanceCents,
           ),
@@ -80,6 +110,58 @@ class MoneyEndpoint {
       }
     }
     return result;
+  }
+
+  /// Smart source options per transaction type (prevents nonsensical picks).
+  static List<MoneyEndpoint> sourceOptionsFor(
+    TransactionType type, {
+    required List<AccountEntity> accounts,
+    required List<PocketEntity> pockets,
+  }) {
+    return switch (type) {
+      TransactionType.expense => buildAll(accounts: accounts, pockets: pockets),
+      TransactionType.transfer => buildAll(
+          accounts: accounts,
+          pockets: pockets,
+          excludePrepaid: true,
+        ),
+      TransactionType.creditPayment => buildAll(
+          accounts: accounts,
+          pockets: pockets,
+          excludeCredit: true,
+          excludePrepaid: true,
+        ),
+      _ => const [],
+    };
+  }
+
+  /// Smart destination options per transaction type.
+  static List<MoneyEndpoint> destinationOptionsFor(
+    TransactionType type, {
+    required List<AccountEntity> accounts,
+    required List<PocketEntity> pockets,
+  }) {
+    return switch (type) {
+      TransactionType.income => buildAll(
+          accounts: accounts,
+          pockets: pockets,
+          excludeCredit: true,
+          excludePrepaid: true,
+        ),
+      TransactionType.refund => buildAll(accounts: accounts, pockets: pockets),
+      TransactionType.transfer => buildAll(
+          accounts: accounts,
+          pockets: pockets,
+          excludeCredit: true,
+        ),
+      TransactionType.creditPayment => buildAll(
+          accounts: accounts,
+          pockets: pockets,
+          creditOnly: true,
+          includePockets: false,
+        ),
+      _ => const [],
+    };
   }
 
   static MoneyEndpoint? resolveById({
