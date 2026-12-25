@@ -234,9 +234,18 @@ class FinancesRepositoryImpl implements FinancesRepository {
 
   @override
   Future<void> executeQuickTemplate(QuickTemplateEntity template) async {
-    final now = DateTime.now();
-    await recordTransaction(
-      TransactionEntity(
+    await _db.transaction(() async {
+      await _ensureActiveEndpoint(
+        accountId: template.sourceAccountId,
+        pocketId: template.sourcePocketId,
+      );
+      await _ensureActiveEndpoint(
+        accountId: template.destinationAccountId,
+        pocketId: template.destinationPocketId,
+      );
+
+      final now = DateTime.now();
+      final tx = TransactionEntity(
         id: _uuid.v4(),
         type: template.type,
         amountCents: template.amountCents,
@@ -249,7 +258,36 @@ class FinancesRepositoryImpl implements FinancesRepository {
         occurredAt: now,
         createdAt: now,
         updatedAt: now,
-      ),
-    );
+      );
+      await _db.into(_db.financeTransactions).insert(tx.toCompanion());
+      await _applier.apply(tx, sign: 1);
+    });
+  }
+
+  Future<void> _ensureActiveEndpoint({
+    required String? accountId,
+    required String? pocketId,
+  }) async {
+    if (pocketId != null) {
+      final pocket = await (_db.select(_db.financePockets)
+            ..where((t) => t.id.equals(pocketId)))
+          .getSingleOrNull();
+      if (pocket == null || pocket.isArchived) {
+        throw const ArchivedEndpointException(
+          'El apartado de este acceso rápido fue archivado.',
+        );
+      }
+      return;
+    }
+    if (accountId != null) {
+      final account = await (_db.select(_db.financeAccounts)
+            ..where((t) => t.id.equals(accountId)))
+          .getSingleOrNull();
+      if (account == null || account.isArchived) {
+        throw const ArchivedEndpointException(
+          'La cuenta de este acceso rápido fue archivada.',
+        );
+      }
+    }
   }
 }

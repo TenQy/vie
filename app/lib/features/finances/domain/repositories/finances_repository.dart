@@ -4,6 +4,18 @@ import '../entities/pocket_entity.dart';
 import '../entities/quick_template_entity.dart';
 import '../entities/transaction_entity.dart';
 
+/// Thrown when an operation references an account or pocket that no longer exists
+/// or has been archived.
+class ArchivedEndpointException implements Exception {
+  final String message;
+  const ArchivedEndpointException([
+    this.message = 'La cuenta o apartado seleccionado fue archivado.',
+  ]);
+
+  @override
+  String toString() => message;
+}
+
 abstract class FinancesRepository {
   // Seeding (default categories and unique default Cash account)
   Future<void> ensureDefaults();

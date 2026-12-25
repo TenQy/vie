@@ -8,6 +8,7 @@ import '../../../../../core/utils/money_input_formatter.dart';
 import '../../../../../core/widgets/ice_bottom_sheet.dart';
 import '../../../../../core/widgets/ice_confirm_dialog.dart';
 import '../../../../../core/widgets/ice_primary_button.dart';
+import '../../../../../core/widgets/safe_action.dart';
 import '../../../domain/entities/account_entity.dart';
 import '../../controllers/finances_providers.dart';
 import '../../providers/finances_repository_provider.dart';
@@ -259,9 +260,13 @@ class _AccountFormSheetState extends ConsumerState<_AccountFormSheet> {
           '¿Archivar "${existing.name}"? Sus movimientos previos seguirán en tu historial.',
       confirmLabel: 'Archivar',
     );
-    if (!confirmed) return;
-    await ref.read(financesRepositoryProvider).archiveAccount(existing.id);
-    if (mounted) {
+    if (!confirmed || !mounted) return;
+    final archived = await runSafeAction(
+      context,
+      () => ref.read(financesRepositoryProvider).archiveAccount(existing.id),
+      fallbackMessage: 'No se pudo archivar la cuenta.',
+    );
+    if (archived && mounted) {
       Navigator.of(context).pop();
       widget.onArchived?.call();
     }
@@ -294,7 +299,11 @@ class _AccountFormSheetState extends ConsumerState<_AccountFormSheet> {
       createdAt: widget.existing?.createdAt ?? now,
       updatedAt: now,
     );
-    await ref.read(financesRepositoryProvider).saveAccount(saved);
-    if (mounted) Navigator.of(context).pop(saved);
+    final ok = await runSafeAction(
+      context,
+      () => ref.read(financesRepositoryProvider).saveAccount(saved),
+      fallbackMessage: 'No se pudo guardar la cuenta.',
+    );
+    if (ok && mounted) Navigator.of(context).pop(saved);
   }
 }

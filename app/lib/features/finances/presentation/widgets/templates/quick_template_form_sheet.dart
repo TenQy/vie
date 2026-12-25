@@ -9,6 +9,7 @@ import '../../../../../core/utils/money_input_formatter.dart';
 import '../../../../../core/widgets/ice_bottom_sheet.dart';
 import '../../../../../core/widgets/ice_confirm_dialog.dart';
 import '../../../../../core/widgets/ice_primary_button.dart';
+import '../../../../../core/widgets/safe_action.dart';
 import '../../../domain/entities/category_entity.dart';
 import '../../../domain/entities/quick_template_entity.dart';
 import '../../../domain/entities/transaction_entity.dart';
@@ -80,23 +81,15 @@ class _QuickTemplateFormSheetState
     final allCats = ref.watch(financeCategoriesProvider).valueOrNull ?? const [];
     final transactions =
         ref.watch(financeTransactionsProvider).valueOrNull ?? const [];
-    final all = MoneyEndpoint.buildAll(accounts: accounts, pockets: pockets);
-    final sourceOptions = MoneyEndpoint.sortByUsage(
-      MoneyEndpoint.sourceOptionsFor(
-        _type,
-        accounts: accounts,
-        pockets: pockets,
-      ),
+    final bundle = MoneyEndpoint.optionsBundleFor(
+      _type,
+      accounts: accounts,
+      pockets: pockets,
       transactions: transactions,
     );
-    final destinationOptions = MoneyEndpoint.sortByUsage(
-      MoneyEndpoint.destinationOptionsFor(
-        _type,
-        accounts: accounts,
-        pockets: pockets,
-      ),
-      transactions: transactions,
-    );
+    final all = bundle.all;
+    final sourceOptions = bundle.source;
+    final destinationOptions = bundle.destination;
     _hydrateEndpoints(all);
     final isPayment = _type == TransactionType.creditPayment;
 
@@ -266,11 +259,15 @@ class _QuickTemplateFormSheetState
       confirmLabel: 'Eliminar',
       icon: LucideIcons.trash2,
     );
-    if (!ok) return;
-    await ref
-        .read(financesRepositoryProvider)
-        .deleteQuickTemplate(existing.id);
-    if (mounted) Navigator.of(context).pop();
+    if (!ok || !mounted) return;
+    final deleted = await runSafeAction(
+      context,
+      () => ref
+          .read(financesRepositoryProvider)
+          .deleteQuickTemplate(existing.id),
+      fallbackMessage: 'No se pudo eliminar el acceso rápido.',
+    );
+    if (deleted && mounted) Navigator.of(context).pop();
   }
 
   Future<void> _submit() async {
@@ -288,23 +285,27 @@ class _QuickTemplateFormSheetState
       );
     }
     final now = DateTime.now();
-    await ref.read(financesRepositoryProvider).saveQuickTemplate(
-          QuickTemplateEntity(
-            id: widget.existing?.id ?? const Uuid().v4(),
-            title: title,
-            type: _type,
-            amountCents: cents,
-            sourceAccountId: _type.needsSource ? _source?.accountId : null,
-            sourcePocketId: _type.needsSource ? _source?.pocketId : null,
-            destinationAccountId:
-                _type.needsDestination ? _destination?.accountId : null,
-            destinationPocketId:
-                _type.needsDestination ? _destination?.pocketId : null,
-            categoryId: _categoryId,
-            createdAt: widget.existing?.createdAt ?? now,
-            updatedAt: now,
+    final saved = await runSafeAction(
+      context,
+      () => ref.read(financesRepositoryProvider).saveQuickTemplate(
+            QuickTemplateEntity(
+              id: widget.existing?.id ?? const Uuid().v4(),
+              title: title,
+              type: _type,
+              amountCents: cents,
+              sourceAccountId: _type.needsSource ? _source?.accountId : null,
+              sourcePocketId: _type.needsSource ? _source?.pocketId : null,
+              destinationAccountId:
+                  _type.needsDestination ? _destination?.accountId : null,
+              destinationPocketId:
+                  _type.needsDestination ? _destination?.pocketId : null,
+              categoryId: _categoryId,
+              createdAt: widget.existing?.createdAt ?? now,
+              updatedAt: now,
+            ),
           ),
-        );
-    if (mounted) Navigator.of(context).pop();
+      fallbackMessage: 'No se pudo guardar el acceso rápido.',
+    );
+    if (saved && mounted) Navigator.of(context).pop();
   }
 }

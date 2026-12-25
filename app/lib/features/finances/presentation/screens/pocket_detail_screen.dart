@@ -7,6 +7,7 @@ import '../../../../core/widgets/app_header.dart';
 import '../../../../core/widgets/ice_background.dart';
 import '../../../../core/widgets/ice_confirm_dialog.dart';
 import '../../../../core/widgets/money_text.dart';
+import '../../../../core/widgets/safe_action.dart';
 import '../../domain/entities/pocket_entity.dart';
 import '../../domain/entities/transaction_entity.dart';
 import '../controllers/finances_providers.dart';
@@ -118,7 +119,8 @@ class PocketDetailScreen extends ConsumerWidget {
             const SizedBox(height: 16),
             CreditBackingCard(
               value: pocket.isCreditBacking,
-              onChanged: (next) => _toggleCreditBacking(ref, pocket, next),
+              onChanged: (next) =>
+                  _toggleCreditBacking(context, ref, pocket, next),
             ),
             const SizedBox(height: 22),
             Text(
@@ -158,14 +160,19 @@ class PocketDetailScreen extends ConsumerWidget {
   }
 
   Future<void> _toggleCreditBacking(
+    BuildContext context,
     WidgetRef ref,
     PocketEntity pocket,
     bool next,
   ) async {
     HapticFeedback.selectionClick();
-    await ref.read(financesRepositoryProvider).savePocket(
-          pocket.copyWith(isCreditBacking: next, updatedAt: DateTime.now()),
-        );
+    await runSafeAction(
+      context,
+      () => ref.read(financesRepositoryProvider).savePocket(
+            pocket.copyWith(isCreditBacking: next, updatedAt: DateTime.now()),
+          ),
+      fallbackMessage: 'No se pudo actualizar el respaldo de crédito.',
+    );
   }
 
   Future<void> _confirmArchive(
@@ -180,9 +187,13 @@ class PocketDetailScreen extends ConsumerWidget {
           '¿Archivar "${pocket.name}"? Su saldo dejará de sumarse en Apartados.',
       confirmLabel: 'Archivar',
     );
-    if (!ok) return;
-    await ref.read(financesRepositoryProvider).archivePocket(pocket.id);
-    if (context.mounted) Navigator.of(context).pop();
+    if (!ok || !context.mounted) return;
+    final archived = await runSafeAction(
+      context,
+      () => ref.read(financesRepositoryProvider).archivePocket(pocket.id),
+      fallbackMessage: 'No se pudo archivar el apartado.',
+    );
+    if (archived && context.mounted) Navigator.of(context).pop();
   }
 }
 

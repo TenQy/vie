@@ -7,6 +7,7 @@ import '../../../../../core/utils/money_input_formatter.dart';
 import '../../../../../core/widgets/ice_bottom_sheet.dart';
 import '../../../../../core/widgets/ice_primary_button.dart';
 import '../../../../../core/widgets/money_text.dart';
+import '../../../../../core/widgets/safe_action.dart';
 import '../../providers/finances_repository_provider.dart';
 
 /// Frosted sheet to reconcile an account or pocket balance with live delta preview.
@@ -153,20 +154,22 @@ class _AdjustBalanceSheetState extends ConsumerState<_AdjustBalanceSheet> {
     final repo = ref.read(financesRepositoryProvider);
     final note =
         _notesCtrl.text.trim().isEmpty ? null : _notesCtrl.text.trim();
-    if (widget.pocketId != null) {
-      await repo.adjustPocketBalance(
-        pocketId: widget.pocketId!,
-        targetBalanceCents: target,
-        notes: note,
-      );
-    } else if (widget.accountId != null) {
-      await repo.adjustAccountBalance(
-        accountId: widget.accountId!,
-        targetBalanceCents: target,
-        notes: note,
-      );
-    }
-    if (mounted) Navigator.of(context).pop();
+    final ok = await runSafeAction(
+      context,
+      () => widget.pocketId != null
+          ? repo.adjustPocketBalance(
+              pocketId: widget.pocketId!,
+              targetBalanceCents: target,
+              notes: note,
+            )
+          : repo.adjustAccountBalance(
+              accountId: widget.accountId!,
+              targetBalanceCents: target,
+              notes: note,
+            ),
+      fallbackMessage: 'No se pudo aplicar el ajuste.',
+    );
+    if (ok && mounted) Navigator.of(context).pop();
   }
 }
 

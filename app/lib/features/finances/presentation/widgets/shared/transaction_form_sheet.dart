@@ -10,6 +10,7 @@ import '../../../../../core/widgets/ice_bottom_sheet.dart';
 import '../../../../../core/widgets/ice_confirm_dialog.dart';
 import '../../../../../core/widgets/ice_date_picker_panel.dart';
 import '../../../../../core/widgets/ice_primary_button.dart';
+import '../../../../../core/widgets/safe_action.dart';
 import '../../../domain/entities/balance_check.dart';
 import '../../../domain/entities/category_entity.dart';
 import '../../../domain/entities/transaction_entity.dart';
@@ -113,23 +114,15 @@ class _TransactionFormSheetState extends ConsumerState<_TransactionFormSheet> {
     final allCats = ref.watch(financeCategoriesProvider).valueOrNull ?? const [];
     final transactions =
         ref.watch(financeTransactionsProvider).valueOrNull ?? const [];
-    final all = MoneyEndpoint.buildAll(accounts: accounts, pockets: pockets);
-    final sourceOptions = MoneyEndpoint.sortByUsage(
-      MoneyEndpoint.sourceOptionsFor(
-        _type,
-        accounts: accounts,
-        pockets: pockets,
-      ),
+    final bundle = MoneyEndpoint.optionsBundleFor(
+      _type,
+      accounts: accounts,
+      pockets: pockets,
       transactions: transactions,
     );
-    final destinationOptions = MoneyEndpoint.sortByUsage(
-      MoneyEndpoint.destinationOptionsFor(
-        _type,
-        accounts: accounts,
-        pockets: pockets,
-      ),
-      transactions: transactions,
-    );
+    final all = bundle.all;
+    final sourceOptions = bundle.source;
+    final destinationOptions = bundle.destination;
     _hydrateEndpoints(all);
     if (_source != null && !sourceOptions.any((o) => o.key == _source!.key)) {
       _source = null;
@@ -404,7 +397,7 @@ class _TransactionFormSheetState extends ConsumerState<_TransactionFormSheet> {
         check: balanceCheck,
         sourceName: _source?.label ?? 'la cuenta elegida',
       );
-      if (!proceed) return;
+      if (!proceed || !mounted) return;
     }
     final now = DateTime.now();
     final tx = TransactionEntity(
@@ -425,12 +418,14 @@ class _TransactionFormSheetState extends ConsumerState<_TransactionFormSheet> {
       updatedAt: now,
     );
     final repo = ref.read(financesRepositoryProvider);
-    if (widget.existing == null) {
-      await repo.recordTransaction(tx);
-    } else {
-      await repo.updateTransaction(tx);
-    }
-    if (mounted) Navigator.of(context).pop();
+    final saved = await runSafeAction(
+      context,
+      () => widget.existing == null
+          ? repo.recordTransaction(tx)
+          : repo.updateTransaction(tx),
+      fallbackMessage: 'No se pudo guardar el movimiento.',
+    );
+    if (saved && mounted) Navigator.of(context).pop();
   }
 
   BalanceCheckResult? _evaluateBalance() {
@@ -464,8 +459,12 @@ class _TransactionFormSheetState extends ConsumerState<_TransactionFormSheet> {
       confirmLabel: 'Eliminar',
       icon: LucideIcons.trash2,
     );
-    if (!ok) return;
-    await ref.read(financesRepositoryProvider).deleteTransaction(existing.id);
-    if (mounted) Navigator.of(context).pop();
+    if (!ok || !mounted) return;
+    final deleted = await runSafeAction(
+      context,
+      () => ref.read(financesRepositoryProvider).deleteTransaction(existing.id),
+      fallbackMessage: 'No se pudo eliminar el movimiento.',
+    );
+    if (deleted && mounted) Navigator.of(context).pop();
   }
 }

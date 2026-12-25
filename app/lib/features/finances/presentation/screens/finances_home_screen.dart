@@ -9,6 +9,7 @@ import '../../../../core/widgets/ice_toast.dart';
 import '../../domain/entities/account_entity.dart';
 import '../../domain/entities/balance_check.dart';
 import '../../domain/entities/quick_template_entity.dart';
+import '../../domain/repositories/finances_repository.dart';
 import '../controllers/finances_providers.dart';
 import '../providers/finances_repository_provider.dart';
 import '../utils/finances_visuals.dart';
@@ -172,7 +173,27 @@ class FinancesHomeScreen extends ConsumerWidget {
       }
     }
 
-    await ref.read(financesRepositoryProvider).executeQuickTemplate(template);
+    try {
+      await ref.read(financesRepositoryProvider).executeQuickTemplate(template);
+    } on ArchivedEndpointException catch (error) {
+      if (!context.mounted) return;
+      showIceToast(
+        context,
+        message: error.message,
+        icon: LucideIcons.archive,
+        accent: AppColors.iceDebtAmber,
+      );
+      return;
+    } catch (_) {
+      if (!context.mounted) return;
+      showIceToast(
+        context,
+        message: 'No se pudo registrar "${template.title}".',
+        icon: LucideIcons.triangleAlert,
+        accent: AppColors.iceCoral,
+      );
+      return;
+    }
     if (!context.mounted) return;
     showIceToast(
       context,

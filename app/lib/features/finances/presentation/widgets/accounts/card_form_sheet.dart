@@ -9,6 +9,7 @@ import '../../../../../core/utils/money_input_formatter.dart';
 import '../../../../../core/widgets/ice_bottom_sheet.dart';
 import '../../../../../core/widgets/ice_confirm_dialog.dart';
 import '../../../../../core/widgets/ice_primary_button.dart';
+import '../../../../../core/widgets/safe_action.dart';
 import '../../../domain/entities/account_entity.dart';
 import '../../controllers/finances_providers.dart';
 import '../../providers/finances_repository_provider.dart';
@@ -274,9 +275,13 @@ class _CardFormSheetState extends ConsumerState<_CardFormSheet> {
       message: '¿Archivar "${existing.name}"? Sus movimientos previos seguirán en tu historial.',
       confirmLabel: 'Archivar',
     );
-    if (!ok) return;
-    await ref.read(financesRepositoryProvider).archiveAccount(existing.id);
-    if (mounted) {
+    if (!ok || !mounted) return;
+    final archived = await runSafeAction(
+      context,
+      () => ref.read(financesRepositoryProvider).archiveAccount(existing.id),
+      fallbackMessage: 'No se pudo archivar la tarjeta.',
+    );
+    if (archived && mounted) {
       Navigator.of(context).pop();
       widget.onArchived?.call();
     }
@@ -310,26 +315,30 @@ class _CardFormSheetState extends ConsumerState<_CardFormSheet> {
       }
     }
     final now = DateTime.now();
-    await ref.read(financesRepositoryProvider).saveAccount(
-          AccountEntity(
-            id: widget.existing?.id ?? const Uuid().v4(),
-            name: name,
-            type: _type,
-            parentAccountId: widget.parentAccountId,
-            balanceCents:
-                isCredit ? (widget.existing?.balanceCents ?? 0) : amountCents,
-            creditLimitCents: isCredit ? amountCents : null,
-            statementDay: isCredit ? statementDay : null,
-            paymentDueDay: isCredit ? paymentDueDay : null,
-            colorHex: _colorHex,
-            iconKey: widget.existing?.iconKey ??
-                FinancesVisuals.defaultIconKeyForAccountType(_type),
-            orderIndex: widget.existing?.orderIndex ?? 0,
-            createdAt: widget.existing?.createdAt ?? now,
-            updatedAt: now,
+    final saved = await runSafeAction(
+      context,
+      () => ref.read(financesRepositoryProvider).saveAccount(
+            AccountEntity(
+              id: widget.existing?.id ?? const Uuid().v4(),
+              name: name,
+              type: _type,
+              parentAccountId: widget.parentAccountId,
+              balanceCents:
+                  isCredit ? (widget.existing?.balanceCents ?? 0) : amountCents,
+              creditLimitCents: isCredit ? amountCents : null,
+              statementDay: isCredit ? statementDay : null,
+              paymentDueDay: isCredit ? paymentDueDay : null,
+              colorHex: _colorHex,
+              iconKey: widget.existing?.iconKey ??
+                  FinancesVisuals.defaultIconKeyForAccountType(_type),
+              orderIndex: widget.existing?.orderIndex ?? 0,
+              createdAt: widget.existing?.createdAt ?? now,
+              updatedAt: now,
+            ),
           ),
-        );
-    if (mounted) Navigator.of(context).pop();
+      fallbackMessage: 'No se pudo guardar la tarjeta.',
+    );
+    if (saved && mounted) Navigator.of(context).pop();
   }
 
   int? _parseDay(String raw) {

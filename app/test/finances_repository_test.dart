@@ -4,6 +4,7 @@ import 'package:app/features/finances/domain/entities/account_entity.dart';
 import 'package:app/features/finances/domain/entities/pocket_entity.dart';
 import 'package:app/features/finances/domain/entities/quick_template_entity.dart';
 import 'package:app/features/finances/domain/entities/transaction_entity.dart';
+import 'package:app/features/finances/domain/repositories/finances_repository.dart';
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -273,5 +274,26 @@ void main() {
     await repo.archiveAccount('mp');
     expect((await getAccounts()).containsKey('mp'), isFalse);
     expect((await getPockets()).containsKey('p_credit'), isFalse);
+  });
+
+  test('executeQuickTemplate throws when source account or pocket is archived',
+      () async {
+    final tpl = QuickTemplateEntity(
+      id: 'tpl_archived',
+      title: 'Camión',
+      type: TransactionType.expense,
+      amountCents: 1700,
+      sourceAccountId: 'urbani',
+      createdAt: now,
+      updatedAt: now,
+    );
+    await repo.saveQuickTemplate(tpl);
+    await repo.archiveAccount('urbani');
+
+    await expectLater(
+      repo.executeQuickTemplate(tpl),
+      throwsA(isA<ArchivedEndpointException>()),
+    );
+    expect(await repo.watchTransactions().first, isEmpty);
   });
 }

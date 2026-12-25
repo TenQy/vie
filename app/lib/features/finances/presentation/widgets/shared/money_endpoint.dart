@@ -171,6 +171,31 @@ class MoneyEndpoint {
     };
   }
 
+  /// Convenience bundle returning all, sorted source, and sorted destination lists.
+  static ({
+    List<MoneyEndpoint> all,
+    List<MoneyEndpoint> source,
+    List<MoneyEndpoint> destination,
+  }) optionsBundleFor(
+    TransactionType type, {
+    required List<AccountEntity> accounts,
+    required List<PocketEntity> pockets,
+    required List<TransactionEntity> transactions,
+  }) {
+    final all = buildAll(accounts: accounts, pockets: pockets);
+    return (
+      all: all,
+      source: sortByUsage(
+        sourceOptionsFor(type, accounts: accounts, pockets: pockets),
+        transactions: transactions,
+      ),
+      destination: sortByUsage(
+        destinationOptionsFor(type, accounts: accounts, pockets: pockets),
+        transactions: transactions,
+      ),
+    );
+  }
+
   static MoneyEndpoint? resolveById({
     required List<MoneyEndpoint> options,
     required String? accountId,

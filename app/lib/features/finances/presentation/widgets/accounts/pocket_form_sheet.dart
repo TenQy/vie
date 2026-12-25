@@ -9,6 +9,7 @@ import '../../../../../core/utils/money_input_formatter.dart';
 import '../../../../../core/widgets/ice_bottom_sheet.dart';
 import '../../../../../core/widgets/ice_confirm_dialog.dart';
 import '../../../../../core/widgets/ice_primary_button.dart';
+import '../../../../../core/widgets/safe_action.dart';
 import '../../../domain/entities/account_entity.dart';
 import '../../../domain/entities/pocket_entity.dart';
 import '../../controllers/finances_providers.dart';
@@ -274,9 +275,13 @@ class _PocketFormSheetState extends ConsumerState<_PocketFormSheet> {
       message: '¿Archivar "${existing.name}"? Su saldo dejará de sumarse en Apartados.',
       confirmLabel: 'Archivar',
     );
-    if (!ok) return;
-    await ref.read(financesRepositoryProvider).archivePocket(existing.id);
-    if (mounted) Navigator.of(context).pop();
+    if (!ok || !mounted) return;
+    final archived = await runSafeAction(
+      context,
+      () => ref.read(financesRepositoryProvider).archivePocket(existing.id),
+      fallbackMessage: 'No se pudo archivar el apartado.',
+    );
+    if (archived && mounted) Navigator.of(context).pop();
   }
 
   Future<void> _submit() async {
@@ -295,26 +300,32 @@ class _PocketFormSheetState extends ConsumerState<_PocketFormSheet> {
     if (balanceCents == null || balanceCents < 0) {
       return setState(() => _error = 'Ingresa un saldo válido.');
     }
-    final goalCents = _goalCtrl.text.trim().isEmpty
+    final rawGoal = _goalCtrl.text.trim().isEmpty
         ? null
         : MoneyFormatter.parseToCents(_goalCtrl.text);
+    // Treat zero or negative goals as empty so no broken progress bar renders.
+    final goalCents = (rawGoal != null && rawGoal > 0) ? rawGoal : null;
     final now = DateTime.now();
-    await ref.read(financesRepositoryProvider).savePocket(
-          PocketEntity(
-            id: widget.existing?.id ?? const Uuid().v4(),
-            accountId: _accountId!,
-            name: name,
-            balanceCents: balanceCents,
-            goalCents: goalCents,
-            isCreditBacking: _isCreditBacking,
-            iconKey: _iconKey,
-            colorHex: _colorHex,
-            orderIndex: widget.existing?.orderIndex ?? 0,
-            createdAt: widget.existing?.createdAt ?? now,
-            updatedAt: now,
+    final saved = await runSafeAction(
+      context,
+      () => ref.read(financesRepositoryProvider).savePocket(
+            PocketEntity(
+              id: widget.existing?.id ?? const Uuid().v4(),
+              accountId: _accountId!,
+              name: name,
+              balanceCents: balanceCents,
+              goalCents: goalCents,
+              isCreditBacking: _isCreditBacking,
+              iconKey: _iconKey,
+              colorHex: _colorHex,
+              orderIndex: widget.existing?.orderIndex ?? 0,
+              createdAt: widget.existing?.createdAt ?? now,
+              updatedAt: now,
+            ),
           ),
-        );
-    if (mounted) Navigator.of(context).pop();
+      fallbackMessage: 'No se pudo guardar el apartado.',
+    );
+    if (saved && mounted) Navigator.of(context).pop();
   }
 }
 
