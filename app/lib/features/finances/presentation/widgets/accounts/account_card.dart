@@ -5,10 +5,9 @@ import '../../../../../core/widgets/money_text.dart';
 import '../../../domain/entities/account_entity.dart';
 import '../../../domain/entities/pocket_entity.dart';
 import '../../utils/finances_visuals.dart';
+import 'account_glass_surface.dart';
 
-/// Clean tappable crystal account card without overflow menus.
-///
-/// Opens AccountDetailScreen on tap; optionally previews linked cards & pockets.
+/// Clean tappable crystal account card with a blended watermark icon.
 class AccountCard extends StatelessWidget {
   final AccountEntity account;
   final List<AccountEntity> linkedCards;
@@ -45,62 +44,51 @@ class AccountCard extends StatelessWidget {
 
     return GestureDetector(
       onTap: onTap,
-      child: Container(
-        padding: const EdgeInsets.fromLTRB(16, 14, 14, 14),
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(20),
-          gradient: LinearGradient(
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-            colors: [
-              accent.withValues(alpha: 0.20),
-              const Color(0xFF0F1928).withValues(alpha: 0.86),
-            ],
-          ),
-          border: Border.all(
-            color: accent.withValues(alpha: 0.26),
-            width: 0.85,
-          ),
-        ),
+      child: AccountGlassSurface(
+        accent: accent,
+        watermarkIcon: FinancesVisuals.iconForKey(account.iconKey),
+        padding: const EdgeInsets.fromLTRB(18, 16, 14, 16),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Row(
+              crossAxisAlignment: CrossAxisAlignment.center,
               children: [
-                Container(
-                  width: 38,
-                  height: 38,
-                  decoration: BoxDecoration(
-                    color: accent.withValues(alpha: 0.18),
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  child: Icon(
-                    FinancesVisuals.iconForKey(account.iconKey),
-                    color: accent,
-                    size: 19,
-                  ),
-                ),
-                const SizedBox(width: 12),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
+                      Row(
+                        children: [
+                          Container(
+                            width: 7,
+                            height: 7,
+                            decoration: BoxDecoration(
+                              color: accent,
+                              shape: BoxShape.circle,
+                            ),
+                          ),
+                          const SizedBox(width: 7),
+                          Text(
+                            _subtitle(pocketsTotal, headerIsDebt),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: AppTypography.labelSmall.copyWith(
+                              color: accent.withValues(alpha: 0.92),
+                              fontWeight: FontWeight.w500,
+                              letterSpacing: 0.25,
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 5),
                       Text(
                         account.name,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: AppTypography.titleMedium.copyWith(
+                        style: AppTypography.titleLarge.copyWith(
+                          fontSize: 18,
                           color: AppColors.iceTextPrimary,
-                        ),
-                      ),
-                      const SizedBox(height: 1),
-                      Text(
-                        _subtitle(pocketsTotal, headerIsDebt),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: AppTypography.labelSmall.copyWith(
-                          color: accent.withValues(alpha: 0.88),
-                          fontWeight: FontWeight.w500,
                         ),
                       ),
                     ],
@@ -109,8 +97,8 @@ class AccountCard extends StatelessWidget {
                 if (headerBalance != null) ...[
                   MoneyText(
                     headerBalance,
-                    style: AppTypography.titleMedium.copyWith(
-                      fontSize: 18,
+                    style: AppTypography.titleLarge.copyWith(
+                      fontSize: 20,
                       fontWeight: FontWeight.w700,
                       color: headerIsDebt
                           ? const Color(0xFFEFC999)
@@ -119,16 +107,16 @@ class AccountCard extends StatelessWidget {
                   ),
                   const SizedBox(width: 6),
                 ],
-                const Icon(
+                Icon(
                   LucideIcons.chevronRight,
-                  size: 17,
-                  color: AppColors.iceTextMuted,
+                  size: 16,
+                  color: AppColors.iceTextMuted.withValues(alpha: 0.8),
                 ),
               ],
             ),
             if (linkedCards.isNotEmpty) ...[
               Padding(
-                padding: const EdgeInsets.only(top: 12, bottom: 6),
+                padding: const EdgeInsets.only(top: 14, bottom: 6),
                 child: Divider(
                   height: 1,
                   thickness: 0.6,
@@ -150,7 +138,7 @@ class AccountCard extends StatelessWidget {
 
   String _subtitle(int pocketsTotal, bool isDebtOnly) {
     if (account.isInstitution) {
-      if (linkedCards.isEmpty) return 'Sin tarjetas aún';
+      if (linkedCards.isEmpty) return 'Sin tarjetas';
       if (isDebtOnly) return 'Crédito · Deuda';
       return pocketsTotal > 0
           ? 'Libre · \$${pocketsTotal ~/ 100} apartados'
@@ -180,13 +168,13 @@ class _NestedCardRow extends StatelessWidget {
       onTap: onTap,
       borderRadius: BorderRadius.circular(12),
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(4, 6, 2, 6),
+        padding: const EdgeInsets.fromLTRB(2, 6, 2, 6),
         child: Row(
           children: [
             Icon(
               card.isCredit ? LucideIcons.creditCard : LucideIcons.wallet,
               size: 14,
-              color: accent,
+              color: accent.withValues(alpha: 0.9),
             ),
             const SizedBox(width: 9),
             Expanded(

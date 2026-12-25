@@ -3,8 +3,9 @@ import '../../../../../core/theme/theme.dart';
 import '../../../../../core/widgets/money_text.dart';
 import '../../../domain/entities/account_entity.dart';
 import '../../utils/finances_visuals.dart';
+import 'account_glass_surface.dart';
 
-/// Compact live preview of how the account or credit card will look.
+/// Compact live preview reusing AccountGlassSurface for 1:1 parity with Cuentas.
 class AccountPreviewCard extends StatelessWidget {
   final String name;
   final AccountType type;
@@ -32,60 +33,47 @@ class AccountPreviewCard extends StatelessWidget {
         ? (balanceCents / limitCents!).clamp(0.0, 1.0)
         : 0.0;
 
-    return AnimatedContainer(
-      duration: const Duration(milliseconds: 220),
-      curve: Curves.easeOutCubic,
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(20),
-        gradient: LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [
-            accent.withValues(alpha: 0.22),
-            const Color(0xFF0F1928).withValues(alpha: 0.85),
-          ],
-        ),
-        border: Border.all(
-          color: accent.withValues(alpha: 0.28),
-          width: 0.85,
-        ),
-      ),
+    return AccountGlassSurface(
+      accent: accent,
+      watermarkIcon: FinancesVisuals.defaultIconForAccountType(type),
+      padding: const EdgeInsets.fromLTRB(18, 16, 16, 16),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             children: [
-              Container(
-                width: 34,
-                height: 34,
-                decoration: BoxDecoration(
-                  color: accent.withValues(alpha: 0.2),
-                  borderRadius: BorderRadius.circular(11),
-                ),
-                child: Icon(
-                  FinancesVisuals.defaultIconForAccountType(type),
-                  size: 18,
-                  color: accent,
-                ),
-              ),
-              const SizedBox(width: 10),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
+                    Row(
+                      children: [
+                        Container(
+                          width: 7,
+                          height: 7,
+                          decoration: BoxDecoration(
+                            color: accent,
+                            shape: BoxShape.circle,
+                          ),
+                        ),
+                        const SizedBox(width: 7),
+                        Text(
+                          type.label,
+                          style: AppTypography.labelSmall.copyWith(
+                            color: accent.withValues(alpha: 0.92),
+                            letterSpacing: 0.25,
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 5),
                     Text(
                       displayName,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: AppTypography.titleMedium.copyWith(
+                      style: AppTypography.titleLarge.copyWith(
+                        fontSize: 18,
                         color: AppColors.iceTextPrimary,
-                      ),
-                    ),
-                    Text(
-                      type.label,
-                      style: AppTypography.labelSmall.copyWith(
-                        color: accent.withValues(alpha: 0.9),
                       ),
                     ),
                   ],
@@ -94,8 +82,8 @@ class AccountPreviewCard extends StatelessWidget {
               if (type != AccountType.institution)
                 MoneyText(
                   balanceCents,
-                  style: AppTypography.titleMedium.copyWith(
-                    fontSize: 18,
+                  style: AppTypography.titleLarge.copyWith(
+                    fontSize: 20,
                     fontWeight: FontWeight.w700,
                     color: isCredit
                         ? const Color(0xFFEFC999)
@@ -122,7 +110,7 @@ class AccountPreviewCard extends StatelessWidget {
                 Text(
                   'Deuda actual',
                   style: AppTypography.labelSmall.copyWith(
-                    color: AppColors.textSecondary,
+                    color: AppColors.iceTextMuted,
                   ),
                 ),
                 MoneyText(
@@ -141,13 +129,11 @@ class AccountPreviewCard extends StatelessWidget {
     );
   }
 
-  String _placeholderFor(AccountType type) {
-    return switch (type) {
-      AccountType.cash => 'Efectivo',
-      AccountType.institution => 'Banco o app',
-      AccountType.debit => 'Débito',
-      AccountType.prepaid => 'Prepago',
-      AccountType.credit => 'Tarjeta de crédito',
-    };
-  }
+  String _placeholderFor(AccountType type) => switch (type) {
+        AccountType.cash => 'Efectivo',
+        AccountType.institution => 'Banco o app',
+        AccountType.debit => 'Débito',
+        AccountType.prepaid => 'Prepago',
+        AccountType.credit => 'Tarjeta de crédito',
+      };
 }

@@ -4,6 +4,7 @@ import '../../../../../core/widgets/money_text.dart';
 import '../../../domain/entities/account_entity.dart';
 import '../../../domain/entities/pocket_entity.dart';
 import '../../utils/finances_visuals.dart';
+import 'account_glass_surface.dart';
 
 /// Smart hero card adapted to institution, debit/cash/prepaid, or credit account.
 class AccountDetailHero extends StatelessWidget {
@@ -21,23 +22,12 @@ class AccountDetailHero extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final accent = FinancesVisuals.parseColor(account.colorHex);
-    return Container(
+    return AccountGlassSurface(
+      accent: accent,
+      watermarkIcon: FinancesVisuals.iconForKey(account.iconKey),
+      borderRadius: 24,
+      gradientStrength: 0.24,
       padding: const EdgeInsets.all(20),
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(24),
-        gradient: LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [
-            accent.withValues(alpha: 0.24),
-            const Color(0xFF0F1928).withValues(alpha: 0.88),
-          ],
-        ),
-        border: Border.all(
-          color: accent.withValues(alpha: 0.30),
-          width: 0.9,
-        ),
-      ),
       child: _buildBody(accent),
     );
   }

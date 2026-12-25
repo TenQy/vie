@@ -4,8 +4,9 @@ import '../../../../../core/theme/theme.dart';
 import '../../../../../core/widgets/money_text.dart';
 import '../../../domain/entities/account_entity.dart';
 import '../../utils/finances_visuals.dart';
+import 'account_glass_surface.dart';
 
-/// Physical-style frosted credit card tile without overflow menus.
+/// Physical-style frosted credit card tile with a blended watermark icon.
 class CreditCardTile extends StatelessWidget {
   final AccountEntity card;
   final VoidCallback onTap;
@@ -26,54 +27,48 @@ class CreditCardTile extends StatelessWidget {
 
     return GestureDetector(
       onTap: onTap,
-      child: Container(
-        padding: const EdgeInsets.all(16),
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(20),
-          gradient: LinearGradient(
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-            colors: [
-              accent.withValues(alpha: 0.24),
-              const Color(0xFF0F1928).withValues(alpha: 0.88),
-            ],
-          ),
-          border: Border.all(
-            color: accent.withValues(alpha: 0.30),
-            width: 0.85,
-          ),
-        ),
+      child: AccountGlassSurface(
+        accent: accent,
+        watermarkIcon: LucideIcons.creditCard,
+        gradientStrength: 0.25,
+        padding: const EdgeInsets.fromLTRB(18, 16, 14, 16),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Row(
               children: [
-                Container(
-                  width: 36,
-                  height: 36,
-                  decoration: BoxDecoration(
-                    color: accent.withValues(alpha: 0.20),
-                    borderRadius: BorderRadius.circular(11),
-                  ),
-                  child: Icon(LucideIcons.creditCard, color: accent, size: 18),
-                ),
-                const SizedBox(width: 10),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
+                      Row(
+                        children: [
+                          Container(
+                            width: 7,
+                            height: 7,
+                            decoration: BoxDecoration(
+                              color: accent,
+                              shape: BoxShape.circle,
+                            ),
+                          ),
+                          const SizedBox(width: 7),
+                          Text(
+                            'Crédito',
+                            style: AppTypography.labelSmall.copyWith(
+                              color: accent.withValues(alpha: 0.92),
+                              letterSpacing: 0.25,
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 5),
                       Text(
                         card.name,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: AppTypography.titleMedium.copyWith(
+                        style: AppTypography.titleLarge.copyWith(
+                          fontSize: 18,
                           color: AppColors.iceTextPrimary,
-                        ),
-                      ),
-                      Text(
-                        'Crédito',
-                        style: AppTypography.labelSmall.copyWith(
-                          color: accent.withValues(alpha: 0.9),
                         ),
                       ),
                     ],
@@ -98,14 +93,14 @@ class CreditCardTile extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(width: 6),
-                const Icon(
+                Icon(
                   LucideIcons.chevronRight,
-                  size: 17,
-                  color: AppColors.iceTextMuted,
+                  size: 16,
+                  color: AppColors.iceTextMuted.withValues(alpha: 0.8),
                 ),
               ],
             ),
-            const SizedBox(height: 12),
+            const SizedBox(height: 14),
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [

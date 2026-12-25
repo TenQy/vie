@@ -10,13 +10,31 @@ InputDecoration iceInputDecoration({
   final border = OutlineInputBorder(
     borderRadius: BorderRadius.circular(14),
     borderSide: BorderSide(
-      color: AppColors.frostMist.withValues(alpha: 0.10),
+      color: AppColors.frostMist.withValues(alpha: 0.12),
     ),
   );
   return InputDecoration(
     labelText: label,
     hintText: hint,
     prefixText: prefix,
+    labelStyle: const TextStyle(
+      color: AppColors.iceTextMuted,
+      fontSize: 14,
+    ),
+    floatingLabelStyle: const TextStyle(
+      color: AppColors.iceBlue,
+      fontSize: 12.5,
+      fontWeight: FontWeight.w500,
+    ),
+    hintStyle: TextStyle(
+      color: AppColors.iceTextMuted.withValues(alpha: 0.55),
+      fontSize: 14,
+    ),
+    prefixStyle: const TextStyle(
+      color: AppColors.iceTextSoft,
+      fontSize: 15,
+      fontWeight: FontWeight.w600,
+    ),
     filled: true,
     fillColor: Colors.white.withValues(alpha: 0.045),
     enabledBorder: border,
