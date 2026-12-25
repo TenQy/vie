@@ -33,9 +33,7 @@ class PocketCard extends StatelessWidget {
       onTap: onEdit,
       child: AccountGlassSurface(
         accent: accent,
-        watermarkIcon: pocket.isCreditBacking
-            ? LucideIcons.shieldCheck
-            : LucideIcons.piggyBank,
+        watermarkIcon: FinancesVisuals.iconForKey(pocket.iconKey),
         gradientStrength: 0.18,
         padding: const EdgeInsets.fromLTRB(18, 14, 14, 14),
         child: Column(

@@ -18,7 +18,30 @@ class FinanceColorGroup {
   const FinanceColorGroup(this.title, this.colors);
 }
 
+class PocketIconOption {
+  final String key;
+  final String label;
+  final String colorHex;
+
+  const PocketIconOption(this.key, this.label, this.colorHex);
+}
+
 abstract final class FinancesVisuals {
+  static const List<PocketIconOption> pocketIcons = [
+    PocketIconOption('piggy_bank', 'Ahorro', '8ED4B8'),
+    PocketIconOption('vault', 'Bóveda', '9BC7E8'),
+    PocketIconOption('shield', 'Crédito', 'B3A4E8'),
+    PocketIconOption('car', 'Auto', '7E9BB8'),
+    PocketIconOption('gift', 'Regalos', 'E6B2C6'),
+    PocketIconOption('love', 'Amor', 'E59494'),
+    PocketIconOption('home', 'Casa', 'EBB082'),
+    PocketIconOption('plane', 'Viaje', '7BBCE8'),
+    PocketIconOption('graduation_cap', 'Estudio', 'A7B8E8'),
+    PocketIconOption('laptop', 'Tech', '86CFD6'),
+    PocketIconOption('shopping_bag', 'Compras', 'E8CE8E'),
+    PocketIconOption('sparkles', 'Meta', '96D6A6'),
+  ];
+
   static const List<FinanceColorGroup> colorGroups = [
     FinanceColorGroup('Fríos', [
       FinanceColorOption('9BC7E8', 'Hielo'),
@@ -71,10 +94,18 @@ abstract final class FinancesVisuals {
       'bus' => LucideIcons.bus,
       'landmark' => LucideIcons.landmark,
       'piggy_bank' => LucideIcons.piggyBank,
+      'vault' => LucideIcons.vault,
       'shield' => LucideIcons.shieldCheck,
+      'car' => LucideIcons.car,
+      'home' => LucideIcons.home,
+      'plane' => LucideIcons.plane,
+      'graduation_cap' => LucideIcons.graduationCap,
+      'laptop' => LucideIcons.laptop,
+      'sparkles' => LucideIcons.sparkles,
       'utensils' => LucideIcons.utensils,
       'repeat' => LucideIcons.repeat,
       'gift' => LucideIcons.gift,
+      'love' => LucideIcons.heart,
       'gamepad' => LucideIcons.gamepad2,
       'heart' => LucideIcons.heartPulse,
       'briefcase' => LucideIcons.briefcase,

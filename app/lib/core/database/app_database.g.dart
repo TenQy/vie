@@ -3903,7 +3903,19 @@ class $FinancePocketsTable extends FinancePockets
     false,
     type: DriftSqlType.string,
     requiredDuringInsert: false,
-    defaultValue: const Constant('10B981'),
+    defaultValue: const Constant('8ED4B8'),
+  );
+  static const VerificationMeta _iconKeyMeta = const VerificationMeta(
+    'iconKey',
+  );
+  @override
+  late final GeneratedColumn<String> iconKey = GeneratedColumn<String>(
+    'icon_key',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('piggy_bank'),
   );
   static const VerificationMeta _isArchivedMeta = const VerificationMeta(
     'isArchived',
@@ -3977,6 +3989,7 @@ class $FinancePocketsTable extends FinancePockets
     goalCents,
     isCreditBacking,
     colorHex,
+    iconKey,
     isArchived,
     orderIndex,
     createdAt,
@@ -4046,6 +4059,12 @@ class $FinancePocketsTable extends FinancePockets
         colorHex.isAcceptableOrUnknown(data['color_hex']!, _colorHexMeta),
       );
     }
+    if (data.containsKey('icon_key')) {
+      context.handle(
+        _iconKeyMeta,
+        iconKey.isAcceptableOrUnknown(data['icon_key']!, _iconKeyMeta),
+      );
+    }
     if (data.containsKey('is_archived')) {
       context.handle(
         _isArchivedMeta,
@@ -4113,6 +4132,10 @@ class $FinancePocketsTable extends FinancePockets
         DriftSqlType.string,
         data['${effectivePrefix}color_hex'],
       )!,
+      iconKey: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}icon_key'],
+      )!,
       isArchived: attachedDatabase.typeMapping.read(
         DriftSqlType.bool,
         data['${effectivePrefix}is_archived'],
@@ -4152,6 +4175,7 @@ class FinancePocket extends DataClass implements Insertable<FinancePocket> {
   /// Whether this pocket is reserved to back credit card debt.
   final bool isCreditBacking;
   final String colorHex;
+  final String iconKey;
   final bool isArchived;
   final int orderIndex;
   final DateTime createdAt;
@@ -4165,6 +4189,7 @@ class FinancePocket extends DataClass implements Insertable<FinancePocket> {
     this.goalCents,
     required this.isCreditBacking,
     required this.colorHex,
+    required this.iconKey,
     required this.isArchived,
     required this.orderIndex,
     required this.createdAt,
@@ -4183,6 +4208,7 @@ class FinancePocket extends DataClass implements Insertable<FinancePocket> {
     }
     map['is_credit_backing'] = Variable<bool>(isCreditBacking);
     map['color_hex'] = Variable<String>(colorHex);
+    map['icon_key'] = Variable<String>(iconKey);
     map['is_archived'] = Variable<bool>(isArchived);
     map['order_index'] = Variable<int>(orderIndex);
     map['created_at'] = Variable<DateTime>(createdAt);
@@ -4202,6 +4228,7 @@ class FinancePocket extends DataClass implements Insertable<FinancePocket> {
           : Value(goalCents),
       isCreditBacking: Value(isCreditBacking),
       colorHex: Value(colorHex),
+      iconKey: Value(iconKey),
       isArchived: Value(isArchived),
       orderIndex: Value(orderIndex),
       createdAt: Value(createdAt),
@@ -4223,6 +4250,7 @@ class FinancePocket extends DataClass implements Insertable<FinancePocket> {
       goalCents: serializer.fromJson<int?>(json['goalCents']),
       isCreditBacking: serializer.fromJson<bool>(json['isCreditBacking']),
       colorHex: serializer.fromJson<String>(json['colorHex']),
+      iconKey: serializer.fromJson<String>(json['iconKey']),
       isArchived: serializer.fromJson<bool>(json['isArchived']),
       orderIndex: serializer.fromJson<int>(json['orderIndex']),
       createdAt: serializer.fromJson<DateTime>(json['createdAt']),
@@ -4241,6 +4269,7 @@ class FinancePocket extends DataClass implements Insertable<FinancePocket> {
       'goalCents': serializer.toJson<int?>(goalCents),
       'isCreditBacking': serializer.toJson<bool>(isCreditBacking),
       'colorHex': serializer.toJson<String>(colorHex),
+      'iconKey': serializer.toJson<String>(iconKey),
       'isArchived': serializer.toJson<bool>(isArchived),
       'orderIndex': serializer.toJson<int>(orderIndex),
       'createdAt': serializer.toJson<DateTime>(createdAt),
@@ -4257,6 +4286,7 @@ class FinancePocket extends DataClass implements Insertable<FinancePocket> {
     Value<int?> goalCents = const Value.absent(),
     bool? isCreditBacking,
     String? colorHex,
+    String? iconKey,
     bool? isArchived,
     int? orderIndex,
     DateTime? createdAt,
@@ -4270,6 +4300,7 @@ class FinancePocket extends DataClass implements Insertable<FinancePocket> {
     goalCents: goalCents.present ? goalCents.value : this.goalCents,
     isCreditBacking: isCreditBacking ?? this.isCreditBacking,
     colorHex: colorHex ?? this.colorHex,
+    iconKey: iconKey ?? this.iconKey,
     isArchived: isArchived ?? this.isArchived,
     orderIndex: orderIndex ?? this.orderIndex,
     createdAt: createdAt ?? this.createdAt,
@@ -4289,6 +4320,7 @@ class FinancePocket extends DataClass implements Insertable<FinancePocket> {
           ? data.isCreditBacking.value
           : this.isCreditBacking,
       colorHex: data.colorHex.present ? data.colorHex.value : this.colorHex,
+      iconKey: data.iconKey.present ? data.iconKey.value : this.iconKey,
       isArchived: data.isArchived.present
           ? data.isArchived.value
           : this.isArchived,
@@ -4313,6 +4345,7 @@ class FinancePocket extends DataClass implements Insertable<FinancePocket> {
           ..write('goalCents: $goalCents, ')
           ..write('isCreditBacking: $isCreditBacking, ')
           ..write('colorHex: $colorHex, ')
+          ..write('iconKey: $iconKey, ')
           ..write('isArchived: $isArchived, ')
           ..write('orderIndex: $orderIndex, ')
           ..write('createdAt: $createdAt, ')
@@ -4331,6 +4364,7 @@ class FinancePocket extends DataClass implements Insertable<FinancePocket> {
     goalCents,
     isCreditBacking,
     colorHex,
+    iconKey,
     isArchived,
     orderIndex,
     createdAt,
@@ -4348,6 +4382,7 @@ class FinancePocket extends DataClass implements Insertable<FinancePocket> {
           other.goalCents == this.goalCents &&
           other.isCreditBacking == this.isCreditBacking &&
           other.colorHex == this.colorHex &&
+          other.iconKey == this.iconKey &&
           other.isArchived == this.isArchived &&
           other.orderIndex == this.orderIndex &&
           other.createdAt == this.createdAt &&
@@ -4363,6 +4398,7 @@ class FinancePocketsCompanion extends UpdateCompanion<FinancePocket> {
   final Value<int?> goalCents;
   final Value<bool> isCreditBacking;
   final Value<String> colorHex;
+  final Value<String> iconKey;
   final Value<bool> isArchived;
   final Value<int> orderIndex;
   final Value<DateTime> createdAt;
@@ -4377,6 +4413,7 @@ class FinancePocketsCompanion extends UpdateCompanion<FinancePocket> {
     this.goalCents = const Value.absent(),
     this.isCreditBacking = const Value.absent(),
     this.colorHex = const Value.absent(),
+    this.iconKey = const Value.absent(),
     this.isArchived = const Value.absent(),
     this.orderIndex = const Value.absent(),
     this.createdAt = const Value.absent(),
@@ -4392,6 +4429,7 @@ class FinancePocketsCompanion extends UpdateCompanion<FinancePocket> {
     this.goalCents = const Value.absent(),
     this.isCreditBacking = const Value.absent(),
     this.colorHex = const Value.absent(),
+    this.iconKey = const Value.absent(),
     this.isArchived = const Value.absent(),
     this.orderIndex = const Value.absent(),
     this.createdAt = const Value.absent(),
@@ -4409,6 +4447,7 @@ class FinancePocketsCompanion extends UpdateCompanion<FinancePocket> {
     Expression<int>? goalCents,
     Expression<bool>? isCreditBacking,
     Expression<String>? colorHex,
+    Expression<String>? iconKey,
     Expression<bool>? isArchived,
     Expression<int>? orderIndex,
     Expression<DateTime>? createdAt,
@@ -4424,6 +4463,7 @@ class FinancePocketsCompanion extends UpdateCompanion<FinancePocket> {
       if (goalCents != null) 'goal_cents': goalCents,
       if (isCreditBacking != null) 'is_credit_backing': isCreditBacking,
       if (colorHex != null) 'color_hex': colorHex,
+      if (iconKey != null) 'icon_key': iconKey,
       if (isArchived != null) 'is_archived': isArchived,
       if (orderIndex != null) 'order_index': orderIndex,
       if (createdAt != null) 'created_at': createdAt,
@@ -4441,6 +4481,7 @@ class FinancePocketsCompanion extends UpdateCompanion<FinancePocket> {
     Value<int?>? goalCents,
     Value<bool>? isCreditBacking,
     Value<String>? colorHex,
+    Value<String>? iconKey,
     Value<bool>? isArchived,
     Value<int>? orderIndex,
     Value<DateTime>? createdAt,
@@ -4456,6 +4497,7 @@ class FinancePocketsCompanion extends UpdateCompanion<FinancePocket> {
       goalCents: goalCents ?? this.goalCents,
       isCreditBacking: isCreditBacking ?? this.isCreditBacking,
       colorHex: colorHex ?? this.colorHex,
+      iconKey: iconKey ?? this.iconKey,
       isArchived: isArchived ?? this.isArchived,
       orderIndex: orderIndex ?? this.orderIndex,
       createdAt: createdAt ?? this.createdAt,
@@ -4489,6 +4531,9 @@ class FinancePocketsCompanion extends UpdateCompanion<FinancePocket> {
     if (colorHex.present) {
       map['color_hex'] = Variable<String>(colorHex.value);
     }
+    if (iconKey.present) {
+      map['icon_key'] = Variable<String>(iconKey.value);
+    }
     if (isArchived.present) {
       map['is_archived'] = Variable<bool>(isArchived.value);
     }
@@ -4520,6 +4565,7 @@ class FinancePocketsCompanion extends UpdateCompanion<FinancePocket> {
           ..write('goalCents: $goalCents, ')
           ..write('isCreditBacking: $isCreditBacking, ')
           ..write('colorHex: $colorHex, ')
+          ..write('iconKey: $iconKey, ')
           ..write('isArchived: $isArchived, ')
           ..write('orderIndex: $orderIndex, ')
           ..write('createdAt: $createdAt, ')
@@ -9282,6 +9328,7 @@ typedef $$FinancePocketsTableCreateCompanionBuilder =
       Value<int?> goalCents,
       Value<bool> isCreditBacking,
       Value<String> colorHex,
+      Value<String> iconKey,
       Value<bool> isArchived,
       Value<int> orderIndex,
       Value<DateTime> createdAt,
@@ -9298,6 +9345,7 @@ typedef $$FinancePocketsTableUpdateCompanionBuilder =
       Value<int?> goalCents,
       Value<bool> isCreditBacking,
       Value<String> colorHex,
+      Value<String> iconKey,
       Value<bool> isArchived,
       Value<int> orderIndex,
       Value<DateTime> createdAt,
@@ -9369,6 +9417,11 @@ class $$FinancePocketsTableFilterComposer
 
   ColumnFilters<String> get colorHex => $composableBuilder(
     column: $table.colorHex,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get iconKey => $composableBuilder(
+    column: $table.iconKey,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -9460,6 +9513,11 @@ class $$FinancePocketsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get iconKey => $composableBuilder(
+    column: $table.iconKey,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<bool> get isArchived => $composableBuilder(
     column: $table.isArchived,
     builder: (column) => ColumnOrderings(column),
@@ -9539,6 +9597,9 @@ class $$FinancePocketsTableAnnotationComposer
 
   GeneratedColumn<String> get colorHex =>
       $composableBuilder(column: $table.colorHex, builder: (column) => column);
+
+  GeneratedColumn<String> get iconKey =>
+      $composableBuilder(column: $table.iconKey, builder: (column) => column);
 
   GeneratedColumn<bool> get isArchived => $composableBuilder(
     column: $table.isArchived,
@@ -9622,6 +9683,7 @@ class $$FinancePocketsTableTableManager
                 Value<int?> goalCents = const Value.absent(),
                 Value<bool> isCreditBacking = const Value.absent(),
                 Value<String> colorHex = const Value.absent(),
+                Value<String> iconKey = const Value.absent(),
                 Value<bool> isArchived = const Value.absent(),
                 Value<int> orderIndex = const Value.absent(),
                 Value<DateTime> createdAt = const Value.absent(),
@@ -9636,6 +9698,7 @@ class $$FinancePocketsTableTableManager
                 goalCents: goalCents,
                 isCreditBacking: isCreditBacking,
                 colorHex: colorHex,
+                iconKey: iconKey,
                 isArchived: isArchived,
                 orderIndex: orderIndex,
                 createdAt: createdAt,
@@ -9652,6 +9715,7 @@ class $$FinancePocketsTableTableManager
                 Value<int?> goalCents = const Value.absent(),
                 Value<bool> isCreditBacking = const Value.absent(),
                 Value<String> colorHex = const Value.absent(),
+                Value<String> iconKey = const Value.absent(),
                 Value<bool> isArchived = const Value.absent(),
                 Value<int> orderIndex = const Value.absent(),
                 Value<DateTime> createdAt = const Value.absent(),
@@ -9666,6 +9730,7 @@ class $$FinancePocketsTableTableManager
                 goalCents: goalCents,
                 isCreditBacking: isCreditBacking,
                 colorHex: colorHex,
+                iconKey: iconKey,
                 isArchived: isArchived,
                 orderIndex: orderIndex,
                 createdAt: createdAt,

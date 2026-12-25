@@ -14,8 +14,7 @@ import '../../../domain/entities/account_entity.dart';
 import '../../../domain/entities/pocket_entity.dart';
 import '../../controllers/finances_providers.dart';
 import '../../providers/finances_repository_provider.dart';
-import '../shared/color_palette_sheet.dart';
-import '../shared/color_swatch_row.dart';
+import 'pocket_icon_picker.dart';
 
 /// Frosted sheet to create or edit a pocket scoped to its parent account.
 ///
@@ -58,8 +57,8 @@ class _PocketFormSheetState extends ConsumerState<_PocketFormSheet> {
   late final TextEditingController _goalCtrl;
   String? _accountId;
   bool _isCreditBacking = false;
+  late String _iconKey;
   late String _colorHex;
-  bool _showingPalette = false;
   String? _error;
 
   @override
@@ -77,6 +76,7 @@ class _PocketFormSheetState extends ConsumerState<_PocketFormSheet> {
     );
     _accountId = e?.accountId ?? widget.preselectedAccountId;
     _isCreditBacking = e?.isCreditBacking ?? false;
+    _iconKey = e?.iconKey ?? 'piggy_bank';
     _colorHex = e?.colorHex ?? '8ED4B8';
   }
 
@@ -103,26 +103,10 @@ class _PocketFormSheetState extends ConsumerState<_PocketFormSheet> {
       _accountId = candidates.first.id;
     }
 
-    return AnimatedSwitcher(
-      duration: const Duration(milliseconds: 240),
-      switchInCurve: Curves.easeOutCubic,
-      switchOutCurve: Curves.easeInCubic,
-      child: _showingPalette
-          ? ColorPalettePanel(
-              key: const ValueKey('palette'),
-              selectedHex: _colorHex,
-              onSelect: (hex) {
-                _selectColor(hex);
-                setState(() => _showingPalette = false);
-              },
-              onBack: () => setState(() => _showingPalette = false),
-            )
-          : _buildForm(candidates),
-    );
+    return _buildForm(candidates);
   }
 
   Widget _buildForm(List<AccountEntity> candidates) {
-    final recent = ref.watch(recentFinanceColorsProvider);
     final showOwnerPicker =
         widget.existing == null && candidates.length > 1;
     return Column(
@@ -220,15 +204,15 @@ class _PocketFormSheetState extends ConsumerState<_PocketFormSheet> {
           },
         ),
         const SizedBox(height: 14),
-        Text('Color', style: AppTypography.labelSmall),
+        Text('Icono', style: AppTypography.labelSmall),
         const SizedBox(height: 10),
-        ColorSwatchRow(
-          selectedHex: _colorHex,
-          recentHexes: recent,
-          onChanged: _selectColor,
-          onOpenMore: () {
-            FocusScope.of(context).unfocus();
-            setState(() => _showingPalette = true);
+        PocketIconPicker(
+          selectedKey: _iconKey,
+          onSelect: (option) {
+            setState(() {
+              _iconKey = option.key;
+              _colorHex = option.colorHex;
+            });
           },
         ),
         if (_error != null) ...[
@@ -246,15 +230,6 @@ class _PocketFormSheetState extends ConsumerState<_PocketFormSheet> {
         ),
       ],
     );
-  }
-
-  void _selectColor(String hex) {
-    setState(() => _colorHex = hex);
-    final curr = ref.read(recentFinanceColorsProvider);
-    ref.read(recentFinanceColorsProvider.notifier).state = [
-      hex,
-      ...curr.where((c) => c.toUpperCase() != hex.toUpperCase()),
-    ].take(2).toList();
   }
 
   Future<void> _confirmArchive() async {
@@ -299,6 +274,7 @@ class _PocketFormSheetState extends ConsumerState<_PocketFormSheet> {
             balanceCents: balanceCents,
             goalCents: goalCents,
             isCreditBacking: _isCreditBacking,
+            iconKey: _iconKey,
             colorHex: _colorHex,
             orderIndex: widget.existing?.orderIndex ?? 0,
             createdAt: widget.existing?.createdAt ?? now,

@@ -6,6 +6,7 @@ class PocketEntity {
   final int? goalCents;
   final bool isCreditBacking;
   final String colorHex;
+  final String iconKey;
   final bool isArchived;
   final int orderIndex;
   final DateTime createdAt;
@@ -19,7 +20,8 @@ class PocketEntity {
     required this.balanceCents,
     this.goalCents,
     this.isCreditBacking = false,
-    this.colorHex = '10B981',
+    this.colorHex = '8ED4B8',
+    this.iconKey = 'piggy_bank',
     this.isArchived = false,
     this.orderIndex = 0,
     required this.createdAt,
@@ -40,6 +42,7 @@ class PocketEntity {
     int? goalCents,
     bool? isCreditBacking,
     String? colorHex,
+    String? iconKey,
     bool? isArchived,
     int? orderIndex,
     DateTime? createdAt,
@@ -54,6 +57,7 @@ class PocketEntity {
       goalCents: goalCents ?? this.goalCents,
       isCreditBacking: isCreditBacking ?? this.isCreditBacking,
       colorHex: colorHex ?? this.colorHex,
+      iconKey: iconKey ?? this.iconKey,
       isArchived: isArchived ?? this.isArchived,
       orderIndex: orderIndex ?? this.orderIndex,
       createdAt: createdAt ?? this.createdAt,

@@ -23,21 +23,29 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase([QueryExecutor? executor]) : super(executor ?? _openConnection());
 
   @override
-  int get schemaVersion => 3;
+  int get schemaVersion => 4;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
         onCreate: (m) => m.createAll(),
         onUpgrade: (m, from, to) async {
           if (from < 2) {
-            // createTable uses the latest v3 schema, so parent_account_id is already included.
+            // createTable uses the latest v4 schema with all columns included.
             await m.createTable(financeAccounts);
             await m.createTable(financePockets);
             await m.createTable(financeCategories);
             await m.createTable(financeTransactions);
             await m.createTable(financeQuickTemplates);
-          } else if (from < 3) {
-            await m.addColumn(financeAccounts, financeAccounts.parentAccountId);
+          } else {
+            if (from < 3) {
+              await m.addColumn(
+                financeAccounts,
+                financeAccounts.parentAccountId,
+              );
+            }
+            if (from < 4) {
+              await m.addColumn(financePockets, financePockets.iconKey);
+            }
           }
         },
       );

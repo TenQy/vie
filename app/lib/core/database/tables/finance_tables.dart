@@ -33,7 +33,9 @@ class FinancePockets extends Table {
   /// Whether this pocket is reserved to back credit card debt.
   BoolColumn get isCreditBacking =>
       boolean().withDefault(const Constant(false))();
-  TextColumn get colorHex => text().withDefault(const Constant('10B981'))();
+  TextColumn get colorHex => text().withDefault(const Constant('8ED4B8'))();
+  TextColumn get iconKey =>
+      text().withDefault(const Constant('piggy_bank'))();
   BoolColumn get isArchived => boolean().withDefault(const Constant(false))();
   IntColumn get orderIndex => integer().withDefault(const Constant(0))();
   DateTimeColumn get createdAt => dateTime().clientDefault(DateTime.now)();
