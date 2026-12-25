@@ -44,6 +44,7 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen> {
     final grouped = _groupByDay(filtered);
 
     return Scaffold(
+      backgroundColor: Colors.transparent,
       appBar: const AppHeader(
         title: 'Movimientos',
         subtitle: 'Historial mensual agrupado por día',

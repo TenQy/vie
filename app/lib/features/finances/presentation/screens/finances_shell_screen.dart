@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import '../../../../core/theme/theme.dart';
 import '../../../../core/widgets/app_bottom_nav_bar.dart';
+import '../../../../core/widgets/ice_background.dart';
 import '../controllers/finances_providers.dart';
 import '../widgets/shared/transaction_form_sheet.dart';
 import 'accounts_screen.dart';
@@ -37,22 +38,25 @@ class _FinancesShellScreenState extends ConsumerState<FinancesShellScreen> {
       const TransactionsScreen(),
     ];
 
-    return Scaffold(
-      body: IndexedStack(index: _tabIndex, children: pages),
-      floatingActionButton: FloatingActionButton.extended(
-        onPressed: () => showTransactionFormSheet(context),
-        backgroundColor: AppColors.primary,
-        foregroundColor: AppColors.background,
-        icon: const Icon(LucideIcons.plus),
-        label: const Text(
-          'Anotar',
-          style: TextStyle(fontWeight: FontWeight.w700),
+    return IceBackground(
+      child: Scaffold(
+        backgroundColor: Colors.transparent,
+        body: IndexedStack(index: _tabIndex, children: pages),
+        floatingActionButton: FloatingActionButton.extended(
+          onPressed: () => showTransactionFormSheet(context),
+          backgroundColor: AppColors.primary,
+          foregroundColor: AppColors.background,
+          icon: const Icon(LucideIcons.plus),
+          label: const Text(
+            'Anotar',
+            style: TextStyle(fontWeight: FontWeight.w700),
+          ),
         ),
-      ),
-      bottomNavigationBar: AppBottomNavBar(
-        currentIndex: _tabIndex,
-        items: _navItems,
-        onTap: (index) => setState(() => _tabIndex = index),
+        bottomNavigationBar: AppBottomNavBar(
+          currentIndex: _tabIndex,
+          items: _navItems,
+          onTap: (index) => setState(() => _tabIndex = index),
+        ),
       ),
     );
   }

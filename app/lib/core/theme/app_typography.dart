@@ -3,6 +3,8 @@ import 'package:google_fonts/google_fonts.dart';
 import 'app_colors.dart';
 
 abstract final class AppTypography {
+  static const List<FontFeature> tabular = [FontFeature.tabularFigures()];
+
   static TextStyle displayLarge = GoogleFonts.outfit(
     fontSize: 32,
     fontWeight: FontWeight.w700,
@@ -33,7 +35,7 @@ abstract final class AppTypography {
     fontSize: 15,
     fontWeight: FontWeight.w400,
     color: AppColors.textPrimary,
-    height: 1.5,
+    height: 1.45,
   );
 
   static TextStyle bodyMedium = GoogleFonts.inter(
@@ -47,12 +49,21 @@ abstract final class AppTypography {
     fontSize: 11,
     fontWeight: FontWeight.w600,
     color: AppColors.textMuted,
-    letterSpacing: 0.5,
+    letterSpacing: 0.4,
   );
 
   static TextStyle metricValue = GoogleFonts.outfit(
     fontSize: 28,
     fontWeight: FontWeight.w800,
     color: AppColors.primary,
+    fontFeatures: tabular,
+  );
+
+  static TextStyle moneyHero = GoogleFonts.outfit(
+    fontSize: 38,
+    fontWeight: FontWeight.w700,
+    color: AppColors.textPrimary,
+    letterSpacing: -1.0,
+    fontFeatures: tabular,
   );
 }

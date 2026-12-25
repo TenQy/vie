@@ -38,6 +38,7 @@ class FinancesHomeScreen extends ConsumerWidget {
     final recent = transactions.take(8).toList();
 
     return Scaffold(
+      backgroundColor: Colors.transparent,
       appBar: AppHeader(
         title: 'Vie · Finanzas',
         subtitle: 'Control local de tus cuentas y gastos',

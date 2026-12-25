@@ -1,18 +1,19 @@
 import 'package:flutter/material.dart';
 
 abstract final class AppColors {
-  // Base backgrounds (Dark mode by default)
-  static const Color background = Color(0xFF090D16);
-  static const Color surface = Color(0xFF131A29);
-  static const Color surfaceElevated = Color(0xFF1B2438);
-  static const Color surfaceCard = Color(0xFF182032);
-  static const Color border = Color(0xFF222F46);
+  // Base backgrounds (Dark obsidian fintech layers)
+  static const Color background = Color(0xFF080C14);
+  static const Color surface = Color(0xFF101724);
+  static const Color surfaceElevated = Color(0xFF1B2436);
+  static const Color surfaceCard = Color(0xFF141C2B);
+  static const Color border = Color(0xFF1F2A3E);
+  static const Color borderSubtle = Color(0xFF1A2334);
 
   // Accents (Electric Celeste & Sky Blue)
-  static const Color primary = Color(0xFF38BDF8); // Celeste brillante / Sky 400
-  static const Color primaryDark = Color(0xFF0284C7); // Celeste profundo / Sky 600
-  static const Color secondary = Color(0xFF7DD3FC); // Celeste suave / Sky 300
-  static const Color accent = Color(0xFF00E5FF); // Celeste neón eléctrico
+  static const Color primary = Color(0xFF38BDF8);
+  static const Color primaryDark = Color(0xFF0284C7);
+  static const Color secondary = Color(0xFF7DD3FC);
+  static const Color accent = Color(0xFF00E5FF);
 
   // Typography
   static const Color textPrimary = Color(0xFFF8FAFC);
@@ -25,7 +26,13 @@ abstract final class AppColors {
   static const Color error = Color(0xFFEF4444);
   static const Color info = Color(0xFF38BDF8);
 
-  // Muscle group tags
+  // Subtle bank / account accents
+  static const Color nuPurple = Color(0xFF8B5CF6);
+  static const Color mpBlue = Color(0xFF0EA5E9);
+  static const Color urbaniGreen = Color(0xFF10B981);
+  static const Color cashEmerald = Color(0xFF22C55E);
+
+  // Muscle group tags (exercise module)
   static const Color chest = Color(0xFFF43F5E);
   static const Color back = Color(0xFF0EA5E9);
   static const Color legs = Color(0xFF8B5CF6);

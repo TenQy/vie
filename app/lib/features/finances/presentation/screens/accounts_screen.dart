@@ -27,6 +27,7 @@ class AccountsScreen extends ConsumerWidget {
     final creditCards = accounts.where((a) => a.isCredit).toList();
 
     return Scaffold(
+      backgroundColor: Colors.transparent,
       appBar: const AppHeader(
         title: 'Cuentas y apartados',
         subtitle: 'Efectivo, débito, prepago y crédito',
