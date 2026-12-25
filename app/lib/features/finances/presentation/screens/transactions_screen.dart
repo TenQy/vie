@@ -1,6 +1,6 @@
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:material_ui/material_ui.dart';
 import '../../../../core/theme/theme.dart';
 import '../../../../core/utils/date_helpers.dart';
 import '../../../../core/widgets/app_header.dart';
@@ -11,6 +11,8 @@ import '../widgets/shared/transaction_form_sheet.dart';
 import '../widgets/shared/transaction_tile.dart';
 import '../widgets/transactions/month_summary_banner.dart';
 import '../widgets/transactions/transaction_filter_bar.dart';
+import 'day_history_screen.dart';
+import 'month_breakdown_screen.dart';
 
 class TransactionsScreen extends ConsumerStatefulWidget {
   const TransactionsScreen({super.key});
@@ -20,6 +22,7 @@ class TransactionsScreen extends ConsumerStatefulWidget {
 }
 
 class _TransactionsScreenState extends ConsumerState<TransactionsScreen> {
+  static const _maxPreviewDays = 3;
   TransactionType? _filterType;
 
   @override
@@ -42,27 +45,33 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen> {
     }).toList();
 
     final grouped = _groupByDay(filtered);
-
+    final previewEntries = grouped.entries.take(_maxPreviewDays).toList();
+    final hasMoreDays = grouped.length > _maxPreviewDays;
     final topPadding = MediaQuery.paddingOf(context).top + 58;
 
     return IceScrollHeaderScaffold(
       title: 'Movimientos',
       body: ListView(
-        padding: EdgeInsets.fromLTRB(16, topPadding + 8, 16, 96),
+        padding: EdgeInsets.fromLTRB(16, topPadding + 8, 16, 112),
         children: [
           MonthSummaryBanner(
             month: month,
             summary: summary,
             onPreviousMonth: () => _shiftMonth(-1),
             onNextMonth: () => _shiftMonth(1),
+            onOpenBreakdown: () => Navigator.of(context).push(
+              MaterialPageRoute<void>(
+                builder: (_) => MonthBreakdownScreen(month: month),
+              ),
+            ),
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: 14),
           TransactionFilterBar(
             selectedType: _filterType,
             onSelected: (type) => setState(() => _filterType = type),
           ),
           const SizedBox(height: 12),
-          if (grouped.isEmpty)
+          if (previewEntries.isEmpty)
             const Padding(
               padding: EdgeInsets.only(top: 32),
               child: EmptyState(
@@ -72,15 +81,31 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen> {
                     'Cuando anotes un gasto o ingreso aparecerá aquí.',
               ),
             )
-          else
-            for (final entry in grouped.entries) ...[
-              Padding(
-                padding: const EdgeInsets.only(top: 10, bottom: 8),
-                child: Text(
-                  DateHelpers.formatDayHeader(entry.key),
-                  style: AppTypography.labelSmall.copyWith(
-                    color: AppColors.textSecondary,
-                    fontSize: 12,
+          else ...[
+            for (final entry in previewEntries) ...[
+              GestureDetector(
+                behavior: HitTestBehavior.opaque,
+                onTap: () => _openDayHistory(entry.key),
+                child: Padding(
+                  padding: const EdgeInsets.only(top: 10, bottom: 8),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          DateHelpers.formatDayHeader(entry.key),
+                          style: AppTypography.labelSmall.copyWith(
+                            color: AppColors.iceTextSoft,
+                            fontSize: 12,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                      ),
+                      const Icon(
+                        LucideIcons.chevronRight,
+                        size: 14,
+                        color: AppColors.iceTextMuted,
+                      ),
+                    ],
                   ),
                 ),
               ),
@@ -97,7 +122,31 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen> {
                   ),
                 ),
             ],
+            if (hasMoreDays || previewEntries.isNotEmpty) ...[
+              const SizedBox(height: 6),
+              Center(
+                child: IceGhostButton(
+                  icon: LucideIcons.calendarDays,
+                  label: hasMoreDays
+                      ? 'Explorar días (${grouped.length})'
+                      : 'Ver por día',
+                  onTap: () => _openDayHistory(previewEntries.first.key),
+                ),
+              ),
+            ],
+          ],
         ],
+      ),
+    );
+  }
+
+  void _openDayHistory(DateTime day) {
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => DayHistoryScreen(
+          initialDay: day,
+          filterType: _filterType,
+        ),
       ),
     );
   }
