@@ -11,7 +11,6 @@ import '../../../../core/widgets/ice_date_picker_panel.dart';
 import '../../../../core/widgets/money_text.dart';
 import '../../domain/entities/transaction_entity.dart';
 import '../controllers/finances_providers.dart';
-import '../widgets/accounts/account_glass_surface.dart';
 import '../widgets/shared/transaction_form_sheet.dart';
 import '../widgets/shared/transaction_tile.dart';
 
@@ -32,6 +31,7 @@ class DayHistoryScreen extends ConsumerStatefulWidget {
 
 class _DayHistoryScreenState extends ConsumerState<DayHistoryScreen> {
   late PageController _pageController;
+  final ScrollController _stripController = ScrollController();
   late DateTime _selectedDay;
   bool _controllerReady = false;
 
@@ -48,6 +48,7 @@ class _DayHistoryScreenState extends ConsumerState<DayHistoryScreen> {
   @override
   void dispose() {
     if (_controllerReady) _pageController.dispose();
+    _stripController.dispose();
     super.dispose();
   }
 
@@ -65,11 +66,11 @@ class _DayHistoryScreenState extends ConsumerState<DayHistoryScreen> {
         : allTx.where((t) => t.type == widget.filterType).toList();
     final grouped = <DateTime, List<TransactionEntity>>{};
     for (final tx in filtered) {
-      final day = DateTime(tx.occurredAt.year, tx.occurredAt.month, tx.occurredAt.day);
+      final day =
+          DateTime(tx.occurredAt.year, tx.occurredAt.month, tx.occurredAt.day);
       grouped.putIfAbsent(day, () => []).add(tx);
     }
 
-    // Ensure the requested initial/picked day is always present as a page.
     grouped.putIfAbsent(_selectedDay, () => const []);
     final days = grouped.keys.toList()..sort((a, b) => a.compareTo(b));
     final currentIndex = days.indexOf(_selectedDay).clamp(0, days.length - 1);
@@ -77,6 +78,8 @@ class _DayHistoryScreenState extends ConsumerState<DayHistoryScreen> {
     if (!_controllerReady) {
       _pageController = PageController(initialPage: currentIndex);
       _controllerReady = true;
+      WidgetsBinding.instance
+          .addPostFrameCallback((_) => _scrollStripTo(currentIndex));
     }
 
     final topPadding = MediaQuery.paddingOf(context).top + 58;
@@ -103,53 +106,62 @@ class _DayHistoryScreenState extends ConsumerState<DayHistoryScreen> {
             ),
           ),
         ],
-        body: PageView.builder(
-          controller: _pageController,
-          itemCount: days.length,
-          onPageChanged: (index) {
-            HapticFeedback.selectionClick();
-            setState(() => _selectedDay = days[index]);
-          },
-          itemBuilder: (_, index) {
-            final day = days[index];
-            final items = grouped[day] ?? const [];
-            return ListView(
-              padding: EdgeInsets.fromLTRB(16, topPadding + 6, 16, 40),
-              children: [
-                _DaySummaryCard(
-                  day: day,
-                  items: items,
-                  canGoPrev: index > 0,
-                  canGoNext: index < days.length - 1,
-                  onPrev: () => _animateTo(index - 1),
-                  onNext: () => _animateTo(index + 1),
-                ),
-                const SizedBox(height: 18),
-                if (items.isEmpty)
-                  Padding(
-                    padding: const EdgeInsets.only(top: 40),
-                    child: Text(
-                      'Sin movimientos registrados este día.',
-                      textAlign: TextAlign.center,
-                      style: AppTypography.bodyMedium,
-                    ),
-                  )
-                else
-                  for (final tx in items)
-                    Padding(
-                      padding: const EdgeInsets.only(bottom: 8),
-                      child: TransactionTile(
-                        transaction: tx,
-                        accounts: accounts,
-                        pockets: pockets,
-                        categories: categories,
-                        onTap: () =>
-                            showTransactionFormSheet(context, existing: tx),
-                      ),
-                    ),
-              ],
-            );
-          },
+        body: Column(
+          children: [
+            SizedBox(height: topPadding + 2),
+            _DayStrip(
+              controller: _stripController,
+              days: days,
+              selectedIndex: currentIndex,
+              onSelect: (index) => _animateTo(index),
+            ),
+            const SizedBox(height: 8),
+            Expanded(
+              child: PageView.builder(
+                controller: _pageController,
+                itemCount: days.length,
+                onPageChanged: (index) {
+                  HapticFeedback.selectionClick();
+                  setState(() => _selectedDay = days[index]);
+                  _scrollStripTo(index);
+                },
+                itemBuilder: (_, index) {
+                  final items = grouped[days[index]] ?? const [];
+                  return ListView(
+                    padding: const EdgeInsets.fromLTRB(16, 6, 16, 40),
+                    children: [
+                      _DayStatsStrip(items: items),
+                      const SizedBox(height: 16),
+                      if (items.isEmpty)
+                        Padding(
+                          padding: const EdgeInsets.only(top: 40),
+                          child: Text(
+                            'Sin movimientos registrados este día.',
+                            textAlign: TextAlign.center,
+                            style: AppTypography.bodyMedium,
+                          ),
+                        )
+                      else
+                        for (final tx in items)
+                          Padding(
+                            padding: const EdgeInsets.only(bottom: 8),
+                            child: TransactionTile(
+                              transaction: tx,
+                              accounts: accounts,
+                              pockets: pockets,
+                              categories: categories,
+                              onTap: () => showTransactionFormSheet(
+                                context,
+                                existing: tx,
+                              ),
+                            ),
+                          ),
+                    ],
+                  );
+                },
+              ),
+            ),
+          ],
         ),
       ),
     );
@@ -159,6 +171,16 @@ class _DayHistoryScreenState extends ConsumerState<DayHistoryScreen> {
     final full = DateHelpers.formatDayHeader(day);
     if (full == 'Hoy' || full == 'Ayer') return full;
     return '${day.day} de ${DateHelpers.getMonthName(day.month)}';
+  }
+
+  void _scrollStripTo(int index) {
+    if (!_stripController.hasClients) return;
+    final target = (index * 66.0) - 120.0;
+    _stripController.animateTo(
+      target.clamp(0.0, _stripController.position.maxScrollExtent),
+      duration: const Duration(milliseconds: 220),
+      curve: Curves.easeOutCubic,
+    );
   }
 
   void _animateTo(int target) {
@@ -190,27 +212,93 @@ class _DayHistoryScreenState extends ConsumerState<DayHistoryScreen> {
       final idx = merged.indexOf(normalized);
       if (idx >= 0 && _pageController.hasClients) {
         _pageController.jumpToPage(idx);
+        _scrollStripTo(idx);
       }
     });
   }
 }
 
-class _DaySummaryCard extends StatelessWidget {
-  final DateTime day;
-  final List<TransactionEntity> items;
-  final bool canGoPrev;
-  final bool canGoNext;
-  final VoidCallback onPrev;
-  final VoidCallback onNext;
+class _DayStrip extends StatelessWidget {
+  final ScrollController controller;
+  final List<DateTime> days;
+  final int selectedIndex;
+  final ValueChanged<int> onSelect;
 
-  const _DaySummaryCard({
-    required this.day,
-    required this.items,
-    required this.canGoPrev,
-    required this.canGoNext,
-    required this.onPrev,
-    required this.onNext,
+  const _DayStrip({
+    required this.controller,
+    required this.days,
+    required this.selectedIndex,
+    required this.onSelect,
   });
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      height: 50,
+      child: ListView.separated(
+        controller: controller,
+        scrollDirection: Axis.horizontal,
+        padding: const EdgeInsets.symmetric(horizontal: 16),
+        itemCount: days.length,
+        separatorBuilder: (_, _) => const SizedBox(width: 8),
+        itemBuilder: (_, index) {
+          final day = days[index];
+          final isSelected = index == selectedIndex;
+          final weekday = DateHelpers.getDayName(day.weekday).substring(0, 3);
+          return GestureDetector(
+            onTap: () => onSelect(index),
+            child: AnimatedContainer(
+              duration: const Duration(milliseconds: 160),
+              width: 58,
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(14),
+                color: isSelected
+                    ? AppColors.iceBlue.withValues(alpha: 0.22)
+                    : Colors.white.withValues(alpha: 0.03),
+                border: Border.all(
+                  color: isSelected
+                      ? AppColors.frostMist.withValues(alpha: 0.42)
+                      : AppColors.frostMist.withValues(alpha: 0.07),
+                  width: isSelected ? 0.9 : 0.7,
+                ),
+              ),
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Text(
+                    weekday,
+                    style: AppTypography.labelSmall.copyWith(
+                      fontSize: 10,
+                      color: isSelected
+                          ? AppColors.iceBlue
+                          : AppColors.iceTextMuted,
+                    ),
+                  ),
+                  Text(
+                    '${day.day}',
+                    style: AppTypography.bodyLarge.copyWith(
+                      fontSize: 14.5,
+                      fontWeight:
+                          isSelected ? FontWeight.w700 : FontWeight.w500,
+                      color: isSelected
+                          ? AppColors.iceTextPrimary
+                          : AppColors.iceTextSoft,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          );
+        },
+      ),
+    );
+  }
+}
+
+class _DayStatsStrip extends StatelessWidget {
+  final List<TransactionEntity> items;
+
+  const _DayStatsStrip({required this.items});
 
   @override
   Widget build(BuildContext context) {
@@ -224,117 +312,57 @@ class _DaySummaryCard extends StatelessWidget {
     if (expense < 0) expense = 0;
     final net = income - expense;
 
-    return AccountGlassSurface(
-      accent: AppColors.iceBlue,
-      watermarkIcon: LucideIcons.calendarDays,
-      borderRadius: 22,
-      gradientStrength: 0.20,
-      padding: const EdgeInsets.fromLTRB(14, 12, 14, 16),
-      child: Column(
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 8),
+      child: Row(
         children: [
-          Row(
-            children: [
-              _DayArrow(
-                icon: LucideIcons.chevronLeft,
-                enabled: canGoPrev,
-                onTap: onPrev,
-              ),
-              Expanded(
-                child: Text(
-                  DateHelpers.formatDayHeader(day),
-                  textAlign: TextAlign.center,
-                  style: AppTypography.bodyLarge.copyWith(
-                    fontSize: 14,
-                    fontWeight: FontWeight.w600,
-                    color: AppColors.iceTextSoft,
-                  ),
-                ),
-              ),
-              _DayArrow(
-                icon: LucideIcons.chevronRight,
-                enabled: canGoNext,
-                onTap: onNext,
-              ),
-            ],
+          Expanded(
+            child: _StatCol(
+              label: 'Gastos',
+              cents: expense,
+              prefix: expense > 0 ? '-' : '',
+              color: expense > 0 ? AppColors.iceCoral : AppColors.iceTextSoft,
+            ),
           ),
-          const SizedBox(height: 12),
-          Row(
-            children: [
-              Expanded(
-                child: _DayStat(
-                  label: 'Gastos',
-                  cents: expense,
-                  prefix: expense > 0 ? '-' : '',
-                  color: expense > 0
-                      ? AppColors.iceCoral
-                      : AppColors.iceTextSoft,
-                ),
-              ),
-              Expanded(
-                child: _DayStat(
-                  label: 'Ingresos',
-                  cents: income,
-                  prefix: income > 0 ? '+' : '',
-                  color: income > 0
-                      ? AppColors.iceEmerald
-                      : AppColors.iceTextSoft,
-                ),
-              ),
-              Expanded(
-                child: _DayStat(
-                  label: 'Balance',
-                  cents: net,
-                  prefix: '',
-                  showSign: true,
-                  color: net >= 0 ? AppColors.iceMint : AppColors.iceCoral,
-                ),
-              ),
-            ],
+          _divider(),
+          Expanded(
+            child: _StatCol(
+              label: 'Ingresos',
+              cents: income,
+              prefix: income > 0 ? '+' : '',
+              color: income > 0 ? AppColors.iceEmerald : AppColors.iceTextSoft,
+            ),
+          ),
+          _divider(),
+          Expanded(
+            child: _StatCol(
+              label: 'Balance',
+              cents: net,
+              prefix: '',
+              showSign: true,
+              color: net >= 0 ? AppColors.iceMint : AppColors.iceCoral,
+            ),
           ),
         ],
       ),
     );
   }
+
+  Widget _divider() => Container(
+        width: 0.7,
+        height: 26,
+        color: AppColors.frostMist.withValues(alpha: 0.12),
+      );
 }
 
-class _DayArrow extends StatelessWidget {
-  final IconData icon;
-  final bool enabled;
-  final VoidCallback onTap;
-
-  const _DayArrow({
-    required this.icon,
-    required this.enabled,
-    required this.onTap,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return GestureDetector(
-      behavior: HitTestBehavior.opaque,
-      onTap: enabled ? onTap : null,
-      child: Padding(
-        padding: const EdgeInsets.all(6),
-        child: Icon(
-          icon,
-          size: 18,
-          color: enabled
-              ? AppColors.iceTextSoft
-              : AppColors.iceTextMuted.withValues(alpha: 0.25),
-        ),
-      ),
-    );
-  }
-}
-
-class _DayStat extends StatelessWidget {
+class _StatCol extends StatelessWidget {
   final String label;
   final int cents;
   final String prefix;
   final bool showSign;
   final Color color;
 
-  const _DayStat({
+  const _StatCol({
     required this.label,
     required this.cents,
     required this.prefix,
@@ -360,7 +388,7 @@ class _DayStat extends StatelessWidget {
           showSign: showSign,
           compactZeroDecimals: true,
           style: AppTypography.bodyLarge.copyWith(
-            fontSize: 14.5,
+            fontSize: 15,
             fontWeight: FontWeight.w700,
             color: color,
           ),

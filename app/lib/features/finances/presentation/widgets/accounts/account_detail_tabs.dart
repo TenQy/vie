@@ -5,8 +5,7 @@ import '../../../domain/entities/account_entity.dart';
 import '../../../domain/entities/category_entity.dart';
 import '../../../domain/entities/pocket_entity.dart';
 import '../../../domain/entities/transaction_entity.dart';
-import '../shared/transaction_form_sheet.dart';
-import '../shared/transaction_tile.dart';
+import '../shared/grouped_transactions_list.dart';
 
 /// Frosted segmented pill switcher synced smoothly to a 2-tab [TabController].
 class AccountDetailSectionBar extends StatelessWidget {
@@ -200,17 +199,12 @@ class AccountMovementsSection extends StatelessWidget {
         if (transactions.isEmpty)
           Text(emptyMessage, style: AppTypography.bodyMedium)
         else
-          for (final tx in transactions)
-            Padding(
-              padding: const EdgeInsets.only(bottom: 8),
-              child: TransactionTile(
-                transaction: tx,
-                accounts: accounts,
-                pockets: pockets,
-                categories: categories,
-                onTap: () => showTransactionFormSheet(context, existing: tx),
-              ),
-            ),
+          GroupedTransactionsList(
+            transactions: transactions,
+            accounts: accounts,
+            pockets: pockets,
+            categories: categories,
+          ),
       ],
     );
   }

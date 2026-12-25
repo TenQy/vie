@@ -111,16 +111,24 @@ class _TransactionFormSheetState extends ConsumerState<_TransactionFormSheet> {
     final accounts = ref.watch(financeAccountsProvider).valueOrNull ?? const [];
     final pockets = ref.watch(financePocketsProvider).valueOrNull ?? const [];
     final allCats = ref.watch(financeCategoriesProvider).valueOrNull ?? const [];
+    final transactions =
+        ref.watch(financeTransactionsProvider).valueOrNull ?? const [];
     final all = MoneyEndpoint.buildAll(accounts: accounts, pockets: pockets);
-    final sourceOptions = MoneyEndpoint.sourceOptionsFor(
-      _type,
-      accounts: accounts,
-      pockets: pockets,
+    final sourceOptions = MoneyEndpoint.sortByUsage(
+      MoneyEndpoint.sourceOptionsFor(
+        _type,
+        accounts: accounts,
+        pockets: pockets,
+      ),
+      transactions: transactions,
     );
-    final destinationOptions = MoneyEndpoint.destinationOptionsFor(
-      _type,
-      accounts: accounts,
-      pockets: pockets,
+    final destinationOptions = MoneyEndpoint.sortByUsage(
+      MoneyEndpoint.destinationOptionsFor(
+        _type,
+        accounts: accounts,
+        pockets: pockets,
+      ),
+      transactions: transactions,
     );
     _hydrateEndpoints(all);
     if (_source != null && !sourceOptions.any((o) => o.key == _source!.key)) {

@@ -17,8 +17,8 @@ import '../widgets/accounts/account_glass_surface.dart';
 import '../widgets/accounts/adjust_balance_sheet.dart';
 import '../widgets/accounts/credit_backing_toggle.dart';
 import '../widgets/accounts/pocket_form_sheet.dart';
+import '../widgets/shared/grouped_transactions_list.dart';
 import '../widgets/shared/transaction_form_sheet.dart';
-import '../widgets/shared/transaction_tile.dart';
 
 /// Dedicated screen to view and manage a single pocket without stacked sheets.
 class PocketDetailScreen extends ConsumerWidget {
@@ -134,18 +134,12 @@ class PocketDetailScreen extends ConsumerWidget {
                 style: AppTypography.bodyMedium,
               )
             else
-              for (final tx in recentTx)
-                Padding(
-                  padding: const EdgeInsets.only(bottom: 8),
-                  child: TransactionTile(
-                    transaction: tx,
-                    accounts: accounts,
-                    pockets: pockets,
-                    categories: categories,
-                    onTap: () =>
-                        showTransactionFormSheet(context, existing: tx),
-                  ),
-                ),
+              GroupedTransactionsList(
+                transactions: recentTx,
+                accounts: accounts,
+                pockets: pockets,
+                categories: categories,
+              ),
           ],
         ),
       ),

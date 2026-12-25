@@ -181,6 +181,104 @@ class MoneyEndpoint {
     return options.where((o) => o.key == key).firstOrNull;
   }
 
+  /// Sorts endpoints and their bank groups by recent usage (30-day frequency,
+  /// then most recent transaction date, preserving original order as fallback).
+  static List<MoneyEndpoint> sortByUsage(
+    List<MoneyEndpoint> options, {
+    required List<TransactionEntity> transactions,
+    DateTime? now,
+  }) {
+    if (options.length <= 1 || transactions.isEmpty) return options;
+    final cutoff = (now ?? DateTime.now()).subtract(const Duration(days: 30));
+    final countByKey = <String, int>{};
+    final lastUsedByKey = <String, DateTime>{};
+
+    void record(String key, DateTime occurredAt) {
+      if (!occurredAt.isBefore(cutoff)) {
+        countByKey[key] = (countByKey[key] ?? 0) + 1;
+      }
+      final prev = lastUsedByKey[key];
+      if (prev == null || occurredAt.isAfter(prev)) {
+        lastUsedByKey[key] = occurredAt;
+      }
+    }
+
+    for (final tx in transactions) {
+      if (tx.sourcePocketId != null) {
+        record('pkt:${tx.sourcePocketId}', tx.occurredAt);
+      } else if (tx.sourceAccountId != null) {
+        record('acc:${tx.sourceAccountId}', tx.occurredAt);
+      }
+      if (tx.destinationPocketId != null) {
+        record('pkt:${tx.destinationPocketId}', tx.occurredAt);
+      } else if (tx.destinationAccountId != null) {
+        record('acc:${tx.destinationAccountId}', tx.occurredAt);
+      }
+    }
+
+    final originalIndex = <String, int>{
+      for (var i = 0; i < options.length; i++) options[i].key: i,
+    };
+
+    int compareKeys(String a, String b) {
+      final countDiff = (countByKey[b] ?? 0).compareTo(countByKey[a] ?? 0);
+      if (countDiff != 0) return countDiff;
+      final dateA = lastUsedByKey[a];
+      final dateB = lastUsedByKey[b];
+      if (dateA != null && dateB != null) {
+        final dateDiff = dateB.compareTo(dateA);
+        if (dateDiff != 0) return dateDiff;
+      } else if (dateA != null) {
+        return -1;
+      } else if (dateB != null) {
+        return 1;
+      }
+      return (originalIndex[a] ?? 0).compareTo(originalIndex[b] ?? 0);
+    }
+
+    final grouped = <String, List<MoneyEndpoint>>{};
+    for (final option in options) {
+      grouped.putIfAbsent(option.groupLabel, () => []).add(option);
+    }
+
+    for (final items in grouped.values) {
+      items.sort((a, b) => compareKeys(a.key, b.key));
+    }
+
+    final groupEntries = grouped.entries.toList()
+      ..sort((a, b) {
+        final countA = a.value.fold(0, (s, e) => s + (countByKey[e.key] ?? 0));
+        final countB = b.value.fold(0, (s, e) => s + (countByKey[e.key] ?? 0));
+        if (countA != countB) return countB.compareTo(countA);
+        final lastA = a.value
+            .map((e) => lastUsedByKey[e.key])
+            .whereType<DateTime>()
+            .fold<DateTime?>(
+              null,
+              (prev, d) => prev == null || d.isAfter(prev) ? d : prev,
+            );
+        final lastB = b.value
+            .map((e) => lastUsedByKey[e.key])
+            .whereType<DateTime>()
+            .fold<DateTime?>(
+              null,
+              (prev, d) => prev == null || d.isAfter(prev) ? d : prev,
+            );
+        if (lastA != null && lastB != null) {
+          final diff = lastB.compareTo(lastA);
+          if (diff != 0) return diff;
+        } else if (lastA != null) {
+          return -1;
+        } else if (lastB != null) {
+          return 1;
+        }
+        return (originalIndex[a.value.first.key] ?? 0)
+            .compareTo(originalIndex[b.value.first.key] ?? 0);
+      });
+
+    return [for (final entry in groupEntries) ...entry.value];
+  }
+
   static String resolveLabel({
     required String? accountId,
     required String? pocketId,

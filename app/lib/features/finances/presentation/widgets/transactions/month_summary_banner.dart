@@ -5,7 +5,7 @@ import '../../../../../core/theme/theme.dart';
 import '../../../../../core/utils/date_helpers.dart';
 import '../../../../../core/widgets/money_text.dart';
 import '../../../domain/entities/finances_summary_entity.dart';
-import '../accounts/account_glass_surface.dart';
+import '../shared/hero_glass_surface.dart';
 
 /// Frosted crystal hero card summarizing the selected month's cash flow.
 class MonthSummaryBanner extends StatelessWidget {
@@ -34,11 +34,9 @@ class MonthSummaryBanner extends StatelessWidget {
         HapticFeedback.lightImpact();
         onOpenBreakdown();
       },
-      child: AccountGlassSurface(
+      child: HeroGlassSurface(
         accent: AppColors.iceBlue,
-        watermarkIcon: LucideIcons.chartPie,
         borderRadius: 24,
-        gradientStrength: 0.22,
         padding: const EdgeInsets.fromLTRB(18, 12, 18, 16),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,

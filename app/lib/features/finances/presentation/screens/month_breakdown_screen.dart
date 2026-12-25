@@ -12,8 +12,7 @@ import '../../domain/entities/transaction_entity.dart';
 import '../controllers/finances_providers.dart';
 import '../utils/finances_visuals.dart';
 import '../widgets/accounts/account_glass_surface.dart';
-import '../widgets/shared/transaction_form_sheet.dart';
-import '../widgets/shared/transaction_tile.dart';
+import '../widgets/shared/grouped_transactions_list.dart';
 import '../widgets/transactions/category_donut_chart.dart';
 
 /// Monthly spending/income breakdown with interactive pastel donut chart.
@@ -144,18 +143,12 @@ class _MonthBreakdownScreenState extends ConsumerState<MonthBreakdownScreen> {
                   ),
                 ),
                 const SizedBox(height: 8),
-                for (final tx in filteredTx)
-                  Padding(
-                    padding: const EdgeInsets.only(bottom: 8),
-                    child: TransactionTile(
-                      transaction: tx,
-                      accounts: accounts,
-                      pockets: pockets,
-                      categories: categories,
-                      onTap: () =>
-                          showTransactionFormSheet(context, existing: tx),
-                    ),
-                  ),
+                GroupedTransactionsList(
+                  transactions: filteredTx,
+                  accounts: accounts,
+                  pockets: pockets,
+                  categories: categories,
+                ),
               ],
             ],
           ],
