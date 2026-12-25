@@ -100,7 +100,7 @@ class AccountDetailHero extends StatelessWidget {
               child: _SubMetric(
                 label: 'Apartados',
                 cents: pocketsTotal,
-                color: AppColors.success,
+                color: const Color(0xFF8ED4B8),
               ),
             ),
             if (creditCards.isNotEmpty)
@@ -178,7 +178,7 @@ class AccountDetailHero extends StatelessWidget {
                 child: _SubMetric(
                   label: 'Apartados',
                   cents: pocketsTotal,
-                  color: AppColors.success,
+                  color: const Color(0xFF8ED4B8),
                 ),
               ),
               Expanded(

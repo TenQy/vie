@@ -59,30 +59,19 @@ class AccountCard extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Row(
-                        children: [
-                          Container(
-                            width: 7,
-                            height: 7,
-                            decoration: BoxDecoration(
-                              color: accent,
-                              shape: BoxShape.circle,
-                            ),
+                      if (_subtitle(pocketsTotal, headerIsDebt) case final sub?) ...[
+                        Text(
+                          sub,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: AppTypography.labelSmall.copyWith(
+                            color: accent.withValues(alpha: 0.92),
+                            fontWeight: FontWeight.w500,
+                            letterSpacing: 0.25,
                           ),
-                          const SizedBox(width: 7),
-                          Text(
-                            _subtitle(pocketsTotal, headerIsDebt),
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: AppTypography.labelSmall.copyWith(
-                              color: accent.withValues(alpha: 0.92),
-                              fontWeight: FontWeight.w500,
-                              letterSpacing: 0.25,
-                            ),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 5),
+                        ),
+                        const SizedBox(height: 4),
+                      ],
                       Text(
                         account.name,
                         maxLines: 1,
@@ -137,7 +126,7 @@ class AccountCard extends StatelessWidget {
     );
   }
 
-  String _subtitle(int pocketsTotal, bool isDebtOnly) {
+  String? _subtitle(int pocketsTotal, bool isDebtOnly) {
     if (account.isInstitution) {
       if (linkedCards.isEmpty) return 'Sin tarjetas';
       if (isDebtOnly) return 'Crédito · Deuda';
@@ -145,9 +134,15 @@ class AccountCard extends StatelessWidget {
           ? 'Libre · ${MoneyFormatter.format(pocketsTotal, compactZeroDecimals: true)} apartados'
           : 'Banco / App';
     }
-    return pocketsTotal > 0
-        ? '${account.type.label} · ${MoneyFormatter.format(pocketsTotal, compactZeroDecimals: true)} apartados'
-        : account.type.label;
+    final normalizedName = account.name.trim().toLowerCase();
+    final sameAsType = normalizedName == account.type.label.toLowerCase() ||
+        (account.isDebit && normalizedName == 'debito');
+    if (pocketsTotal > 0) {
+      final pocketsLabel =
+          '${MoneyFormatter.format(pocketsTotal, compactZeroDecimals: true)} apartados';
+      return sameAsType ? pocketsLabel : '${account.type.label} · $pocketsLabel';
+    }
+    return sameAsType ? null : account.type.label;
   }
 }
 

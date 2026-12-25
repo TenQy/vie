@@ -218,25 +218,13 @@ class _PocketHeroCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
-            children: [
-              Container(
-                width: 7,
-                height: 7,
-                decoration: BoxDecoration(color: accent, shape: BoxShape.circle),
-              ),
-              const SizedBox(width: 7),
-              Expanded(
-                child: Text(
-                  pocket.isCreditBacking
-                      ? '$parentName · Respaldo TDC'
-                      : parentName,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: AppTypography.labelSmall.copyWith(color: accent),
-                ),
-              ),
-            ],
+          Text(
+            pocket.isCreditBacking
+                ? '$parentName · Respaldo TDC'
+                : parentName,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: AppTypography.labelSmall.copyWith(color: accent),
           ),
           const SizedBox(height: 6),
           MoneyText(

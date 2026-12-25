@@ -72,7 +72,7 @@ class TransactionTile extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    transaction.title,
+                    _displayTitle(),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: AppTypography.bodyLarge.copyWith(
@@ -103,6 +103,14 @@ class TransactionTile extends StatelessWidget {
     );
   }
 
+  String _displayTitle() {
+    if (transaction.type != TransactionType.adjustment) {
+      return transaction.title;
+    }
+    // Strip legacy " (AccountName)" suffixes from older stored adjustments.
+    return transaction.title.replaceFirst(RegExp(r'\s*\([^)]*\)\s*$'), '');
+  }
+
   String _buildSubtitle() {
     final src = MoneyEndpoint.resolveLabel(
       accountId: transaction.sourceAccountId,
@@ -126,8 +134,8 @@ class TransactionTile extends StatelessWidget {
       TransactionType.adjustment =>
         transaction.destinationAccountId != null ||
                 transaction.destinationPocketId != null
-            ? 'Ajuste + · $dst'
-            : 'Ajuste − · $src',
+            ? dst
+            : src,
     };
   }
 }
@@ -139,13 +147,17 @@ class _AmountLabel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isPositiveAdjustment = transaction.destinationAccountId != null ||
+        transaction.destinationPocketId != null;
     final (prefix, color) = switch (transaction.type) {
       TransactionType.expense => ('-', const Color(0xFFE59494)),
       TransactionType.income => ('+', const Color(0xFF96D6A6)),
       TransactionType.refund => ('+', AppColors.iceBlue),
       TransactionType.transfer => ('', AppColors.iceTextSoft),
       TransactionType.creditPayment => ('', const Color(0xFFB3A4E8)),
-      TransactionType.adjustment => ('±', const Color(0xFFE8CE8E)),
+      TransactionType.adjustment => isPositiveAdjustment
+          ? ('+', const Color(0xFF8ED4B8))
+          : ('-', const Color(0xFFE59494)),
     };
 
     return MoneyText(

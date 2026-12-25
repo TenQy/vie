@@ -154,19 +154,42 @@ class _AccountFormSheetState extends ConsumerState<_AccountFormSheet> {
             hint: _nameHintFor(_type),
           ),
         ),
-        if (!isContainer) ...[
-          const SizedBox(height: 12),
-          TextField(
-            controller: _amountCtrl,
-            keyboardType: const TextInputType.numberWithOptions(decimal: true),
-            inputFormatters: const [MoneyInputFormatter()],
-            decoration: iceInputDecoration(
-              label: 'Saldo actual',
-              hint: '0.00',
-              prefix: '\$ ',
-            ),
+        const SizedBox(height: 12),
+        SizedBox(
+          height: 56,
+          child: AnimatedSwitcher(
+            duration: const Duration(milliseconds: 180),
+            switchInCurve: Curves.easeOutCubic,
+            switchOutCurve: Curves.easeInCubic,
+            child: isContainer
+                ? Container(
+                    key: const ValueKey('container_hint'),
+                    width: double.infinity,
+                    height: 56,
+                    alignment: Alignment.centerLeft,
+                    padding: const EdgeInsets.symmetric(horizontal: 4),
+                    child: Text(
+                      'Las tarjetas de débito y crédito se agregan dentro.',
+                      style: AppTypography.bodyMedium.copyWith(
+                        fontSize: 13,
+                        color: AppColors.iceTextMuted,
+                      ),
+                    ),
+                  )
+                : TextField(
+                    key: const ValueKey('balance_field'),
+                    controller: _amountCtrl,
+                    keyboardType:
+                        const TextInputType.numberWithOptions(decimal: true),
+                    inputFormatters: const [MoneyInputFormatter()],
+                    decoration: iceInputDecoration(
+                      label: 'Saldo actual',
+                      hint: '0.00',
+                      prefix: '\$ ',
+                    ),
+                  ),
           ),
-        ],
+        ),
         const SizedBox(height: 16),
         Text('Color', style: AppTypography.labelSmall),
         const SizedBox(height: 10),

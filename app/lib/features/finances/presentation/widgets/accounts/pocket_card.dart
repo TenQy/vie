@@ -22,9 +22,15 @@ class PocketCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final accent = FinancesVisuals.parseColor(pocket.colorHex);
     final progress = pocket.goalProgress;
-    final subtitle = pocket.isCreditBacking
-        ? '$parentAccountName · Respaldo TDC'
-        : parentAccountName;
+    final normParent = parentAccountName.trim().toLowerCase();
+    final isGenericParent =
+        normParent == 'débito' || normParent == 'debito';
+    final String? subtitle = switch ((isGenericParent, pocket.isCreditBacking)) {
+      (true, true) => 'Respaldo TDC',
+      (true, false) => null,
+      (false, true) => '$parentAccountName · Respaldo TDC',
+      (false, false) => parentAccountName,
+    };
 
     return GestureDetector(
       onTap: onTap,
@@ -32,7 +38,7 @@ class PocketCard extends StatelessWidget {
         accent: accent,
         watermarkIcon: FinancesVisuals.iconForKey(pocket.iconKey),
         gradientStrength: 0.18,
-        padding: const EdgeInsets.fromLTRB(18, 14, 16, 14),
+        padding: const EdgeInsets.fromLTRB(18, 15, 16, 15),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
@@ -42,30 +48,17 @@ class PocketCard extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Row(
-                        children: [
-                          Container(
-                            width: 6.5,
-                            height: 6.5,
-                            decoration: BoxDecoration(
-                              color: accent,
-                              shape: BoxShape.circle,
-                            ),
+                      if (subtitle != null) ...[
+                        Text(
+                          subtitle,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: AppTypography.labelSmall.copyWith(
+                            color: accent.withValues(alpha: 0.9),
                           ),
-                          const SizedBox(width: 7),
-                          Expanded(
-                            child: Text(
-                              subtitle,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: AppTypography.labelSmall.copyWith(
-                                color: accent.withValues(alpha: 0.9),
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 4),
+                        ),
+                        const SizedBox(height: 3),
+                      ],
                       Text(
                         pocket.name,
                         maxLines: 1,

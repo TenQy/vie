@@ -25,6 +25,10 @@ class CreditCardTile extends StatelessWidget {
     final limit = card.creditLimitCents ?? 0;
     final ratio = card.creditUtilization.clamp(0.0, 1.0);
 
+    final normalizedName = card.name.trim().toLowerCase();
+    final showTypeLabel =
+        normalizedName != 'crédito' && normalizedName != 'credito';
+
     return GestureDetector(
       onTap: onTap,
       child: AccountGlassSurface(
@@ -41,27 +45,16 @@ class CreditCardTile extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Row(
-                        children: [
-                          Container(
-                            width: 7,
-                            height: 7,
-                            decoration: BoxDecoration(
-                              color: accent,
-                              shape: BoxShape.circle,
-                            ),
+                      if (showTypeLabel) ...[
+                        Text(
+                          'Crédito',
+                          style: AppTypography.labelSmall.copyWith(
+                            color: accent.withValues(alpha: 0.92),
+                            letterSpacing: 0.25,
                           ),
-                          const SizedBox(width: 7),
-                          Text(
-                            'Crédito',
-                            style: AppTypography.labelSmall.copyWith(
-                              color: accent.withValues(alpha: 0.92),
-                              letterSpacing: 0.25,
-                            ),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 5),
+                        ),
+                        const SizedBox(height: 4),
+                      ],
                       Text(
                         card.name,
                         maxLines: 1,
