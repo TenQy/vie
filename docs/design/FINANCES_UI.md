@@ -64,7 +64,7 @@ Diseñado estilo fintech para registrar un movimiento en **2–3 segundos**:
 - **Sheet de cristal helado** (`BackdropFilter` blur + degradado ahumado + borde superior fino + handle centrado).
 - **Vista previa en vivo (`AccountPreviewCard`)** mostrando icono, nombre, tipo, `MoneyText` y barra de uso si es crédito.
 - **Selector de tipo por píldoras (`AccountTypeChips`)**: `Efectivo`, `Débito`, `Prepago`, `Crédito` (sin dropdown).
-- **Paleta pastel** (`#9BC7E8`, `#B3A4E8`, `#83C5E8`, `#8ED4B8`, `#96D6A6`, `#E6B2C6`, `#E8C89B`, `#A7B6C8`).
+- **Paleta curada de 20 colores pastel (`color_palette_sheet.dart`)** organizada en 4 familias (*Fríos*, *Morados y rosas*, *Verdes*, *Cálidos y neutros*, sin nombres de bancos ni rueda libre). En el formulario se muestran 5 tonos rápidos + separador con hasta **2 colores recientes** + botón **Más** que cambia suavemente **dentro del mismo sheet** (`AnimatedSwitcher`, sin modales apilados). Si ya elegiste un color, cambiar entre `Bancaria` y `Prepago` lo conserva.
 - **Botón principal** en cápsula degradada hielo pastel (`#CDE5F7` → `#8ABBE0`), más opción de **Archivar cuenta** con confirmación al editar.
 
 ---

@@ -40,6 +40,9 @@ final selectedFinanceMonthProvider = StateProvider<DateTime>((ref) {
   return DateTime(now.year, now.month);
 });
 
+/// Holds up to 2 most recently picked account/pocket colors for quick reuse.
+final recentFinanceColorsProvider = StateProvider<List<String>>((ref) => const []);
+
 final financesSummaryProvider = Provider<FinancesSummaryEntity>((ref) {
   final accounts = ref.watch(financeAccountsProvider).valueOrNull ?? const [];
   final pockets = ref.watch(financePocketsProvider).valueOrNull ?? const [];

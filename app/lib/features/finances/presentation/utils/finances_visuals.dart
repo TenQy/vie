@@ -4,21 +4,72 @@ import '../../../../core/theme/theme.dart';
 import '../../domain/entities/account_entity.dart';
 import '../../domain/entities/transaction_entity.dart';
 
+class FinanceColorOption {
+  final String hex;
+  final String label;
+
+  const FinanceColorOption(this.hex, this.label);
+}
+
+class FinanceColorGroup {
+  final String title;
+  final List<FinanceColorOption> colors;
+
+  const FinanceColorGroup(this.title, this.colors);
+}
+
 abstract final class FinancesVisuals {
-  static const List<String> colorPaletteHex = [
-    '9BC7E8', // Hielo pastel (Vie)
-    'B3A4E8', // Morado pastel (Nu)
-    '7BBCE8', // Celeste (Mercado Pago)
-    '6E9BD4', // Azul banco (BBVA / Citibanamex)
-    '8ED4B8', // Menta (Urbani)
-    '96D6A6', // Esmeralda (Efectivo)
-    'E59494', // Coral / Rojo suave (Santander / HSBC)
-    'DC858F', // Carmesí pastel (Banorte)
-    'EBB082', // Naranja suave (Hey / Otros)
-    'E8CE8E', // Ámbar pastel (Oxxo / Spin)
-    'E6B2C6', // Rosa pastel
-    'A7B6C8', // Grafito frío
+  static const List<FinanceColorGroup> colorGroups = [
+    FinanceColorGroup('Fríos', [
+      FinanceColorOption('9BC7E8', 'Hielo'),
+      FinanceColorOption('7BBCE8', 'Celeste'),
+      FinanceColorOption('6E9BD4', 'Azul'),
+      FinanceColorOption('7E9BB8', 'Acero'),
+      FinanceColorOption('A7B8E8', 'Ártico'),
+    ]),
+    FinanceColorGroup('Morados y rosas', [
+      FinanceColorOption('B3A4E8', 'Lavanda'),
+      FinanceColorOption('C4A4E0', 'Lila'),
+      FinanceColorOption('D6A0CE', 'Orquídea'),
+      FinanceColorOption('E6B2C6', 'Rosa'),
+      FinanceColorOption('C99EB2', 'Malva'),
+    ]),
+    FinanceColorGroup('Verdes', [
+      FinanceColorOption('8ED4B8', 'Menta'),
+      FinanceColorOption('86CFD6', 'Agua'),
+      FinanceColorOption('96D6A6', 'Esmeralda'),
+      FinanceColorOption('9EC2A8', 'Salvia'),
+      FinanceColorOption('B8D69B', 'Pistache'),
+    ]),
+    FinanceColorGroup('Cálidos y neutros', [
+      FinanceColorOption('E59494', 'Coral'),
+      FinanceColorOption('DC858F', 'Carmesí'),
+      FinanceColorOption('EBB082', 'Durazno'),
+      FinanceColorOption('E8CE8E', 'Ámbar'),
+      FinanceColorOption('A7B6C8', 'Grafito'),
+    ]),
   ];
+
+  static const List<String> colorPaletteHex = [
+    '9BC7E8', '7BBCE8', '6E9BD4', '7E9BB8', 'A7B8E8',
+    'B3A4E8', 'C4A4E0', 'D6A0CE', 'E6B2C6', 'C99EB2',
+    '8ED4B8', '86CFD6', '96D6A6', '9EC2A8', 'B8D69B',
+    'E59494', 'DC858F', 'EBB082', 'E8CE8E', 'A7B6C8',
+  ];
+
+  static const List<String> quickColorHex = [
+    '9BC7E8', '7BBCE8', 'B3A4E8', '8ED4B8', 'A7B6C8',
+  ];
+
+  static String colorLabelFor(String hex) {
+    final normalized = hex.replaceAll('#', '').toUpperCase();
+    for (final group in colorGroups) {
+      for (final option in group.colors) {
+        if (option.hex.toUpperCase() == normalized) return option.label;
+      }
+    }
+    return 'Personal';
+  }
 
   static Color parseColor(String hex, {Color fallback = AppColors.primary}) {
     final cleaned = hex.replaceAll('#', '').trim();

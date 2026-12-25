@@ -7,8 +7,10 @@ import 'package:uuid/uuid.dart';
 import '../../../../../core/theme/theme.dart';
 import '../../../../../core/utils/money_formatter.dart';
 import '../../../domain/entities/account_entity.dart';
+import '../../controllers/finances_providers.dart';
 import '../../providers/finances_repository_provider.dart';
 import '../../utils/finances_visuals.dart';
+import '../shared/color_palette_sheet.dart';
 import '../shared/color_swatch_row.dart';
 import 'account_preview_card.dart';
 import 'account_type_chips.dart';
@@ -56,6 +58,8 @@ class _AccountFormSheetState extends ConsumerState<_AccountFormSheet> {
   late final TextEditingController _amountCtrl;
   late AccountType _type;
   late String _colorHex;
+  late bool _hasPickedColor;
+  bool _showingPalette = false;
   String? _error;
 
   @override
@@ -63,6 +67,7 @@ class _AccountFormSheetState extends ConsumerState<_AccountFormSheet> {
     super.initState();
     final e = widget.existing;
     _type = widget.initialType;
+    _hasPickedColor = e != null;
     _nameCtrl = TextEditingController(text: e?.name ?? '');
     // Always 2 inputs: for credit it edits limit; for others it edits free balance.
     final initialAmount = e == null
@@ -138,94 +143,22 @@ class _AccountFormSheetState extends ConsumerState<_AccountFormSheet> {
                         ),
                       ),
                     ),
-                    Row(
-                      children: [
-                        Expanded(
-                          child: Text(
-                            widget.existing == null
-                                ? 'Nueva cuenta'
-                                : 'Editar cuenta',
-                            style:
-                                AppTypography.titleLarge.copyWith(fontSize: 22),
-                          ),
-                        ),
-                        if (widget.existing != null &&
-                            widget.existing!.type != AccountType.cash)
-                          IconButton(
-                            tooltip: 'Archivar cuenta',
-                            onPressed: _confirmArchive,
-                            icon: Icon(
-                              LucideIcons.archive,
-                              size: 19,
-                              color: AppColors.error.withValues(alpha: 0.85),
-                            ),
-                          ),
-                      ],
-                    ),
-                    const SizedBox(height: 14),
-                    AccountPreviewCard(
-                      name: _nameCtrl.text,
-                      type: _type,
-                      colorHex: _colorHex,
-                      balanceCents:
-                          isCredit ? (widget.existing?.balanceCents ?? 0) : parsedAmount,
-                      limitCents: isCredit ? parsedAmount : null,
-                    ),
-                    const SizedBox(height: 16),
-                    if (widget.existing == null && _type != AccountType.credit) ...[
-                      AccountTypeChips(
-                        selected: _type,
-                        onChanged: (next) => setState(() {
-                          _type = next;
-                          _colorHex = _defaultColorFor(next);
-                          _error = null;
-                        }),
-                      ),
-                      const SizedBox(height: 16),
-                    ],
-                    TextField(
-                      controller: _nameCtrl,
-                      textCapitalization: TextCapitalization.sentences,
-                      textInputAction: TextInputAction.next,
-                      decoration: _fieldDecoration(
-                        label: 'Nombre',
-                        hint: _nameHintFor(_type),
-                      ),
-                    ),
-                    const SizedBox(height: 12),
-                    TextField(
-                      controller: _amountCtrl,
-                      keyboardType:
-                          const TextInputType.numberWithOptions(decimal: true),
-                      decoration: _fieldDecoration(
-                        label: isCredit
-                            ? 'Límite de crédito'
-                            : 'Saldo libre actual',
-                        hint: '0.00',
-                        prefix: '\$ ',
-                      ),
-                    ),
-                    const SizedBox(height: 16),
-                    Text('Color', style: AppTypography.labelSmall),
-                    const SizedBox(height: 10),
-                    ColorSwatchRow(
-                      selectedHex: _colorHex,
-                      onChanged: (hex) => setState(() => _colorHex = hex),
-                    ),
-                    if (_error != null) ...[
-                      const SizedBox(height: 12),
-                      Text(
-                        _error!,
-                        style: AppTypography.bodyMedium
-                            .copyWith(color: AppColors.error),
-                      ),
-                    ],
-                    const SizedBox(height: 20),
-                    _IceSubmitButton(
-                      label: widget.existing == null
-                          ? 'Crear cuenta'
-                          : 'Guardar cambios',
-                      onTap: _submit,
+                    AnimatedSwitcher(
+                      duration: const Duration(milliseconds: 240),
+                      switchInCurve: Curves.easeOutCubic,
+                      switchOutCurve: Curves.easeInCubic,
+                      child: _showingPalette
+                          ? ColorPalettePanel(
+                              key: const ValueKey('palette'),
+                              selectedHex: _colorHex,
+                              onSelect: (hex) {
+                                _selectColor(hex);
+                                setState(() => _showingPalette = false);
+                              },
+                              onBack: () =>
+                                  setState(() => _showingPalette = false),
+                            )
+                          : _buildFormBody(isCredit, parsedAmount),
                     ),
                   ],
                 ),
@@ -235,6 +168,115 @@ class _AccountFormSheetState extends ConsumerState<_AccountFormSheet> {
         ),
       ),
     );
+  }
+
+  Widget _buildFormBody(bool isCredit, int parsedAmount) {
+    final recentColors = ref.watch(recentFinanceColorsProvider);
+    return Column(
+      key: const ValueKey('form'),
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Row(
+          children: [
+            Expanded(
+              child: Text(
+                widget.existing == null ? 'Nueva cuenta' : 'Editar cuenta',
+                style: AppTypography.titleLarge.copyWith(fontSize: 22),
+              ),
+            ),
+            if (widget.existing != null &&
+                widget.existing!.type != AccountType.cash)
+              IconButton(
+                tooltip: 'Archivar cuenta',
+                onPressed: _confirmArchive,
+                icon: Icon(
+                  LucideIcons.archive,
+                  size: 19,
+                  color: AppColors.error.withValues(alpha: 0.85),
+                ),
+              ),
+          ],
+        ),
+        const SizedBox(height: 14),
+        AccountPreviewCard(
+          name: _nameCtrl.text,
+          type: _type,
+          colorHex: _colorHex,
+          balanceCents:
+              isCredit ? (widget.existing?.balanceCents ?? 0) : parsedAmount,
+          limitCents: isCredit ? parsedAmount : null,
+        ),
+        const SizedBox(height: 16),
+        if (widget.existing == null && _type != AccountType.credit) ...[
+          AccountTypeChips(
+            selected: _type,
+            onChanged: (next) => setState(() {
+              _type = next;
+              if (!_hasPickedColor) _colorHex = _defaultColorFor(next);
+              _error = null;
+            }),
+          ),
+          const SizedBox(height: 16),
+        ],
+        TextField(
+          controller: _nameCtrl,
+          textCapitalization: TextCapitalization.sentences,
+          textInputAction: TextInputAction.next,
+          decoration: _fieldDecoration(
+            label: 'Nombre',
+            hint: _nameHintFor(_type),
+          ),
+        ),
+        const SizedBox(height: 12),
+        TextField(
+          controller: _amountCtrl,
+          keyboardType: const TextInputType.numberWithOptions(decimal: true),
+          decoration: _fieldDecoration(
+            label: isCredit ? 'Límite de crédito' : 'Saldo libre actual',
+            hint: '0.00',
+            prefix: '\$ ',
+          ),
+        ),
+        const SizedBox(height: 16),
+        Text('Color', style: AppTypography.labelSmall),
+        const SizedBox(height: 10),
+        ColorSwatchRow(
+          selectedHex: _colorHex,
+          recentHexes: recentColors,
+          onChanged: _selectColor,
+          onOpenMore: () {
+            FocusScope.of(context).unfocus();
+            setState(() => _showingPalette = true);
+          },
+        ),
+        if (_error != null) ...[
+          const SizedBox(height: 12),
+          Text(
+            _error!,
+            style: AppTypography.bodyMedium.copyWith(color: AppColors.error),
+          ),
+        ],
+        const SizedBox(height: 20),
+        _IceSubmitButton(
+          label: widget.existing == null ? 'Crear cuenta' : 'Guardar cambios',
+          onTap: _submit,
+        ),
+      ],
+    );
+  }
+
+  void _selectColor(String hex) {
+    setState(() {
+      _colorHex = hex;
+      _hasPickedColor = true;
+    });
+    final current = ref.read(recentFinanceColorsProvider);
+    final next = [
+      hex,
+      ...current.where((c) => c.toUpperCase() != hex.toUpperCase()),
+    ].take(2).toList();
+    ref.read(recentFinanceColorsProvider.notifier).state = next;
   }
 
   InputDecoration _fieldDecoration({
