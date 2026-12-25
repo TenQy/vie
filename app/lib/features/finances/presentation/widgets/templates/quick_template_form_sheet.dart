@@ -8,9 +8,13 @@ import '../../../domain/entities/quick_template_entity.dart';
 import '../../../domain/entities/transaction_entity.dart';
 import '../../controllers/finances_providers.dart';
 import '../../providers/finances_repository_provider.dart';
+import '../shared/category_picker_panel.dart';
+import '../shared/endpoint_picker_panel.dart';
 import '../shared/money_endpoint.dart';
 import '../shared/transaction_form_fields.dart';
 import '../shared/transaction_type_selector.dart';
+
+enum _TemplatePickerMode { none, source, destination, category }
 
 Future<void> showQuickTemplateFormSheet(
   BuildContext context, {
@@ -45,6 +49,7 @@ class _QuickTemplateFormSheetState
   MoneyEndpoint? _source;
   MoneyEndpoint? _destination;
   String? _categoryId;
+  _TemplatePickerMode _pickerMode = _TemplatePickerMode.none;
   String? _error;
 
   @override
@@ -84,6 +89,7 @@ class _QuickTemplateFormSheetState
       excludeCredit: true,
     );
     _hydrateEndpoints(all);
+    final isPayment = _type == TransactionType.creditPayment;
 
     return Padding(
       padding: EdgeInsets.fromLTRB(
@@ -93,7 +99,37 @@ class _QuickTemplateFormSheetState
         20 + MediaQuery.of(context).viewInsets.bottom,
       ),
       child: SingleChildScrollView(
-        child: Column(
+        child: switch (_pickerMode) {
+          _TemplatePickerMode.source => EndpointPickerPanel(
+              title: isPayment ? 'Pagar desde' : 'Elegir origen',
+              options: isPayment ? nonCredit : all,
+              selectedKey: _source?.key,
+              onSelect: (v) => setState(() {
+                _source = v;
+                _pickerMode = _TemplatePickerMode.none;
+              }),
+              onBack: () => setState(() => _pickerMode = _TemplatePickerMode.none),
+            ),
+          _TemplatePickerMode.destination => EndpointPickerPanel(
+              title: isPayment ? 'Tarjeta destino' : 'Elegir destino',
+              options: isPayment ? credit : all,
+              selectedKey: _destination?.key,
+              onSelect: (v) => setState(() {
+                _destination = v;
+                _pickerMode = _TemplatePickerMode.none;
+              }),
+              onBack: () => setState(() => _pickerMode = _TemplatePickerMode.none),
+            ),
+          _TemplatePickerMode.category => CategoryPickerPanel(
+              categories: filterCategoriesForTransaction(_type, allCats),
+              selectedId: _categoryId,
+              onSelect: (id) => setState(() {
+                _categoryId = id;
+                _pickerMode = _TemplatePickerMode.none;
+              }),
+              onBack: () => setState(() => _pickerMode = _TemplatePickerMode.none),
+            ),
+          _TemplatePickerMode.none => Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
@@ -111,12 +147,7 @@ class _QuickTemplateFormSheetState
             const SizedBox(height: 14),
             TransactionTypeSelector(
               selected: _type,
-              options: const [
-                TransactionType.expense,
-                TransactionType.income,
-                TransactionType.transfer,
-                TransactionType.creditPayment,
-              ],
+              secondaryOptions: const [TransactionType.creditPayment],
               onChanged: (next) => setState(() {
                 _type = next;
                 _categoryId = null;
@@ -142,19 +173,20 @@ class _QuickTemplateFormSheetState
             ),
             TransactionEndpointFields(
               type: _type,
-              allOptions: all,
-              creditOptions: credit,
-              nonCreditOptions: nonCredit,
               source: _source,
               destination: _destination,
-              onSourceChanged: (v) => setState(() => _source = v),
-              onDestinationChanged: (v) => setState(() => _destination = v),
+              onPickSource: () =>
+                  setState(() => _pickerMode = _TemplatePickerMode.source),
+              onPickDestination: () =>
+                  setState(() => _pickerMode = _TemplatePickerMode.destination),
             ),
             TransactionCategorySection(
               type: _type,
               allCategories: allCats,
               selectedId: _categoryId,
               onChanged: (id) => setState(() => _categoryId = id),
+              onOpenMore: () =>
+                  setState(() => _pickerMode = _TemplatePickerMode.category),
             ),
             if (_error != null) ...[
               const SizedBox(height: 10),
@@ -167,6 +199,7 @@ class _QuickTemplateFormSheetState
             ),
           ],
         ),
+        },
       ),
     );
   }

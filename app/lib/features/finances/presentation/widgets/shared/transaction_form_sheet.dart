@@ -1,15 +1,29 @@
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:uuid/uuid.dart';
+import '../../../../../core/theme/ice_input_decoration.dart';
 import '../../../../../core/theme/theme.dart';
+import '../../../../../core/utils/date_helpers.dart';
 import '../../../../../core/utils/money_formatter.dart';
 import '../../../../../core/utils/money_input_formatter.dart';
+import '../../../../../core/widgets/ice_bottom_sheet.dart';
+import '../../../../../core/widgets/ice_confirm_dialog.dart';
+import '../../../../../core/widgets/ice_date_picker_panel.dart';
+import '../../../../../core/widgets/ice_primary_button.dart';
+import '../../../domain/entities/category_entity.dart';
 import '../../../domain/entities/transaction_entity.dart';
 import '../../controllers/finances_providers.dart';
 import '../../providers/finances_repository_provider.dart';
+import '../../utils/finances_visuals.dart';
+import 'category_picker_panel.dart';
+import 'endpoint_picker_panel.dart';
 import 'money_endpoint.dart';
 import 'transaction_form_fields.dart';
 import 'transaction_type_selector.dart';
+
+enum _PickerMode { none, source, destination, date, category }
 
 Future<void> showTransactionFormSheet(
   BuildContext context, {
@@ -19,13 +33,8 @@ Future<void> showTransactionFormSheet(
   String? preselectedSourcePocketId,
   String? preselectedDestinationAccountId,
 }) {
-  return showModalBottomSheet<void>(
-    context: context,
-    isScrollControlled: true,
-    backgroundColor: AppColors.surface,
-    shape: const RoundedRectangleBorder(
-      borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
-    ),
+  return showIceBottomSheet<void>(
+    context,
     builder: (_) => _TransactionFormSheet(
       existing: existing,
       initialType: existing?.type ?? initialType,
@@ -65,6 +74,8 @@ class _TransactionFormSheetState extends ConsumerState<_TransactionFormSheet> {
   MoneyEndpoint? _destination;
   String? _categoryId;
   late DateTime _occurredAt;
+  bool _showNotes = false;
+  _PickerMode _pickerMode = _PickerMode.none;
   String? _error;
 
   @override
@@ -77,6 +88,7 @@ class _TransactionFormSheetState extends ConsumerState<_TransactionFormSheet> {
     );
     _titleCtrl = TextEditingController(text: e?.title ?? '');
     _notesCtrl = TextEditingController(text: e?.notes ?? '');
+    _showNotes = (e?.notes?.trim().isNotEmpty ?? false);
     _categoryId = e?.categoryId;
     _occurredAt = e?.occurredAt ?? DateTime.now();
   }
@@ -108,94 +120,200 @@ class _TransactionFormSheetState extends ConsumerState<_TransactionFormSheet> {
     );
     _hydrateEndpoints(all);
 
-    return Padding(
-      padding: EdgeInsets.fromLTRB(
-        20,
-        20,
-        20,
-        20 + MediaQuery.of(context).viewInsets.bottom,
-      ),
-      child: SingleChildScrollView(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
+    final isPayment = _type == TransactionType.creditPayment;
+    return AnimatedSwitcher(
+      duration: const Duration(milliseconds: 220),
+      switchInCurve: Curves.easeOutCubic,
+      switchOutCurve: Curves.easeInCubic,
+      child: switch (_pickerMode) {
+        _PickerMode.source => EndpointPickerPanel(
+            key: const ValueKey('pick_src'),
+            title: isPayment ? 'Pagar desde' : 'Elegir origen',
+            options: isPayment ? nonCredit : all,
+            selectedKey: _source?.key,
+            onSelect: (v) => setState(() {
+              _source = v;
+              _pickerMode = _PickerMode.none;
+              _error = null;
+            }),
+            onBack: () => setState(() => _pickerMode = _PickerMode.none),
+          ),
+        _PickerMode.destination => EndpointPickerPanel(
+            key: const ValueKey('pick_dst'),
+            title: isPayment ? 'Tarjeta destino' : 'Elegir destino',
+            options: isPayment ? credit : all,
+            selectedKey: _destination?.key,
+            onSelect: (v) => setState(() {
+              _destination = v;
+              _pickerMode = _PickerMode.none;
+              _error = null;
+            }),
+            onBack: () => setState(() => _pickerMode = _PickerMode.none),
+          ),
+        _PickerMode.date => IceDatePickerPanel(
+            key: const ValueKey('pick_date'),
+            selectedDate: _occurredAt,
+            onSelect: (picked) => setState(() {
+              _occurredAt = picked;
+              _pickerMode = _PickerMode.none;
+            }),
+            onBack: () => setState(() => _pickerMode = _PickerMode.none),
+          ),
+        _PickerMode.category => CategoryPickerPanel(
+            key: const ValueKey('pick_cat'),
+            categories: filterCategoriesForTransaction(_type, allCats),
+            selectedId: _categoryId,
+            onSelect: (id) => setState(() {
+              _categoryId = id;
+              _pickerMode = _PickerMode.none;
+            }),
+            onBack: () => setState(() => _pickerMode = _PickerMode.none),
+          ),
+        _PickerMode.none => _buildForm(allCats),
+      },
+    );
+  }
+
+  Widget _buildForm(List<CategoryEntity> allCats) {
+    final accent = FinancesVisuals.colorForTransactionType(_type);
+    return Column(
+      key: const ValueKey('tx_form'),
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Row(
           children: [
-            _FormHeader(
-              isEditing: widget.existing != null,
-              onDelete: widget.existing == null ? null : _delete,
-            ),
-            const SizedBox(height: 14),
-            if (widget.existing?.type != TransactionType.adjustment) ...[
-              TransactionTypeSelector(
-                selected: _type,
-                onChanged: (next) => setState(() {
-                  _type = next;
-                  _categoryId = null;
-                  _error = null;
-                }),
-              ),
-              const SizedBox(height: 14),
-            ],
-            TextField(
-              controller: _amountCtrl,
-              keyboardType: const TextInputType.numberWithOptions(decimal: true),
-              inputFormatters: const [MoneyInputFormatter()],
-              decoration: const InputDecoration(
-                labelText: 'Monto (MXN)',
-                prefixText: '\$ ',
+            Expanded(
+              child: Text(
+                widget.existing == null
+                    ? 'Nuevo movimiento'
+                    : 'Editar movimiento',
+                style: AppTypography.titleLarge.copyWith(fontSize: 22),
               ),
             ),
-            const SizedBox(height: 12),
-            TextField(
-              controller: _titleCtrl,
-              textCapitalization: TextCapitalization.sentences,
-              decoration: InputDecoration(
-                labelText: _type == TransactionType.transfer
-                    ? 'Concepto (ej. Recarga Urbani)'
-                    : 'Concepto (ej. Agua, Camión, Sueldo)',
+            if (widget.existing != null)
+              GestureDetector(
+                behavior: HitTestBehavior.opaque,
+                onTap: _confirmDelete,
+                child: const Padding(
+                  padding: EdgeInsets.symmetric(horizontal: 6, vertical: 6),
+                  child: Text(
+                    'Eliminar',
+                    style: TextStyle(
+                      fontSize: 13,
+                      fontWeight: FontWeight.w600,
+                      color: AppColors.iceCoral,
+                    ),
+                  ),
+                ),
               ),
-            ),
-            TransactionEndpointFields(
-              type: _type,
-              allOptions: all,
-              creditOptions: credit,
-              nonCreditOptions: nonCredit,
-              source: _source,
-              destination: _destination,
-              onSourceChanged: (v) => setState(() => _source = v),
-              onDestinationChanged: (v) => setState(() => _destination = v),
-            ),
-            TransactionCategorySection(
-              type: _type,
-              allCategories: allCats,
-              selectedId: _categoryId,
-              onChanged: (id) => setState(() => _categoryId = id),
-            ),
-            const SizedBox(height: 12),
-            OutlinedButton.icon(
-              onPressed: _pickDate,
-              icon: const Icon(Icons.calendar_today, size: 16),
-              label: Text(
-                'Fecha: ${_occurredAt.day.toString().padLeft(2, '0')}/${_occurredAt.month.toString().padLeft(2, '0')}/${_occurredAt.year}',
-              ),
-            ),
-            const SizedBox(height: 12),
-            TextField(
-              controller: _notesCtrl,
-              decoration: const InputDecoration(labelText: 'Nota (opcional)'),
-            ),
-            if (_error != null) ...[
-              const SizedBox(height: 10),
-              Text(_error!, style: AppTypography.bodyMedium.copyWith(color: AppColors.error)),
-            ],
-            const SizedBox(height: 16),
-            ElevatedButton(
-              onPressed: _submit,
-              child: Text(widget.existing == null ? 'Guardar movimiento' : 'Actualizar'),
-            ),
           ],
         ),
-      ),
+        const SizedBox(height: 14),
+        if (widget.existing?.type != TransactionType.adjustment) ...[
+          TransactionTypeSelector(
+            selected: _type,
+            onChanged: (next) => setState(() {
+              _type = next;
+              _categoryId = null;
+              _error = null;
+            }),
+          ),
+          const SizedBox(height: 14),
+        ],
+        _HeroAmountField(controller: _amountCtrl, accent: accent),
+        const SizedBox(height: 12),
+        Row(
+          children: [
+            Expanded(
+              child: TextField(
+                controller: _titleCtrl,
+                textCapitalization: TextCapitalization.sentences,
+                textInputAction: TextInputAction.done,
+                decoration: iceInputDecoration(
+                  label: 'Concepto',
+                  hint: _type == TransactionType.transfer
+                      ? 'Ej. Recarga Urbani'
+                      : 'Ej. Agua, Camión, Sueldo',
+                ),
+              ),
+            ),
+            const SizedBox(width: 8),
+            _DatePill(date: _occurredAt, onTap: _pickDate),
+          ],
+        ),
+        TransactionEndpointFields(
+          type: _type,
+          source: _source,
+          destination: _destination,
+          onPickSource: () {
+            FocusScope.of(context).unfocus();
+            setState(() => _pickerMode = _PickerMode.source);
+          },
+          onPickDestination: () {
+            FocusScope.of(context).unfocus();
+            setState(() => _pickerMode = _PickerMode.destination);
+          },
+        ),
+        TransactionCategorySection(
+          type: _type,
+          allCategories: allCats,
+          selectedId: _categoryId,
+          onChanged: (id) => setState(() => _categoryId = id),
+          onOpenMore: () {
+            FocusScope.of(context).unfocus();
+            setState(() => _pickerMode = _PickerMode.category);
+          },
+        ),
+        const SizedBox(height: 10),
+        if (_showNotes)
+          TextField(
+            controller: _notesCtrl,
+            textCapitalization: TextCapitalization.sentences,
+            decoration: iceInputDecoration(label: 'Nota', hint: 'Opcional'),
+          )
+        else
+          Align(
+            alignment: Alignment.centerLeft,
+            child: GestureDetector(
+              onTap: () => setState(() => _showNotes = true),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(vertical: 4, horizontal: 2),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const Icon(
+                      LucideIcons.plus,
+                      size: 13,
+                      color: AppColors.iceTextMuted,
+                    ),
+                    const SizedBox(width: 4),
+                    Text(
+                      'Agregar nota',
+                      style: AppTypography.labelSmall.copyWith(
+                        color: AppColors.iceTextMuted,
+                        fontSize: 12,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        if (_error != null) ...[
+          const SizedBox(height: 10),
+          Text(
+            _error!,
+            style: AppTypography.bodyMedium.copyWith(color: AppColors.iceCoral),
+          ),
+        ],
+        const SizedBox(height: 18),
+        IcePrimaryButton(
+          label:
+              widget.existing == null ? 'Guardar movimiento' : 'Actualizar',
+          onTap: _submit,
+        ),
+      ],
     );
   }
 
@@ -226,33 +344,28 @@ class _TransactionFormSheetState extends ConsumerState<_TransactionFormSheet> {
     );
   }
 
-  Future<void> _pickDate() async {
-    final p = await showDatePicker(
-      context: context,
-      initialDate: _occurredAt,
-      firstDate: DateTime(2020),
-      lastDate: DateTime(2035),
-    );
-    if (p == null) return;
-    setState(() => _occurredAt = DateTime(p.year, p.month, p.day, _occurredAt.hour, _occurredAt.minute));
+  void _pickDate() {
+    HapticFeedback.selectionClick();
+    FocusScope.of(context).unfocus();
+    setState(() => _pickerMode = _PickerMode.date);
   }
 
   Future<void> _submit() async {
     final cents = MoneyFormatter.parseToCents(_amountCtrl.text);
     final title = _titleCtrl.text.trim();
     if (cents == null || cents <= 0 || title.isEmpty) {
-      setState(() => _error = 'Completa el concepto y un monto mayor a 0.');
-      return;
+      return setState(
+        () => _error = 'Completa el concepto y un monto mayor a 0.',
+      );
     }
     if ((_type.needsSource && _source == null) ||
         (_type.needsDestination && _destination == null)) {
-      setState(() => _error = 'Selecciona cuenta origen y destino.');
-      return;
+      return setState(() => _error = 'Selecciona cuenta origen y destino.');
     }
-    if ((_type == TransactionType.transfer || _type == TransactionType.creditPayment) &&
+    if ((_type == TransactionType.transfer ||
+            _type == TransactionType.creditPayment) &&
         _source?.key == _destination?.key) {
-      setState(() => _error = 'Origen y destino deben ser distintos.');
-      return;
+      return setState(() => _error = 'Origen y destino deben ser distintos.');
     }
     final now = DateTime.now();
     final tx = TransactionEntity(
@@ -263,8 +376,10 @@ class _TransactionFormSheetState extends ConsumerState<_TransactionFormSheet> {
       notes: _notesCtrl.text.trim().isEmpty ? null : _notesCtrl.text.trim(),
       sourceAccountId: _type.needsSource ? _source?.accountId : null,
       sourcePocketId: _type.needsSource ? _source?.pocketId : null,
-      destinationAccountId: _type.needsDestination ? _destination?.accountId : null,
-      destinationPocketId: _type.needsDestination ? _destination?.pocketId : null,
+      destinationAccountId:
+          _type.needsDestination ? _destination?.accountId : null,
+      destinationPocketId:
+          _type.needsDestination ? _destination?.pocketId : null,
       categoryId: _categoryId,
       occurredAt: _occurredAt,
       createdAt: widget.existing?.createdAt ?? now,
@@ -279,25 +394,146 @@ class _TransactionFormSheetState extends ConsumerState<_TransactionFormSheet> {
     if (mounted) Navigator.of(context).pop();
   }
 
-  Future<void> _delete() async {
-    await ref.read(financesRepositoryProvider).deleteTransaction(widget.existing!.id);
+  Future<void> _confirmDelete() async {
+    final existing = widget.existing;
+    if (existing == null) return;
+    final ok = await showIceConfirmDialog(
+      context,
+      title: 'Eliminar movimiento',
+      message:
+          '¿Eliminar "${existing.title}"? Se revertirá su efecto en el saldo.',
+      confirmLabel: 'Eliminar',
+      icon: LucideIcons.trash2,
+    );
+    if (!ok) return;
+    await ref.read(financesRepositoryProvider).deleteTransaction(existing.id);
     if (mounted) Navigator.of(context).pop();
   }
 }
 
-class _FormHeader extends StatelessWidget {
-  final bool isEditing;
-  final VoidCallback? onDelete;
-  const _FormHeader({required this.isEditing, this.onDelete});
+class _HeroAmountField extends StatelessWidget {
+  final TextEditingController controller;
+  final Color accent;
+
+  const _HeroAmountField({required this.controller, required this.accent});
 
   @override
   Widget build(BuildContext context) {
-    return Row(
-      children: [
-        Expanded(child: Text(isEditing ? 'Editar movimiento' : 'Nuevo movimiento', style: AppTypography.titleLarge)),
-        if (onDelete != null)
-          IconButton(onPressed: onDelete, icon: const Icon(Icons.delete_outline, color: AppColors.error)),
-      ],
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(18),
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [
+            accent.withValues(alpha: 0.12),
+            Colors.white.withValues(alpha: 0.02),
+          ],
+        ),
+        border: Border.all(
+          color: accent.withValues(alpha: 0.24),
+          width: 0.85,
+        ),
+      ),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Text(
+            '\$',
+            style: AppTypography.moneyHero.copyWith(
+              fontSize: 28,
+              color: accent.withValues(alpha: 0.82),
+            ),
+          ),
+          const SizedBox(width: 4),
+          Flexible(
+            child: IntrinsicWidth(
+              child: TextField(
+                controller: controller,
+                keyboardType:
+                    const TextInputType.numberWithOptions(decimal: true),
+                inputFormatters: const [MoneyInputFormatter()],
+                textAlign: TextAlign.center,
+                style: AppTypography.moneyHero.copyWith(
+                  fontSize: 34,
+                  color: AppColors.iceTextPrimary,
+                  fontFeatures: const [FontFeature.tabularFigures()],
+                ),
+                decoration: InputDecoration(
+                  isDense: true,
+                  hintText: '0.00',
+                  hintStyle: AppTypography.moneyHero.copyWith(
+                    fontSize: 34,
+                    color: AppColors.iceTextMuted.withValues(alpha: 0.45),
+                  ),
+                  filled: false,
+                  border: InputBorder.none,
+                  enabledBorder: InputBorder.none,
+                  focusedBorder: InputBorder.none,
+                  contentPadding: const EdgeInsets.symmetric(vertical: 4),
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _DatePill extends StatelessWidget {
+  final DateTime date;
+  final VoidCallback onTap;
+
+  const _DatePill({required this.date, required this.onTap});
+
+  @override
+  Widget build(BuildContext context) {
+    final now = DateTime.now();
+    final today = DateTime(now.year, now.month, now.day);
+    final target = DateTime(date.year, date.month, date.day);
+    final diff = today.difference(target).inDays;
+    final label = switch (diff) {
+      0 => 'Hoy',
+      1 => 'Ayer',
+      2 => 'Antier',
+      _ =>
+        '${date.day} ${DateHelpers.getMonthName(date.month).substring(0, 3)}',
+    };
+    return GestureDetector(
+      onTap: onTap,
+      child: Container(
+        height: 54,
+        padding: const EdgeInsets.symmetric(horizontal: 12),
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(14),
+          color: Colors.white.withValues(alpha: 0.04),
+          border: Border.all(
+            color: AppColors.frostMist.withValues(alpha: 0.12),
+            width: 0.85,
+          ),
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const Icon(
+              LucideIcons.calendar,
+              size: 14,
+              color: AppColors.iceBlue,
+            ),
+            const SizedBox(width: 6),
+            Text(
+              label,
+              style: AppTypography.labelSmall.copyWith(
+                fontSize: 12,
+                color: AppColors.iceTextSoft,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+          ],
+        ),
+      ),
     );
   }
 }

@@ -1,35 +1,70 @@
+import 'package:flutter/services.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 import '../../../../../core/theme/theme.dart';
+import '../../../../../core/widgets/ice_more_trigger.dart';
 import '../../../domain/entities/category_entity.dart';
 import '../../utils/finances_visuals.dart';
 
+export 'category_picker_panel.dart';
+
+/// Compact category row showing top quick categories plus an inline "Más" trigger.
 class CategoryPickerRow extends StatelessWidget {
   final List<CategoryEntity> categories;
   final String? selectedId;
   final ValueChanged<String?> onChanged;
+  final VoidCallback onOpenMore;
 
   const CategoryPickerRow({
     super.key,
     required this.categories,
     required this.selectedId,
     required this.onChanged,
+    required this.onOpenMore,
   });
 
   @override
   Widget build(BuildContext context) {
     if (categories.isEmpty) return const SizedBox.shrink();
-    return Wrap(
-      spacing: 8,
-      runSpacing: 8,
+    final quick = categories.take(3).toList();
+    final selectedOutside = selectedId == null ||
+            quick.any((c) => c.id == selectedId)
+        ? null
+        : categories.where((c) => c.id == selectedId).firstOrNull;
+    final visible = [
+      ...quick,
+      ?selectedOutside,
+    ];
+    final showMore = categories.length > quick.length;
+
+    return Row(
       children: [
-        for (final category in categories)
-          _CategoryChip(
-            category: category,
-            isSelected: category.id == selectedId,
-            onTap: () => onChanged(
-              category.id == selectedId ? null : category.id,
+        Expanded(
+          child: SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            child: Row(
+              children: [
+                for (var i = 0; i < visible.length; i++) ...[
+                  if (i > 0) const SizedBox(width: 7),
+                  _CategoryChip(
+                    category: visible[i],
+                    isSelected: visible[i].id == selectedId,
+                    onTap: () {
+                      HapticFeedback.selectionClick();
+                      onChanged(
+                        visible[i].id == selectedId ? null : visible[i].id,
+                      );
+                    },
+                  ),
+                ],
+              ],
             ),
           ),
+        ),
+        if (showMore) ...[
+          const SizedBox(width: 8),
+          IceMoreTrigger(icon: LucideIcons.layoutGrid, onTap: onOpenMore),
+        ],
       ],
     );
   }
@@ -49,18 +84,21 @@ class _CategoryChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final color = FinancesVisuals.parseColor(category.colorHex);
-    return InkWell(
+    return GestureDetector(
       onTap: onTap,
-      borderRadius: BorderRadius.circular(18),
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 7),
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 160),
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6.5),
         decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(999),
           color: isSelected
-              ? color.withValues(alpha: 0.2)
-              : AppColors.surfaceElevated,
-          borderRadius: BorderRadius.circular(18),
+              ? color.withValues(alpha: 0.22)
+              : Colors.white.withValues(alpha: 0.035),
           border: Border.all(
-            color: isSelected ? color : AppColors.border,
+            color: isSelected
+                ? color.withValues(alpha: 0.56)
+                : AppColors.frostMist.withValues(alpha: 0.08),
+            width: isSelected ? 0.95 : 0.7,
           ),
         ),
         child: Row(
@@ -68,15 +106,18 @@ class _CategoryChip extends StatelessWidget {
           children: [
             Icon(
               FinancesVisuals.iconForKey(category.iconKey),
-              size: 14,
-              color: isSelected ? color : AppColors.textSecondary,
+              size: 13.5,
+              color: isSelected ? color : AppColors.iceTextMuted,
             ),
-            const SizedBox(width: 6),
+            const SizedBox(width: 5),
             Text(
               category.name,
               style: AppTypography.labelSmall.copyWith(
-                color: isSelected ? color : AppColors.textSecondary,
-                fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
+                fontSize: 11.5,
+                color: isSelected
+                    ? AppColors.iceTextPrimary
+                    : AppColors.iceTextSoft,
+                fontWeight: isSelected ? FontWeight.w600 : FontWeight.w500,
               ),
             ),
           ],

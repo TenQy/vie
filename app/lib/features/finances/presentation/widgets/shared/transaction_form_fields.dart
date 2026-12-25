@@ -3,29 +3,23 @@ import '../../../../../core/theme/theme.dart';
 import '../../../domain/entities/category_entity.dart';
 import '../../../domain/entities/transaction_entity.dart';
 import 'category_picker_row.dart';
-import 'endpoint_dropdown_field.dart';
+import 'endpoint_picker_panel.dart';
 import 'money_endpoint.dart';
 
 class TransactionEndpointFields extends StatelessWidget {
   final TransactionType type;
-  final List<MoneyEndpoint> allOptions;
-  final List<MoneyEndpoint> creditOptions;
-  final List<MoneyEndpoint> nonCreditOptions;
   final MoneyEndpoint? source;
   final MoneyEndpoint? destination;
-  final ValueChanged<MoneyEndpoint?> onSourceChanged;
-  final ValueChanged<MoneyEndpoint?> onDestinationChanged;
+  final VoidCallback onPickSource;
+  final VoidCallback onPickDestination;
 
   const TransactionEndpointFields({
     super.key,
     required this.type,
-    required this.allOptions,
-    required this.creditOptions,
-    required this.nonCreditOptions,
     required this.source,
     required this.destination,
-    required this.onSourceChanged,
-    required this.onDestinationChanged,
+    required this.onPickSource,
+    required this.onPickDestination,
   });
 
   @override
@@ -36,22 +30,18 @@ class TransactionEndpointFields extends StatelessWidget {
       children: [
         if (type.needsSource) ...[
           const SizedBox(height: 12),
-          EndpointDropdownField(
-            label: isPayment ? 'Pagar desde' : 'Cuenta / apartado origen',
-            options: isPayment ? nonCreditOptions : allOptions,
+          EndpointPickerField(
+            label: isPayment ? 'Pagar desde' : 'Origen',
             value: source,
-            onChanged: onSourceChanged,
+            onTap: onPickSource,
           ),
         ],
         if (type.needsDestination) ...[
-          const SizedBox(height: 12),
-          EndpointDropdownField(
-            label: isPayment
-                ? 'Tarjeta de crédito destino'
-                : 'Cuenta / apartado destino',
-            options: isPayment ? creditOptions : allOptions,
+          const SizedBox(height: 10),
+          EndpointPickerField(
+            label: isPayment ? 'Tarjeta destino' : 'Destino',
             value: destination,
-            onChanged: onDestinationChanged,
+            onTap: onPickDestination,
           ),
         ],
       ],
@@ -64,6 +54,7 @@ class TransactionCategorySection extends StatelessWidget {
   final List<CategoryEntity> allCategories;
   final String? selectedId;
   final ValueChanged<String?> onChanged;
+  final VoidCallback onOpenMore;
 
   const TransactionCategorySection({
     super.key,
@@ -71,11 +62,12 @@ class TransactionCategorySection extends StatelessWidget {
     required this.allCategories,
     required this.selectedId,
     required this.onChanged,
+    required this.onOpenMore,
   });
 
   @override
   Widget build(BuildContext context) {
-    final filtered = _filter();
+    final filtered = filterCategoriesForTransaction(type, allCategories);
     if (filtered.isEmpty) return const SizedBox.shrink();
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -87,18 +79,22 @@ class TransactionCategorySection extends StatelessWidget {
           categories: filtered,
           selectedId: selectedId,
           onChanged: onChanged,
+          onOpenMore: onOpenMore,
         ),
       ],
     );
   }
+}
 
-  List<CategoryEntity> _filter() {
-    if (type == TransactionType.expense || type == TransactionType.refund) {
-      return allCategories.where((c) => c.type == CategoryType.expense).toList();
-    }
-    if (type == TransactionType.income) {
-      return allCategories.where((c) => c.type == CategoryType.income).toList();
-    }
-    return const [];
+List<CategoryEntity> filterCategoriesForTransaction(
+  TransactionType type,
+  List<CategoryEntity> allCategories,
+) {
+  if (type == TransactionType.expense || type == TransactionType.refund) {
+    return allCategories.where((c) => c.type == CategoryType.expense).toList();
   }
+  if (type == TransactionType.income) {
+    return allCategories.where((c) => c.type == CategoryType.income).toList();
+  }
+  return const [];
 }

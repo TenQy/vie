@@ -198,12 +198,12 @@ abstract final class FinancesVisuals {
 
   static Color colorForTransactionType(TransactionType type) {
     return switch (type) {
-      TransactionType.expense => AppColors.error,
-      TransactionType.income => AppColors.success,
-      TransactionType.refund => AppColors.secondary,
-      TransactionType.transfer => AppColors.primary,
-      TransactionType.creditPayment => AppColors.legs,
-      TransactionType.adjustment => AppColors.warning,
+      TransactionType.expense => AppColors.iceCoral,
+      TransactionType.income => AppColors.iceEmerald,
+      TransactionType.refund => AppColors.iceBlue,
+      TransactionType.transfer => AppColors.iceBlue,
+      TransactionType.creditPayment => AppColors.iceLavender,
+      TransactionType.adjustment => AppColors.iceDebtAmber,
     };
   }
 
