@@ -2,22 +2,22 @@ import 'package:flutter/services.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 import '../../../../../core/theme/theme.dart';
+import '../../../../../core/widgets/ice_more_trigger.dart';
 import '../../utils/finances_visuals.dart';
-import 'color_palette_sheet.dart';
 
 /// Compact color row: 5 base swatches, up to 2 recent custom picks, and a "Más" trigger.
 class ColorSwatchRow extends StatelessWidget {
   final String selectedHex;
   final List<String> recentHexes;
   final ValueChanged<String> onChanged;
-  final VoidCallback? onOpenMore;
+  final VoidCallback onOpenMore;
 
   const ColorSwatchRow({
     super.key,
     required this.selectedHex,
     required this.onChanged,
     this.recentHexes = const [],
-    this.onOpenMore,
+    required this.onOpenMore,
   });
 
   @override
@@ -67,22 +67,9 @@ class ColorSwatchRow extends StatelessWidget {
           ],
         ],
         const Spacer(),
-        _PaletteTrigger(onTap: () => _handleMore(context)),
+        IceMoreTrigger(icon: LucideIcons.palette, onTap: onOpenMore),
       ],
     );
-  }
-
-  Future<void> _handleMore(BuildContext context) async {
-    HapticFeedback.selectionClick();
-    if (onOpenMore != null) {
-      onOpenMore!();
-      return;
-    }
-    final picked = await showColorPaletteSheet(
-      context,
-      selectedHex: selectedHex,
-    );
-    if (picked != null) onChanged(picked);
   }
 }
 
@@ -128,49 +115,6 @@ class _SwatchDot extends StatelessWidget {
                   ]
                 : null,
           ),
-        ),
-      ),
-    );
-  }
-}
-
-class _PaletteTrigger extends StatelessWidget {
-  final VoidCallback onTap;
-
-  const _PaletteTrigger({required this.onTap});
-
-  @override
-  Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: onTap,
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-        decoration: BoxDecoration(
-          color: Colors.white.withValues(alpha: 0.05),
-          borderRadius: BorderRadius.circular(999),
-          border: Border.all(
-            color: AppColors.frostMist.withValues(alpha: 0.14),
-            width: 0.8,
-          ),
-        ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            const Icon(
-              LucideIcons.palette,
-              size: 13,
-              color: Color(0xFFB8D7EE),
-            ),
-            const SizedBox(width: 5),
-            Text(
-              'Más',
-              style: AppTypography.labelSmall.copyWith(
-                fontSize: 11,
-                color: AppColors.iceTextSoft,
-                fontWeight: FontWeight.w600,
-              ),
-            ),
-          ],
         ),
       ),
     );

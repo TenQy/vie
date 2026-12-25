@@ -23,12 +23,14 @@ Future<AccountEntity?> showAccountFormSheet(
   BuildContext context, {
   AccountEntity? existing,
   AccountType initialType = AccountType.institution,
+  VoidCallback? onArchived,
 }) {
   return showIceBottomSheet<AccountEntity>(
     context,
     builder: (_) => _AccountFormSheet(
       existing: existing,
       initialType: existing?.type ?? initialType,
+      onArchived: onArchived,
     ),
   );
 }
@@ -36,8 +38,13 @@ Future<AccountEntity?> showAccountFormSheet(
 class _AccountFormSheet extends ConsumerStatefulWidget {
   final AccountEntity? existing;
   final AccountType initialType;
+  final VoidCallback? onArchived;
 
-  const _AccountFormSheet({this.existing, required this.initialType});
+  const _AccountFormSheet({
+    this.existing,
+    required this.initialType,
+    this.onArchived,
+  });
 
   @override
   ConsumerState<_AccountFormSheet> createState() => _AccountFormSheetState();
@@ -223,11 +230,7 @@ class _AccountFormSheetState extends ConsumerState<_AccountFormSheet> {
       _colorHex = hex;
       _hasPickedColor = true;
     });
-    final current = ref.read(recentFinanceColorsProvider);
-    ref.read(recentFinanceColorsProvider.notifier).state = [
-      hex,
-      ...current.where((c) => c.toUpperCase() != hex.toUpperCase()),
-    ].take(2).toList();
+    pushRecentFinanceColor(ref, hex);
   }
 
   String _nameHintFor(AccountType type) => switch (type) {
@@ -258,7 +261,10 @@ class _AccountFormSheetState extends ConsumerState<_AccountFormSheet> {
     );
     if (!confirmed) return;
     await ref.read(financesRepositoryProvider).archiveAccount(existing.id);
-    if (mounted) Navigator.of(context).pop();
+    if (mounted) {
+      Navigator.of(context).pop();
+      widget.onArchived?.call();
+    }
   }
 
   Future<void> _submit() async {

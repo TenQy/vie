@@ -97,15 +97,37 @@ class FinancesRepositoryImpl implements FinancesRepository {
 
   @override
   Future<void> archiveAccount(String accountId) async {
-    await (_db.update(_db.financeAccounts)
-          ..where((t) => t.id.equals(accountId)))
-        .write(
-      FinanceAccountsCompanion(
-        isArchived: const Value(true),
-        updatedAt: Value(DateTime.now()),
-        syncStatus: const Value('pending'),
-      ),
-    );
+    await _db.transaction(() async {
+      final now = DateTime.now();
+      final childRows = await (_db.select(_db.financeAccounts)
+            ..where((t) => t.parentAccountId.equals(accountId)))
+          .get();
+      final accountIdsToArchive = [
+        accountId,
+        ...childRows.map((c) => c.id),
+      ];
+
+      await (_db.update(_db.financeAccounts)
+            ..where((t) => t.id.isIn(accountIdsToArchive)))
+          .write(
+        FinanceAccountsCompanion(
+          isArchived: const Value(true),
+          updatedAt: Value(now),
+          syncStatus: const Value('pending'),
+        ),
+      );
+
+      // Archive pockets belonging to the account or any of its archived cards.
+      await (_db.update(_db.financePockets)
+            ..where((t) => t.accountId.isIn(accountIdsToArchive)))
+          .write(
+        FinancePocketsCompanion(
+          isArchived: const Value(true),
+          updatedAt: Value(now),
+          syncStatus: const Value('pending'),
+        ),
+      );
+    });
   }
 
   @override

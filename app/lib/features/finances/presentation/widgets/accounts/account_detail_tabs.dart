@@ -168,46 +168,6 @@ class _TabPillLabel extends StatelessWidget {
   }
 }
 
-/// Section header with title and compact `+` action link.
-class AccountDetailSectionHeader extends StatelessWidget {
-  final String title;
-  final String actionLabel;
-  final VoidCallback onAction;
-
-  const AccountDetailSectionHeader({
-    super.key,
-    required this.title,
-    required this.actionLabel,
-    required this.onAction,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Row(
-      children: [
-        Expanded(
-          child: Text(
-            title,
-            style: AppTypography.titleMedium.copyWith(
-              color: AppColors.iceTextPrimary,
-            ),
-          ),
-        ),
-        TextButton(
-          onPressed: onAction,
-          child: Text(
-            actionLabel,
-            style: AppTypography.labelSmall.copyWith(
-              color: AppColors.iceBlue,
-              fontSize: 12,
-            ),
-          ),
-        ),
-      ],
-    );
-  }
-}
-
 /// Reusable recent movements list used across cards, pockets, and detail views.
 class AccountMovementsSection extends StatelessWidget {
   final List<TransactionEntity> transactions;

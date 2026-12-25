@@ -2,32 +2,7 @@ import 'package:flutter/services.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 import '../../../../../core/theme/theme.dart';
-import '../../../../../core/widgets/ice_bottom_sheet.dart';
 import '../../utils/finances_visuals.dart';
-
-/// Opens the curated palette in its own modal (fallback when no parent sheet hosts it).
-Future<String?> showColorPaletteSheet(
-  BuildContext context, {
-  required String selectedHex,
-}) {
-  return showIceBottomSheet<String>(
-    context,
-    includeHandle: false,
-    contentPadding: EdgeInsets.fromLTRB(
-      20,
-      14,
-      20,
-      20 + MediaQuery.paddingOf(context).bottom,
-    ),
-    duration: const Duration(milliseconds: 280),
-    reverseDuration: const Duration(milliseconds: 200),
-    builder: (ctx) => ColorPalettePanel(
-      selectedHex: selectedHex,
-      onSelect: (hex) => Navigator.of(ctx).pop(hex),
-      onBack: () => Navigator.of(ctx).pop(),
-    ),
-  );
-}
 
 /// Reusable in-sheet curated 20-color palette organized in 4 harmonious families.
 class ColorPalettePanel extends StatelessWidget {

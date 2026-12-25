@@ -37,7 +37,7 @@ class _IceConfirmDialog extends StatelessWidget {
   final IconData icon;
   final bool isDestructive;
 
-  static const _softCoral = Color(0xFFE59494);
+  static const _softCoral = AppColors.iceCoral;
 
   const _IceConfirmDialog({
     required this.title,
@@ -190,7 +190,7 @@ class IceArchiveAction extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    const softCoral = Color(0xFFE59494);
+    const softCoral = AppColors.iceCoral;
     return Tooltip(
       message: tooltip,
       child: GestureDetector(

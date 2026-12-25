@@ -44,6 +44,15 @@ final selectedFinanceMonthProvider = StateProvider<DateTime>((ref) {
 /// Holds up to 2 most recently picked account/pocket colors for quick reuse.
 final recentFinanceColorsProvider = StateProvider<List<String>>((ref) => const []);
 
+/// Pushes [hex] to the front of [recentFinanceColorsProvider], keeping at most 2.
+void pushRecentFinanceColor(WidgetRef ref, String hex) {
+  final current = ref.read(recentFinanceColorsProvider);
+  ref.read(recentFinanceColorsProvider.notifier).state = [
+    hex,
+    ...current.where((c) => c.toUpperCase() != hex.toUpperCase()),
+  ].take(2).toList();
+}
+
 final financesSummaryProvider = Provider<FinancesSummaryEntity>((ref) {
   final accounts = ref.watch(financeAccountsProvider).valueOrNull ?? const [];
   final pockets = ref.watch(financePocketsProvider).valueOrNull ?? const [];

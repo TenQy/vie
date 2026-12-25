@@ -91,7 +91,7 @@ class AccountCard extends StatelessWidget {
                       fontSize: 20,
                       fontWeight: FontWeight.w700,
                       color: headerIsDebt
-                          ? const Color(0xFFEFC999)
+                          ? AppColors.iceDebtAmber
                           : AppColors.iceTextPrimary,
                     ),
                   ),
@@ -189,7 +189,7 @@ class _NestedCardRow extends StatelessWidget {
               compactZeroDecimals: true,
               style: AppTypography.bodyMedium.copyWith(
                 color: card.isCredit
-                    ? const Color(0xFFEFC999)
+                    ? AppColors.iceDebtAmber
                     : AppColors.iceTextPrimary,
                 fontWeight: FontWeight.w600,
               ),

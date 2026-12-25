@@ -26,6 +26,11 @@ abstract final class AppColors {
   static const Color iceGlassBottom = Color(0xFF0A111D);
   static const Color iceDialogSurface = Color(0xFF132033);
   static const Color iceArcticSteel = Color(0xFF5C8FB5);
+  static const Color iceMint = Color(0xFF8ED4B8);
+  static const Color iceEmerald = Color(0xFF96D6A6);
+  static const Color iceCoral = Color(0xFFE59494);
+  static const Color iceDebtAmber = Color(0xFFEFC999);
+  static const Color iceLavender = Color(0xFFB3A4E8);
 
   // Typography
   static const Color textPrimary = Color(0xFFF8FAFC);

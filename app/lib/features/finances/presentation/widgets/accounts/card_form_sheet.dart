@@ -25,6 +25,7 @@ Future<void> showCardFormSheet(
   required String defaultColorHex,
   AccountEntity? existing,
   AccountType initialType = AccountType.debit,
+  VoidCallback? onArchived,
 }) {
   return showIceBottomSheet<void>(
     context,
@@ -33,6 +34,7 @@ Future<void> showCardFormSheet(
       defaultColorHex: defaultColorHex,
       existing: existing,
       initialType: existing?.type ?? initialType,
+      onArchived: onArchived,
     ),
   );
 }
@@ -42,12 +44,14 @@ class _CardFormSheet extends ConsumerStatefulWidget {
   final String defaultColorHex;
   final AccountEntity? existing;
   final AccountType initialType;
+  final VoidCallback? onArchived;
 
   const _CardFormSheet({
     required this.parentAccountId,
     required this.defaultColorHex,
     this.existing,
     required this.initialType,
+    this.onArchived,
   });
 
   @override
@@ -258,11 +262,7 @@ class _CardFormSheetState extends ConsumerState<_CardFormSheet> {
 
   void _selectColor(String hex) {
     setState(() => _colorHex = hex);
-    final curr = ref.read(recentFinanceColorsProvider);
-    ref.read(recentFinanceColorsProvider.notifier).state = [
-      hex,
-      ...curr.where((c) => c.toUpperCase() != hex.toUpperCase()),
-    ].take(2).toList();
+    pushRecentFinanceColor(ref, hex);
   }
 
   Future<void> _confirmArchive() async {
@@ -276,7 +276,10 @@ class _CardFormSheetState extends ConsumerState<_CardFormSheet> {
     );
     if (!ok) return;
     await ref.read(financesRepositoryProvider).archiveAccount(existing.id);
-    if (mounted) Navigator.of(context).pop();
+    if (mounted) {
+      Navigator.of(context).pop();
+      widget.onArchived?.call();
+    }
   }
 
   Future<void> _submit() async {

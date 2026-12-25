@@ -30,6 +30,14 @@
 - **Tamaño:** objetivo máx. **200 líneas** por archivo y **30 líneas** por método cuando sea razonable.
 - **Módulo `exercise`:** pospuesto temporalmente y oculto en navegación; **no modificarlo** salvo indicación explícita.
 - **Verificación:** al terminar cambios en código Dart, ejecutar `flutter analyze --no-fatal-infos` (0 errores, 0 advertencias) y las pruebas relevantes (`flutter test`).
+- **Auditoría post-bloque:** después de cerrar varios cambios o terminar una sección/pantalla completa, realizar una auditoría **sin modificar cómo se ve ni cómo funciona la app** revisando:
+  1. Código muerto, imports/widgets/métodos sin uso o residuos de versiones anteriores.
+  2. Código repetido (UI, helpers, colores literales o lógica duplicada) que convenga extraer/centralizar.
+  3. Archivos (>200 líneas) o métodos (>30 líneas) demasiado extensos o complejos.
+  4. Mejoras de arquitectura, acoplamiento entre capas (`domain` puro) y consistencia de tokens de diseño.
+  5. Casos borde y brechas de pruebas (ej. migraciones Drift, estados vacíos o borrado/archivado en cascada).
+  6. Seguridad/integridad de datos (ej. atomicidad en transacciones SQLite, validaciones de montos/límites y manejo de errores).
+  Primero reportar hallazgos priorizados y esperar confirmación antes de refactorizar.
 
 ---
 

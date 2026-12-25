@@ -150,14 +150,14 @@ class _AmountLabel extends StatelessWidget {
     final isPositiveAdjustment = transaction.destinationAccountId != null ||
         transaction.destinationPocketId != null;
     final (prefix, color) = switch (transaction.type) {
-      TransactionType.expense => ('-', const Color(0xFFE59494)),
-      TransactionType.income => ('+', const Color(0xFF96D6A6)),
+      TransactionType.expense => ('-', AppColors.iceCoral),
+      TransactionType.income => ('+', AppColors.iceEmerald),
       TransactionType.refund => ('+', AppColors.iceBlue),
       TransactionType.transfer => ('', AppColors.iceTextSoft),
-      TransactionType.creditPayment => ('', const Color(0xFFB3A4E8)),
+      TransactionType.creditPayment => ('', AppColors.iceLavender),
       TransactionType.adjustment => isPositiveAdjustment
-          ? ('+', const Color(0xFF8ED4B8))
-          : ('-', const Color(0xFFE59494)),
+          ? ('+', AppColors.iceMint)
+          : ('-', AppColors.iceCoral),
     };
 
     return MoneyText(

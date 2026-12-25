@@ -100,7 +100,7 @@ class AccountDetailHero extends StatelessWidget {
               child: _SubMetric(
                 label: 'Apartados',
                 cents: pocketsTotal,
-                color: const Color(0xFF8ED4B8),
+                color: AppColors.iceMint,
               ),
             ),
             if (creditCards.isNotEmpty)
@@ -108,7 +108,7 @@ class AccountDetailHero extends StatelessWidget {
                 child: _SubMetric(
                   label: 'Deuda TDC',
                   cents: debtTotal,
-                  color: const Color(0xFFEFC999),
+                  color: AppColors.iceDebtAmber,
                 ),
               )
             else
@@ -142,7 +142,7 @@ class AccountDetailHero extends StatelessWidget {
                 compactZeroDecimals: true,
                 style: AppTypography.titleMedium.copyWith(
                   color: netTotal < 0
-                      ? const Color(0xFFE59494)
+                      ? AppColors.iceCoral
                       : AppColors.iceTextPrimary,
                   fontWeight: FontWeight.w700,
                 ),
@@ -178,7 +178,7 @@ class AccountDetailHero extends StatelessWidget {
                 child: _SubMetric(
                   label: 'Apartados',
                   cents: pocketsTotal,
-                  color: const Color(0xFF8ED4B8),
+                  color: AppColors.iceMint,
                 ),
               ),
               Expanded(
@@ -246,7 +246,7 @@ class _CreditMetricBlock extends StatelessWidget {
         MoneyText(
           debtCents,
           style: AppTypography.moneyHero.copyWith(
-            color: const Color(0xFFEFC999),
+            color: AppColors.iceDebtAmber,
           ),
         ),
         const SizedBox(height: 12),

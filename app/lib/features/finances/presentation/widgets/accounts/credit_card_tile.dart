@@ -101,7 +101,7 @@ class CreditCardTile extends StatelessWidget {
                   card.balanceCents,
                   prefix: 'Usado ',
                   style: AppTypography.bodyMedium.copyWith(
-                    color: const Color(0xFFEFC999),
+                    color: AppColors.iceDebtAmber,
                     fontWeight: FontWeight.w700,
                   ),
                 ),

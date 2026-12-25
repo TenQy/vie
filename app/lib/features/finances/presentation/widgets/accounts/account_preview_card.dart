@@ -86,7 +86,7 @@ class AccountPreviewCard extends StatelessWidget {
                     fontSize: 20,
                     fontWeight: FontWeight.w700,
                     color: isCredit
-                        ? const Color(0xFFEFC999)
+                        ? AppColors.iceDebtAmber
                         : AppColors.iceTextPrimary,
                   ),
                 ),

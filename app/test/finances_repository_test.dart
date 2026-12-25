@@ -210,4 +210,68 @@ void main() {
     final card = (await getAccounts())['mp_c']!;
     expect(card.parentAccountId, 'mp');
   });
+
+  test('archiving an institution cascades to child cards and their pockets', () async {
+    await repo.saveAccount(
+      AccountEntity(
+        id: 'bank_nu',
+        name: 'Nu',
+        type: AccountType.institution,
+        balanceCents: 0,
+        createdAt: now,
+        updatedAt: now,
+      ),
+    );
+    await repo.saveAccount(
+      AccountEntity(
+        id: 'bank_nu_debit',
+        name: 'Débito',
+        type: AccountType.debit,
+        parentAccountId: 'bank_nu',
+        balanceCents: 50000,
+        createdAt: now,
+        updatedAt: now,
+      ),
+    );
+    await repo.saveAccount(
+      AccountEntity(
+        id: 'bank_nu_credit',
+        name: 'Crédito',
+        type: AccountType.credit,
+        parentAccountId: 'bank_nu',
+        balanceCents: 15000,
+        creditLimitCents: 400000,
+        createdAt: now,
+        updatedAt: now,
+      ),
+    );
+    await repo.savePocket(
+      PocketEntity(
+        id: 'p_nu_save',
+        accountId: 'bank_nu_debit',
+        name: 'Ahorro',
+        balanceCents: 20000,
+        createdAt: now,
+        updatedAt: now,
+      ),
+    );
+
+    await repo.archiveAccount('bank_nu');
+
+    final activeAccounts = await getAccounts();
+    final activePockets = await getPockets();
+    expect(activeAccounts.containsKey('bank_nu'), isFalse);
+    expect(activeAccounts.containsKey('bank_nu_debit'), isFalse);
+    expect(activeAccounts.containsKey('bank_nu_credit'), isFalse);
+    expect(activePockets.containsKey('p_nu_save'), isFalse);
+    // Unrelated accounts and pockets stay untouched.
+    expect(activeAccounts.containsKey('mp'), isTrue);
+    expect(activePockets.containsKey('p_credit'), isTrue);
+  });
+
+  test('archiving a standalone debit card cascades to its pockets', () async {
+    await repo.archiveAccount('mp');
+    expect((await getAccounts()).containsKey('mp'), isFalse);
+    expect((await getPockets()).containsKey('p_credit'), isFalse);
+  });
 }
