@@ -4,7 +4,9 @@ import 'package:material_ui/material_ui.dart';
 import '../../../../core/theme/theme.dart';
 import '../../../../core/widgets/app_header.dart';
 import '../../../../core/widgets/ice_background.dart';
+import '../../../../core/widgets/ice_ghost_button.dart';
 import '../../domain/entities/account_entity.dart';
+import '../../domain/entities/category_entity.dart';
 import '../../domain/entities/pocket_entity.dart';
 import '../../domain/entities/transaction_entity.dart';
 import '../controllers/finances_providers.dart';
@@ -12,6 +14,7 @@ import '../utils/finances_visuals.dart';
 import '../widgets/accounts/account_card.dart';
 import '../widgets/accounts/account_detail_actions.dart';
 import '../widgets/accounts/account_detail_hero.dart';
+import '../widgets/accounts/account_detail_tabs.dart';
 import '../widgets/accounts/account_form_sheet.dart';
 import '../widgets/accounts/adjust_balance_sheet.dart';
 import '../widgets/accounts/card_form_sheet.dart';
@@ -19,7 +22,6 @@ import '../widgets/accounts/credit_card_tile.dart';
 import '../widgets/accounts/pocket_card.dart';
 import '../widgets/accounts/pocket_form_sheet.dart';
 import '../widgets/shared/transaction_form_sheet.dart';
-import '../widgets/shared/transaction_tile.dart';
 import 'pocket_detail_screen.dart';
 
 class AccountDetailScreen extends ConsumerWidget {
@@ -58,18 +60,46 @@ class AccountDetailScreen extends ConsumerWidget {
 
     final relatedIds = {account.id, ...childCards.map((c) => c.id)};
     final pocketIds = pockets.map((p) => p.id).toSet();
-    final recentTx = allTx
+    final cardTx = allTx
+        .where((t) =>
+            relatedIds.contains(t.sourceAccountId) ||
+            relatedIds.contains(t.destinationAccountId))
+        .take(10)
+        .toList();
+    final pocketTx = allTx
+        .where((t) =>
+            pocketIds.contains(t.sourcePocketId) ||
+            pocketIds.contains(t.destinationPocketId))
+        .take(10)
+        .toList();
+    final combinedTx = allTx
         .where((t) =>
             relatedIds.contains(t.sourceAccountId) ||
             relatedIds.contains(t.destinationAccountId) ||
             pocketIds.contains(t.sourcePocketId) ||
             pocketIds.contains(t.destinationPocketId))
-        .take(8)
+        .take(10)
         .toList();
 
     final canHavePockets =
         account.isCash || account.isDebit || debitCards.isNotEmpty;
+    final allowedPocketOwnerIds = account.isInstitution
+        ? debitCards.map((c) => c.id).toList()
+        : [account.id];
+    final defaultPocketOwnerId = debitCards.firstOrNull?.id ?? account.id;
     final accent = FinancesVisuals.parseColor(account.colorHex);
+
+    final hero = AccountDetailHero(
+      account: account,
+      childCards: childCards,
+      pockets: pockets,
+    );
+    final actionItems = _buildActions(context, account: account, accent: accent);
+    final actions = actionItems.isEmpty
+        ? null
+        : AccountDetailActions(items: actionItems);
+
+    final useTabbedLayout = account.isInstitution && canHavePockets;
 
     return IceBackground(
       child: Scaffold(
@@ -89,136 +119,59 @@ class AccountDetailScreen extends ConsumerWidget {
             ),
           ],
         ),
-        body: ListView(
-          padding: const EdgeInsets.fromLTRB(16, 6, 16, 40),
-          children: [
-            AccountDetailHero(
-              account: account,
-              childCards: childCards,
-              pockets: pockets,
-            ),
-            const SizedBox(height: 14),
-            AccountDetailActions(
-              items: _buildActions(
-                context,
+        body: useTabbedLayout
+            ? _InstitutionTabbedBody(
                 account: account,
                 accent: accent,
-                canHavePockets: canHavePockets,
-                allowedPocketOwnerIds: account.isInstitution
-                    ? debitCards.map((c) => c.id).toList()
-                    : [account.id],
-                defaultPocketOwnerId:
-                    debitCards.firstOrNull?.id ?? account.id,
-              ),
-            ),
-            if (account.isInstitution) ...[
-              const SizedBox(height: 22),
-              _SectionTitle(
-                title: 'Tarjetas',
-                actionLabel: '+ Tarjeta',
-                onAction: () => showCardFormSheet(
-                  context,
-                  parentAccountId: account.id,
-                  defaultColorHex: account.colorHex,
-                  initialType: debitCards.isEmpty
-                      ? AccountType.debit
-                      : AccountType.credit,
-                ),
-              ),
-              const SizedBox(height: 8),
-              if (childCards.isEmpty)
-                Text(
-                  'Aún no has agregado tarjetas a esta cuenta.',
-                  style: AppTypography.bodyMedium,
-                )
-              else
-                for (final card in childCards)
-                  Padding(
-                    padding: const EdgeInsets.only(bottom: 10),
-                    child: card.isCredit
-                        ? CreditCardTile(
-                            card: card,
-                            onTap: () => _openDetail(context, card.id),
-                            onPay: () => showTransactionFormSheet(
-                              context,
-                              initialType: TransactionType.creditPayment,
-                              preselectedDestinationAccountId: card.id,
-                            ),
-                          )
-                        : AccountCard(
-                            account: card,
-                            linkedPockets: pockets
-                                .where((p) => p.accountId == card.id)
-                                .toList(),
-                            onTap: () => _openDetail(context, card.id),
-                          ),
-                  ),
-            ],
-            if (canHavePockets) ...[
-              const SizedBox(height: 22),
-              _SectionTitle(
-                title: 'Apartados',
-                actionLabel: '+ Apartado',
-                onAction: () => showPocketFormSheet(
-                  context,
-                  preselectedAccountId:
-                      debitCards.firstOrNull?.id ?? account.id,
-                  allowedAccountIds: account.isInstitution
-                      ? debitCards.map((c) => c.id).toList()
-                      : [account.id],
-                ),
-              ),
-              const SizedBox(height: 8),
-              if (pockets.isEmpty)
-                Text(
-                  account.isCash
-                      ? 'Crea apartados como Alcancía o Guardado.'
-                      : 'Crea apartados como Crédito, Ahorro o Navidad.',
-                  style: AppTypography.bodyMedium,
-                )
-              else
-                for (final PocketEntity pocket in pockets)
-                  Padding(
-                    padding: const EdgeInsets.only(bottom: 10),
-                    child: PocketCard(
-                      pocket: pocket,
-                      parentAccountName: accounts
-                              .where((a) => a.id == pocket.accountId)
-                              .firstOrNull
-                              ?.name ??
-                          account.name,
-                      onTap: () => _openPocketDetail(context, pocket.id),
-                    ),
-                  ),
-            ],
-            const SizedBox(height: 22),
-            Text(
-              'Últimos movimientos',
-              style: AppTypography.titleMedium.copyWith(
-                color: AppColors.iceTextPrimary,
-              ),
-            ),
-            const SizedBox(height: 8),
-            if (recentTx.isEmpty)
-              Text(
-                'Sin movimientos registrados todavía.',
-                style: AppTypography.bodyMedium,
+                hero: hero,
+                actions: actions,
+                accounts: accounts,
+                allPockets: allPockets,
+                categories: categories,
+                childCards: childCards,
+                debitCards: debitCards,
+                pockets: pockets,
+                cardTx: cardTx,
+                pocketTx: pocketTx,
+                allowedPocketOwnerIds: allowedPocketOwnerIds,
+                defaultPocketOwnerId: defaultPocketOwnerId,
               )
-            else
-              for (final tx in recentTx)
-                Padding(
-                  padding: const EdgeInsets.only(bottom: 8),
-                  child: TransactionTile(
-                    transaction: tx,
+            : ListView(
+                padding: const EdgeInsets.fromLTRB(16, 6, 16, 40),
+                children: [
+                  hero,
+                  if (actions != null) ...[
+                    const SizedBox(height: 14),
+                    actions,
+                  ],
+                  if (account.isInstitution) ...[
+                    const SizedBox(height: 22),
+                    _CardsListSection(
+                      account: account,
+                      debitCards: debitCards,
+                      childCards: childCards,
+                      pockets: pockets,
+                    ),
+                  ],
+                  if (canHavePockets) ...[
+                    const SizedBox(height: 22),
+                    _PocketsListSection(
+                      account: account,
+                      accounts: accounts,
+                      pockets: pockets,
+                      defaultPocketOwnerId: defaultPocketOwnerId,
+                      allowedPocketOwnerIds: allowedPocketOwnerIds,
+                    ),
+                  ],
+                  const SizedBox(height: 22),
+                  AccountMovementsSection(
+                    transactions: combinedTx,
                     accounts: accounts,
                     pockets: allPockets,
                     categories: categories,
-                    onTap: () =>
-                        showTransactionFormSheet(context, existing: tx),
                   ),
-                ),
-          ],
-        ),
+                ],
+              ),
       ),
     );
   }
@@ -230,22 +183,6 @@ class AccountDetailScreen extends ConsumerWidget {
       icon: const Icon(
         LucideIcons.chevronLeft,
         color: AppColors.iceTextSoft,
-      ),
-    );
-  }
-
-  void _openDetail(BuildContext context, String id) {
-    Navigator.of(context).push(
-      MaterialPageRoute<void>(
-        builder: (_) => AccountDetailScreen(accountId: id),
-      ),
-    );
-  }
-
-  void _openPocketDetail(BuildContext context, String id) {
-    Navigator.of(context).push(
-      MaterialPageRoute<void>(
-        builder: (_) => PocketDetailScreen(pocketId: id),
       ),
     );
   }
@@ -275,35 +212,8 @@ class AccountDetailScreen extends ConsumerWidget {
     BuildContext context, {
     required AccountEntity account,
     required Color accent,
-    required bool canHavePockets,
-    required List<String> allowedPocketOwnerIds,
-    required String defaultPocketOwnerId,
   }) {
-    if (account.isInstitution) {
-      return [
-        DetailActionItem(
-          icon: LucideIcons.creditCard,
-          label: 'Agregar tarjeta',
-          accent: accent,
-          onTap: () => showCardFormSheet(
-            context,
-            parentAccountId: account.id,
-            defaultColorHex: account.colorHex,
-          ),
-        ),
-        if (canHavePockets)
-          DetailActionItem(
-            icon: LucideIcons.piggyBank,
-            label: 'Nuevo apartado',
-            accent: AppColors.success,
-            onTap: () => showPocketFormSheet(
-              context,
-              preselectedAccountId: defaultPocketOwnerId,
-              allowedAccountIds: allowedPocketOwnerIds,
-            ),
-          ),
-      ];
-    }
+    if (account.isInstitution) return const [];
     if (account.isCredit) {
       return [
         DetailActionItem(
@@ -343,54 +253,303 @@ class AccountDetailScreen extends ConsumerWidget {
           accountId: account.id,
         ),
       ),
-      if (canHavePockets)
-        DetailActionItem(
-          icon: LucideIcons.piggyBank,
-          label: 'Nuevo apartado',
-          accent: AppColors.success,
-          onTap: () => showPocketFormSheet(
-            context,
-            preselectedAccountId: account.id,
-            allowedAccountIds: allowedPocketOwnerIds,
-          ),
-        ),
     ];
   }
 }
 
-class _SectionTitle extends StatelessWidget {
-  final String title;
-  final String actionLabel;
-  final VoidCallback onAction;
+class _InstitutionTabbedBody extends StatefulWidget {
+  final AccountEntity account;
+  final Color accent;
+  final Widget hero;
+  final Widget? actions;
+  final List<AccountEntity> accounts;
+  final List<PocketEntity> allPockets;
+  final List<CategoryEntity> categories;
+  final List<AccountEntity> childCards;
+  final List<AccountEntity> debitCards;
+  final List<PocketEntity> pockets;
+  final List<TransactionEntity> cardTx;
+  final List<TransactionEntity> pocketTx;
+  final List<String> allowedPocketOwnerIds;
+  final String defaultPocketOwnerId;
 
-  const _SectionTitle({
-    required this.title,
-    required this.actionLabel,
-    required this.onAction,
+  const _InstitutionTabbedBody({
+    required this.account,
+    required this.accent,
+    required this.hero,
+    required this.actions,
+    required this.accounts,
+    required this.allPockets,
+    required this.categories,
+    required this.childCards,
+    required this.debitCards,
+    required this.pockets,
+    required this.cardTx,
+    required this.pocketTx,
+    required this.allowedPocketOwnerIds,
+    required this.defaultPocketOwnerId,
+  });
+
+  @override
+  State<_InstitutionTabbedBody> createState() => _InstitutionTabbedBodyState();
+}
+
+class _InstitutionTabbedBodyState extends State<_InstitutionTabbedBody>
+    with SingleTickerProviderStateMixin {
+  late final TabController _tabController;
+
+  @override
+  void initState() {
+    super.initState();
+    _tabController = TabController(length: 2, vsync: this);
+  }
+
+  @override
+  void dispose() {
+    _tabController.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return NestedScrollView(
+      headerSliverBuilder: (_, _) => [
+        SliverToBoxAdapter(
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(16, 6, 16, 8),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                widget.hero,
+                if (widget.actions != null) ...[
+                  const SizedBox(height: 14),
+                  widget.actions!,
+                ],
+                const SizedBox(height: 18),
+                AccountDetailSectionBar(
+                  controller: _tabController,
+                  cardsCount: widget.childCards.length,
+                  pocketsCount: widget.pockets.length,
+                  accent: widget.accent,
+                ),
+              ],
+            ),
+          ),
+        ),
+      ],
+      body: TabBarView(
+        controller: _tabController,
+        children: [
+          ListView(
+            padding: const EdgeInsets.fromLTRB(16, 12, 16, 40),
+            children: [
+              _CardsListSection(
+                account: widget.account,
+                debitCards: widget.debitCards,
+                childCards: widget.childCards,
+                pockets: widget.pockets,
+                showHeader: false,
+              ),
+              const SizedBox(height: 18),
+              AccountMovementsSection(
+                transactions: widget.cardTx,
+                accounts: widget.accounts,
+                pockets: widget.allPockets,
+                categories: widget.categories,
+                emptyMessage: 'Sin movimientos en tarjetas todavía.',
+              ),
+            ],
+          ),
+          ListView(
+            padding: const EdgeInsets.fromLTRB(16, 12, 16, 40),
+            children: [
+              _PocketsListSection(
+                account: widget.account,
+                accounts: widget.accounts,
+                pockets: widget.pockets,
+                defaultPocketOwnerId: widget.defaultPocketOwnerId,
+                allowedPocketOwnerIds: widget.allowedPocketOwnerIds,
+                showHeader: false,
+              ),
+              const SizedBox(height: 18),
+              AccountMovementsSection(
+                transactions: widget.pocketTx,
+                accounts: widget.accounts,
+                pockets: widget.allPockets,
+                categories: widget.categories,
+                emptyMessage: 'Sin movimientos en apartados todavía.',
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _CardsListSection extends StatelessWidget {
+  final AccountEntity account;
+  final List<AccountEntity> debitCards;
+  final List<AccountEntity> childCards;
+  final List<PocketEntity> pockets;
+  final bool showHeader;
+
+  const _CardsListSection({
+    required this.account,
+    required this.debitCards,
+    required this.childCards,
+    required this.pockets,
+    this.showHeader = true,
   });
 
   @override
   Widget build(BuildContext context) {
-    return Row(
+    void openAddCard() => showCardFormSheet(
+          context,
+          parentAccountId: account.id,
+          defaultColorHex: account.colorHex,
+          initialType:
+              debitCards.isEmpty ? AccountType.debit : AccountType.credit,
+        );
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Expanded(
-          child: Text(
-            title,
-            style: AppTypography.titleMedium.copyWith(
-              color: AppColors.iceTextPrimary,
+        if (showHeader) ...[
+          AccountDetailSectionHeader(
+            title: 'Tarjetas',
+            actionLabel: '+ Tarjeta',
+            onAction: openAddCard,
+          ),
+          const SizedBox(height: 8),
+        ],
+        if (childCards.isEmpty)
+          Text(
+            'Aún no has agregado tarjetas a esta cuenta.',
+            style: AppTypography.bodyMedium,
+          )
+        else
+          for (final card in childCards)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 10),
+              child: card.isCredit
+                  ? CreditCardTile(
+                      card: card,
+                      onTap: () => _openAccount(context, card.id),
+                      onPay: () => showTransactionFormSheet(
+                        context,
+                        initialType: TransactionType.creditPayment,
+                        preselectedDestinationAccountId: card.id,
+                      ),
+                    )
+                  : AccountCard(
+                      account: card,
+                      linkedPockets: pockets
+                          .where((p) => p.accountId == card.id)
+                          .toList(),
+                      onTap: () => _openAccount(context, card.id),
+                    ),
+            ),
+        if (!showHeader)
+          Padding(
+            padding: const EdgeInsets.only(top: 2),
+            child: Center(
+              child: IceGhostButton(
+                icon: LucideIcons.plus,
+                label: 'Agregar tarjeta',
+                onTap: openAddCard,
+              ),
             ),
           ),
-        ),
-        TextButton(
-          onPressed: onAction,
-          child: Text(
-            actionLabel,
-            style: AppTypography.labelSmall.copyWith(
-              color: AppColors.iceBlue,
-              fontSize: 12,
+      ],
+    );
+  }
+
+  void _openAccount(BuildContext context, String id) {
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => AccountDetailScreen(accountId: id),
+      ),
+    );
+  }
+}
+
+class _PocketsListSection extends StatelessWidget {
+  final AccountEntity account;
+  final List<AccountEntity> accounts;
+  final List<PocketEntity> pockets;
+  final String defaultPocketOwnerId;
+  final List<String> allowedPocketOwnerIds;
+  final bool showHeader;
+
+  const _PocketsListSection({
+    required this.account,
+    required this.accounts,
+    required this.pockets,
+    required this.defaultPocketOwnerId,
+    required this.allowedPocketOwnerIds,
+    this.showHeader = true,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    void openAddPocket() => showPocketFormSheet(
+          context,
+          preselectedAccountId: defaultPocketOwnerId,
+          allowedAccountIds: allowedPocketOwnerIds,
+        );
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (showHeader) ...[
+          AccountDetailSectionHeader(
+            title: 'Apartados',
+            actionLabel: '+ Apartado',
+            onAction: openAddPocket,
+          ),
+          const SizedBox(height: 8),
+        ],
+        if (pockets.isEmpty)
+          Padding(
+            padding: EdgeInsets.only(bottom: showHeader ? 0 : 8),
+            child: Text(
+              account.isCash
+                  ? 'Crea apartados como Alcancía o Guardado.'
+                  : 'Crea apartados como Crédito, Ahorro o Navidad.',
+              style: AppTypography.bodyMedium,
+              textAlign: showHeader ? TextAlign.start : TextAlign.center,
+            ),
+          )
+        else
+          for (final pocket in pockets)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 10),
+              child: PocketCard(
+                pocket: pocket,
+                parentAccountName: accounts
+                        .where((a) => a.id == pocket.accountId)
+                        .firstOrNull
+                        ?.name ??
+                    account.name,
+                onTap: () => Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                    builder: (_) => PocketDetailScreen(pocketId: pocket.id),
+                  ),
+                ),
+              ),
+            ),
+        if (!showHeader)
+          Padding(
+            padding: const EdgeInsets.only(top: 2),
+            child: Center(
+              child: IceGhostButton(
+                icon: LucideIcons.plus,
+                label: 'Agregar apartado',
+                onTap: openAddPocket,
+              ),
             ),
           ),
-        ),
       ],
     );
   }
