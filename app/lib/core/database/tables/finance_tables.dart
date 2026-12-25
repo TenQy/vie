@@ -1,0 +1,112 @@
+import 'package:drift/drift.dart';
+
+class FinanceAccounts extends Table {
+  TextColumn get id => text()();
+  TextColumn get name => text().withLength(min: 1, max: 60)();
+  /// Account kind: 'cash', 'debit', 'prepaid', 'credit'.
+  TextColumn get type => text()();
+  /// For non-credit accounts: available liquid balance (excluding pockets).
+  /// For credit accounts: current used amount / debt owed.
+  IntColumn get balanceCents => integer().withDefault(const Constant(0))();
+  /// Credit limit in cents (only meaningful when type == 'credit').
+  IntColumn get creditLimitCents => integer().nullable()();
+  TextColumn get colorHex => text().withDefault(const Constant('38BDF8'))();
+  TextColumn get iconKey => text().withDefault(const Constant('wallet'))();
+  BoolColumn get isArchived => boolean().withDefault(const Constant(false))();
+  IntColumn get orderIndex => integer().withDefault(const Constant(0))();
+  DateTimeColumn get createdAt => dateTime().clientDefault(DateTime.now)();
+  DateTimeColumn get updatedAt => dateTime().clientDefault(DateTime.now)();
+  TextColumn get syncStatus => text().withDefault(const Constant('pending'))();
+
+  @override
+  Set<Column> get primaryKey => {id};
+}
+
+class FinancePockets extends Table {
+  TextColumn get id => text()();
+  TextColumn get accountId => text().references(FinanceAccounts, #id)();
+  TextColumn get name => text().withLength(min: 1, max: 60)();
+  IntColumn get balanceCents => integer().withDefault(const Constant(0))();
+  IntColumn get goalCents => integer().nullable()();
+  /// Whether this pocket is reserved to back credit card debt.
+  BoolColumn get isCreditBacking =>
+      boolean().withDefault(const Constant(false))();
+  TextColumn get colorHex => text().withDefault(const Constant('10B981'))();
+  BoolColumn get isArchived => boolean().withDefault(const Constant(false))();
+  IntColumn get orderIndex => integer().withDefault(const Constant(0))();
+  DateTimeColumn get createdAt => dateTime().clientDefault(DateTime.now)();
+  DateTimeColumn get updatedAt => dateTime().clientDefault(DateTime.now)();
+  TextColumn get syncStatus => text().withDefault(const Constant('pending'))();
+
+  @override
+  Set<Column> get primaryKey => {id};
+}
+
+class FinanceCategories extends Table {
+  TextColumn get id => text()();
+  TextColumn get name => text().withLength(min: 1, max: 50)();
+  /// Category kind: 'expense' or 'income'.
+  TextColumn get type => text()();
+  TextColumn get iconKey => text().withDefault(const Constant('tag'))();
+  TextColumn get colorHex => text().withDefault(const Constant('38BDF8'))();
+  BoolColumn get isSystem => boolean().withDefault(const Constant(false))();
+  IntColumn get orderIndex => integer().withDefault(const Constant(0))();
+  DateTimeColumn get createdAt => dateTime().clientDefault(DateTime.now)();
+  DateTimeColumn get updatedAt => dateTime().clientDefault(DateTime.now)();
+  TextColumn get syncStatus => text().withDefault(const Constant('pending'))();
+
+  @override
+  Set<Column> get primaryKey => {id};
+}
+
+class FinanceTransactions extends Table {
+  TextColumn get id => text()();
+  /// Type: 'expense', 'income', 'transfer', 'credit_payment', 'refund', 'adjustment'.
+  TextColumn get type => text()();
+  IntColumn get amountCents => integer()();
+  TextColumn get title => text().withLength(min: 1, max: 120)();
+  TextColumn get notes => text().nullable()();
+  TextColumn get sourceAccountId =>
+      text().nullable().references(FinanceAccounts, #id)();
+  TextColumn get sourcePocketId =>
+      text().nullable().references(FinancePockets, #id)();
+  TextColumn get destinationAccountId =>
+      text().nullable().references(FinanceAccounts, #id)();
+  TextColumn get destinationPocketId =>
+      text().nullable().references(FinancePockets, #id)();
+  TextColumn get categoryId =>
+      text().nullable().references(FinanceCategories, #id)();
+  DateTimeColumn get occurredAt => dateTime()();
+  DateTimeColumn get createdAt => dateTime().clientDefault(DateTime.now)();
+  DateTimeColumn get updatedAt => dateTime().clientDefault(DateTime.now)();
+  TextColumn get syncStatus => text().withDefault(const Constant('pending'))();
+
+  @override
+  Set<Column> get primaryKey => {id};
+}
+
+class FinanceQuickTemplates extends Table {
+  TextColumn get id => text()();
+  TextColumn get title => text().withLength(min: 1, max: 60)();
+  /// Type: 'expense', 'income', 'transfer', 'credit_payment', 'refund'.
+  TextColumn get type => text()();
+  IntColumn get amountCents => integer()();
+  TextColumn get sourceAccountId =>
+      text().nullable().references(FinanceAccounts, #id)();
+  TextColumn get sourcePocketId =>
+      text().nullable().references(FinancePockets, #id)();
+  TextColumn get destinationAccountId =>
+      text().nullable().references(FinanceAccounts, #id)();
+  TextColumn get destinationPocketId =>
+      text().nullable().references(FinancePockets, #id)();
+  TextColumn get categoryId =>
+      text().nullable().references(FinanceCategories, #id)();
+  TextColumn get iconKey => text().withDefault(const Constant('zap'))();
+  IntColumn get orderIndex => integer().withDefault(const Constant(0))();
+  DateTimeColumn get createdAt => dateTime().clientDefault(DateTime.now)();
+  DateTimeColumn get updatedAt => dateTime().clientDefault(DateTime.now)();
+  TextColumn get syncStatus => text().withDefault(const Constant('pending'))();
+
+  @override
+  Set<Column> get primaryKey => {id};
+}

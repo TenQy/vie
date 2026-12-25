@@ -1,0 +1,56 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../domain/entities/account_entity.dart';
+import '../../domain/entities/category_entity.dart';
+import '../../domain/entities/finances_summary_entity.dart';
+import '../../domain/entities/pocket_entity.dart';
+import '../../domain/entities/quick_template_entity.dart';
+import '../../domain/entities/transaction_entity.dart';
+import '../providers/finances_repository_provider.dart';
+
+/// Seeds default categories once when finances module initializes.
+final financesInitProvider = FutureProvider<void>((ref) async {
+  await ref.read(financesRepositoryProvider).ensureDefaultCategories();
+});
+
+final financeAccountsProvider = StreamProvider<List<AccountEntity>>((ref) {
+  return ref.watch(financesRepositoryProvider).watchAccounts();
+});
+
+final financePocketsProvider = StreamProvider<List<PocketEntity>>((ref) {
+  return ref.watch(financesRepositoryProvider).watchPockets();
+});
+
+final financeCategoriesProvider = StreamProvider<List<CategoryEntity>>((ref) {
+  ref.watch(financesInitProvider);
+  return ref.watch(financesRepositoryProvider).watchCategories();
+});
+
+final financeTransactionsProvider =
+    StreamProvider<List<TransactionEntity>>((ref) {
+  return ref.watch(financesRepositoryProvider).watchTransactions();
+});
+
+final financeQuickTemplatesProvider =
+    StreamProvider<List<QuickTemplateEntity>>((ref) {
+  return ref.watch(financesRepositoryProvider).watchQuickTemplates();
+});
+
+final selectedFinanceMonthProvider = StateProvider<DateTime>((ref) {
+  final now = DateTime.now();
+  return DateTime(now.year, now.month);
+});
+
+final financesSummaryProvider = Provider<FinancesSummaryEntity>((ref) {
+  final accounts = ref.watch(financeAccountsProvider).valueOrNull ?? const [];
+  final pockets = ref.watch(financePocketsProvider).valueOrNull ?? const [];
+  final transactions =
+      ref.watch(financeTransactionsProvider).valueOrNull ?? const [];
+  final month = ref.watch(selectedFinanceMonthProvider);
+
+  return FinancesSummaryEntity.compute(
+    accounts: accounts,
+    pockets: pockets,
+    transactions: transactions,
+    month: month,
+  );
+});

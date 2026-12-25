@@ -1,0 +1,52 @@
+import '../entities/account_entity.dart';
+import '../entities/category_entity.dart';
+import '../entities/pocket_entity.dart';
+import '../entities/quick_template_entity.dart';
+import '../entities/transaction_entity.dart';
+
+abstract class FinancesRepository {
+  // Seeding
+  Future<void> ensureDefaultCategories();
+
+  // Streams
+  Stream<List<AccountEntity>> watchAccounts({bool includeArchived = false});
+  Stream<List<PocketEntity>> watchPockets({bool includeArchived = false});
+  Stream<List<CategoryEntity>> watchCategories();
+  Stream<List<TransactionEntity>> watchTransactions();
+  Stream<List<QuickTemplateEntity>> watchQuickTemplates();
+
+  // Accounts
+  Future<void> saveAccount(AccountEntity account);
+  Future<void> archiveAccount(String accountId);
+
+  // Pockets
+  Future<void> savePocket(PocketEntity pocket);
+  Future<void> archivePocket(String pocketId);
+
+  // Categories
+  Future<void> saveCategory(CategoryEntity category);
+
+  // Transactions (atomic balance updates)
+  Future<void> recordTransaction(TransactionEntity transaction);
+  Future<void> updateTransaction(TransactionEntity transaction);
+  Future<void> deleteTransaction(String transactionId);
+
+  /// Records an adjustment transaction so that the target reaches [targetBalanceCents].
+  Future<void> adjustAccountBalance({
+    required String accountId,
+    required int targetBalanceCents,
+    String? notes,
+  });
+
+  /// Records an adjustment transaction so that the pocket reaches [targetBalanceCents].
+  Future<void> adjustPocketBalance({
+    required String pocketId,
+    required int targetBalanceCents,
+    String? notes,
+  });
+
+  // Quick templates
+  Future<void> saveQuickTemplate(QuickTemplateEntity template);
+  Future<void> deleteQuickTemplate(String templateId);
+  Future<void> executeQuickTemplate(QuickTemplateEntity template);
+}

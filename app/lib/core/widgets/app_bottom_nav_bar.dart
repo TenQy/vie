@@ -1,15 +1,29 @@
 import 'package:flutter/material.dart';
-import 'package:lucide_icons/lucide_icons.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import '../theme/theme.dart';
+
+class AppNavItem {
+  final IconData icon;
+  final String label;
+
+  const AppNavItem({
+    required this.icon,
+    required this.label,
+  });
+}
 
 class AppBottomNavBar extends StatelessWidget {
   final int currentIndex;
   final ValueChanged<int>? onTap;
+  final List<AppNavItem> items;
 
   const AppBottomNavBar({
     super.key,
     this.currentIndex = 0,
     this.onTap,
+    this.items = const [
+      AppNavItem(icon: LucideIcons.dumbbell, label: 'Entrenamiento'),
+    ],
   });
 
   @override
@@ -28,29 +42,36 @@ class AppBottomNavBar extends StatelessWidget {
           child: Row(
             mainAxisAlignment: MainAxisAlignment.spaceAround,
             children: [
-              _buildNavItem(
-                index: 0,
-                icon: LucideIcons.dumbbell,
-                label: 'Entrenamiento',
-                isSelected: currentIndex == 0,
-              ),
+              for (var i = 0; i < items.length; i++)
+                _NavTile(
+                  item: items[i],
+                  isSelected: currentIndex == i,
+                  onTap: () => onTap?.call(i),
+                ),
             ],
           ),
         ),
       ),
     );
   }
+}
 
-  Widget _buildNavItem({
-    required int index,
-    required IconData icon,
-    required String label,
-    required bool isSelected,
-  }) {
+class _NavTile extends StatelessWidget {
+  final AppNavItem item;
+  final bool isSelected;
+  final VoidCallback onTap;
+
+  const _NavTile({
+    required this.item,
+    required this.isSelected,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
     final color = isSelected ? AppColors.primary : AppColors.textMuted;
-
     return InkWell(
-      onTap: () => onTap?.call(index),
+      onTap: onTap,
       borderRadius: BorderRadius.circular(12),
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
@@ -58,10 +79,10 @@ class AppBottomNavBar extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Icon(icon, color: color, size: 22),
+            Icon(item.icon, color: color, size: 22),
             const SizedBox(height: 4),
             Text(
-              label,
+              item.label,
               style: AppTypography.labelSmall.copyWith(
                 color: color,
                 fontWeight: isSelected ? FontWeight.w600 : FontWeight.w500,

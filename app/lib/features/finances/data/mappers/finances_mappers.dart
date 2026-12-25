@@ -1,0 +1,182 @@
+import 'package:drift/drift.dart';
+import '../../../../core/database/app_database.dart';
+import '../../domain/entities/account_entity.dart';
+import '../../domain/entities/category_entity.dart';
+import '../../domain/entities/pocket_entity.dart';
+import '../../domain/entities/quick_template_entity.dart';
+import '../../domain/entities/transaction_entity.dart';
+
+extension FinanceAccountMapper on FinanceAccount {
+  AccountEntity toEntity() => AccountEntity(
+        id: id,
+        name: name,
+        type: AccountType.fromValue(type),
+        balanceCents: balanceCents,
+        creditLimitCents: creditLimitCents,
+        colorHex: colorHex,
+        iconKey: iconKey,
+        isArchived: isArchived,
+        orderIndex: orderIndex,
+        createdAt: createdAt,
+        updatedAt: updatedAt,
+        syncStatus: syncStatus,
+      );
+}
+
+extension AccountEntityMapper on AccountEntity {
+  FinanceAccountsCompanion toCompanion() => FinanceAccountsCompanion(
+        id: Value(id),
+        name: Value(name),
+        type: Value(type.value),
+        balanceCents: Value(balanceCents),
+        creditLimitCents: Value(creditLimitCents),
+        colorHex: Value(colorHex),
+        iconKey: Value(iconKey),
+        isArchived: Value(isArchived),
+        orderIndex: Value(orderIndex),
+        createdAt: Value(createdAt),
+        updatedAt: Value(updatedAt),
+        syncStatus: Value(syncStatus),
+      );
+}
+
+extension FinancePocketMapper on FinancePocket {
+  PocketEntity toEntity() => PocketEntity(
+        id: id,
+        accountId: accountId,
+        name: name,
+        balanceCents: balanceCents,
+        goalCents: goalCents,
+        isCreditBacking: isCreditBacking,
+        colorHex: colorHex,
+        isArchived: isArchived,
+        orderIndex: orderIndex,
+        createdAt: createdAt,
+        updatedAt: updatedAt,
+        syncStatus: syncStatus,
+      );
+}
+
+extension PocketEntityMapper on PocketEntity {
+  FinancePocketsCompanion toCompanion() => FinancePocketsCompanion(
+        id: Value(id),
+        accountId: Value(accountId),
+        name: Value(name),
+        balanceCents: Value(balanceCents),
+        goalCents: Value(goalCents),
+        isCreditBacking: Value(isCreditBacking),
+        colorHex: Value(colorHex),
+        isArchived: Value(isArchived),
+        orderIndex: Value(orderIndex),
+        createdAt: Value(createdAt),
+        updatedAt: Value(updatedAt),
+        syncStatus: Value(syncStatus),
+      );
+}
+
+extension FinanceCategoryMapper on FinanceCategory {
+  CategoryEntity toEntity() => CategoryEntity(
+        id: id,
+        name: name,
+        type: CategoryType.fromValue(type),
+        iconKey: iconKey,
+        colorHex: colorHex,
+        isSystem: isSystem,
+        orderIndex: orderIndex,
+        createdAt: createdAt,
+        updatedAt: updatedAt,
+        syncStatus: syncStatus,
+      );
+}
+
+extension CategoryEntityMapper on CategoryEntity {
+  FinanceCategoriesCompanion toCompanion() => FinanceCategoriesCompanion(
+        id: Value(id),
+        name: Value(name),
+        type: Value(type.value),
+        iconKey: Value(iconKey),
+        colorHex: Value(colorHex),
+        isSystem: Value(isSystem),
+        orderIndex: Value(orderIndex),
+        createdAt: Value(createdAt),
+        updatedAt: Value(updatedAt),
+        syncStatus: Value(syncStatus),
+      );
+}
+
+extension FinanceTransactionMapper on FinanceTransaction {
+  TransactionEntity toEntity() => TransactionEntity(
+        id: id,
+        type: TransactionType.fromValue(type),
+        amountCents: amountCents,
+        title: title,
+        notes: notes,
+        sourceAccountId: sourceAccountId,
+        sourcePocketId: sourcePocketId,
+        destinationAccountId: destinationAccountId,
+        destinationPocketId: destinationPocketId,
+        categoryId: categoryId,
+        occurredAt: occurredAt,
+        createdAt: createdAt,
+        updatedAt: updatedAt,
+        syncStatus: syncStatus,
+      );
+}
+
+extension TransactionEntityMapper on TransactionEntity {
+  FinanceTransactionsCompanion toCompanion() => FinanceTransactionsCompanion(
+        id: Value(id),
+        type: Value(type.value),
+        amountCents: Value(amountCents),
+        title: Value(title),
+        notes: Value(notes),
+        sourceAccountId: Value(sourceAccountId),
+        sourcePocketId: Value(sourcePocketId),
+        destinationAccountId: Value(destinationAccountId),
+        destinationPocketId: Value(destinationPocketId),
+        categoryId: Value(categoryId),
+        occurredAt: Value(occurredAt),
+        createdAt: Value(createdAt),
+        updatedAt: Value(updatedAt),
+        syncStatus: Value(syncStatus),
+      );
+}
+
+extension FinanceQuickTemplateMapper on FinanceQuickTemplate {
+  QuickTemplateEntity toEntity() => QuickTemplateEntity(
+        id: id,
+        title: title,
+        type: TransactionType.fromValue(type),
+        amountCents: amountCents,
+        sourceAccountId: sourceAccountId,
+        sourcePocketId: sourcePocketId,
+        destinationAccountId: destinationAccountId,
+        destinationPocketId: destinationPocketId,
+        categoryId: categoryId,
+        iconKey: iconKey,
+        orderIndex: orderIndex,
+        createdAt: createdAt,
+        updatedAt: updatedAt,
+        syncStatus: syncStatus,
+      );
+}
+
+extension QuickTemplateEntityMapper on QuickTemplateEntity {
+  FinanceQuickTemplatesCompanion toCompanion() =>
+      FinanceQuickTemplatesCompanion(
+        id: Value(id),
+        title: Value(title),
+        type: Value(type.value),
+        amountCents: Value(amountCents),
+        sourceAccountId: Value(sourceAccountId),
+        sourcePocketId: Value(sourcePocketId),
+        destinationAccountId: Value(destinationAccountId),
+        destinationPocketId: Value(destinationPocketId),
+        categoryId: Value(categoryId),
+        iconKey: Value(iconKey),
+        orderIndex: Value(orderIndex),
+        createdAt: Value(createdAt),
+        updatedAt: Value(updatedAt),
+        syncStatus: Value(syncStatus),
+      );
+}

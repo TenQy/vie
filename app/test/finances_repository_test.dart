@@ -1,0 +1,186 @@
+import 'package:app/core/database/app_database.dart';
+import 'package:app/features/finances/data/repositories/finances_repository_impl.dart';
+import 'package:app/features/finances/domain/entities/account_entity.dart';
+import 'package:app/features/finances/domain/entities/pocket_entity.dart';
+import 'package:app/features/finances/domain/entities/quick_template_entity.dart';
+import 'package:app/features/finances/domain/entities/transaction_entity.dart';
+import 'package:drift/native.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+void main() {
+  late AppDatabase db;
+  late FinancesRepositoryImpl repo;
+  final now = DateTime(2026, 12, 24);
+
+  setUp(() async {
+    db = AppDatabase(NativeDatabase.memory());
+    repo = FinancesRepositoryImpl(db);
+    await repo.ensureDefaultCategories();
+
+    await repo.saveAccount(
+      AccountEntity(
+        id: 'mp',
+        name: 'Mercado Pago',
+        type: AccountType.debit,
+        balanceCents: 100000,
+        createdAt: now,
+        updatedAt: now,
+      ),
+    );
+    await repo.saveAccount(
+      AccountEntity(
+        id: 'urbani',
+        name: 'Urbani',
+        type: AccountType.prepaid,
+        balanceCents: 20000,
+        createdAt: now,
+        updatedAt: now,
+      ),
+    );
+    await repo.saveAccount(
+      AccountEntity(
+        id: 'nu_c',
+        name: 'Nu C',
+        type: AccountType.credit,
+        balanceCents: 10000,
+        creditLimitCents: 500000,
+        createdAt: now,
+        updatedAt: now,
+      ),
+    );
+    await repo.savePocket(
+      PocketEntity(
+        id: 'p_credit',
+        accountId: 'mp',
+        name: 'Crédito',
+        balanceCents: 50000,
+        isCreditBacking: true,
+        createdAt: now,
+        updatedAt: now,
+      ),
+    );
+  });
+
+  tearDown(() => db.close());
+
+  Future<Map<String, AccountEntity>> getAccounts() async {
+    final list = await repo.watchAccounts().first;
+    return {for (final a in list) a.id: a};
+  }
+
+  Future<Map<String, PocketEntity>> getPockets() async {
+    final list = await repo.watchPockets().first;
+    return {for (final p in list) p.id: p};
+  }
+
+  test('recharging Urbani from credit card increases debt and Urbani balance', () async {
+    await repo.recordTransaction(
+      TransactionEntity(
+        id: 'tx_recharge',
+        type: TransactionType.transfer,
+        amountCents: 30000,
+        title: 'Recarga Urbani',
+        sourceAccountId: 'nu_c',
+        destinationAccountId: 'urbani',
+        occurredAt: now,
+        createdAt: now,
+        updatedAt: now,
+      ),
+    );
+
+    final accounts = await getAccounts();
+    expect(accounts['nu_c']!.balanceCents, 40000);
+    expect(accounts['urbani']!.balanceCents, 50000);
+    expect(accounts['nu_c']!.availableCreditCents, 460000);
+  });
+
+  test('credit payment from pocket decreases pocket and card debt', () async {
+    await repo.recordTransaction(
+      TransactionEntity(
+        id: 'tx_pay',
+        type: TransactionType.creditPayment,
+        amountCents: 10000,
+        title: 'Pago Nu C',
+        sourceAccountId: 'mp',
+        sourcePocketId: 'p_credit',
+        destinationAccountId: 'nu_c',
+        occurredAt: now,
+        createdAt: now,
+        updatedAt: now,
+      ),
+    );
+
+    final accounts = await getAccounts();
+    final pockets = await getPockets();
+    expect(pockets['p_credit']!.balanceCents, 40000);
+    expect(accounts['mp']!.balanceCents, 100000);
+    expect(accounts['nu_c']!.balanceCents, 0);
+  });
+
+  test('updating and deleting transactions reverses previous balance effects', () async {
+    await repo.recordTransaction(
+      TransactionEntity(
+        id: 'tx_water',
+        type: TransactionType.expense,
+        amountCents: 2000,
+        title: 'Agua',
+        sourceAccountId: 'mp',
+        occurredAt: now,
+        createdAt: now,
+        updatedAt: now,
+      ),
+    );
+    expect((await getAccounts())['mp']!.balanceCents, 98000);
+
+    await repo.updateTransaction(
+      TransactionEntity(
+        id: 'tx_water',
+        type: TransactionType.expense,
+        amountCents: 5000,
+        title: 'Agua y cacahuates',
+        sourceAccountId: 'mp',
+        occurredAt: now,
+        createdAt: now,
+        updatedAt: now,
+      ),
+    );
+    expect((await getAccounts())['mp']!.balanceCents, 95000);
+
+    await repo.deleteTransaction('tx_water');
+    expect((await getAccounts())['mp']!.balanceCents, 100000);
+  });
+
+  test('balance adjustment creates adjustment record and reaches exact target', () async {
+    await repo.adjustAccountBalance(
+      accountId: 'mp',
+      targetBalanceCents: 99550,
+    );
+    expect((await getAccounts())['mp']!.balanceCents, 99550);
+
+    await repo.adjustAccountBalance(
+      accountId: 'nu_c',
+      targetBalanceCents: 25000,
+    );
+    expect((await getAccounts())['nu_c']!.balanceCents, 25000);
+
+    final txs = await repo.watchTransactions().first;
+    expect(txs.length, 2);
+    expect(txs.every((t) => t.type == TransactionType.adjustment), isTrue);
+  });
+
+  test('executing quick template records expense and updates balance', () async {
+    final template = QuickTemplateEntity(
+      id: 'tpl_bus',
+      title: 'Camión',
+      type: TransactionType.expense,
+      amountCents: 1700,
+      sourceAccountId: 'urbani',
+      createdAt: now,
+      updatedAt: now,
+    );
+    await repo.saveQuickTemplate(template);
+    await repo.executeQuickTemplate(template);
+
+    expect((await getAccounts())['urbani']!.balanceCents, 18300);
+  });
+}

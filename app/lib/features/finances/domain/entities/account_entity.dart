@@ -1,0 +1,96 @@
+enum AccountType {
+  cash('cash', 'Efectivo'),
+  debit('debit', 'Débito'),
+  prepaid('prepaid', 'Prepago'),
+  credit('credit', 'Crédito');
+
+  final String value;
+  final String label;
+
+  const AccountType(this.value, this.label);
+
+  static AccountType fromValue(String value) {
+    return AccountType.values.firstWhere(
+      (t) => t.value == value,
+      orElse: () => AccountType.debit,
+    );
+  }
+}
+
+class AccountEntity {
+  final String id;
+  final String name;
+  final AccountType type;
+  /// For non-credit: free liquid balance (excluding pockets).
+  /// For credit: current used amount / debt owed.
+  final int balanceCents;
+  final int? creditLimitCents;
+  final String colorHex;
+  final String iconKey;
+  final bool isArchived;
+  final int orderIndex;
+  final DateTime createdAt;
+  final DateTime updatedAt;
+  final String syncStatus;
+
+  const AccountEntity({
+    required this.id,
+    required this.name,
+    required this.type,
+    required this.balanceCents,
+    this.creditLimitCents,
+    this.colorHex = '38BDF8',
+    this.iconKey = 'wallet',
+    this.isArchived = false,
+    this.orderIndex = 0,
+    required this.createdAt,
+    required this.updatedAt,
+    this.syncStatus = 'pending',
+  });
+
+  bool get isCredit => type == AccountType.credit;
+
+  /// Available credit for credit cards; 0 for non-credit accounts.
+  int get availableCreditCents {
+    if (!isCredit || creditLimitCents == null) return 0;
+    return creditLimitCents! - balanceCents;
+  }
+
+  /// Ratio (0.0..1.0+) of credit line currently used.
+  double get creditUtilization {
+    if (!isCredit || creditLimitCents == null || creditLimitCents! <= 0) {
+      return 0;
+    }
+    return balanceCents / creditLimitCents!;
+  }
+
+  AccountEntity copyWith({
+    String? id,
+    String? name,
+    AccountType? type,
+    int? balanceCents,
+    int? creditLimitCents,
+    String? colorHex,
+    String? iconKey,
+    bool? isArchived,
+    int? orderIndex,
+    DateTime? createdAt,
+    DateTime? updatedAt,
+    String? syncStatus,
+  }) {
+    return AccountEntity(
+      id: id ?? this.id,
+      name: name ?? this.name,
+      type: type ?? this.type,
+      balanceCents: balanceCents ?? this.balanceCents,
+      creditLimitCents: creditLimitCents ?? this.creditLimitCents,
+      colorHex: colorHex ?? this.colorHex,
+      iconKey: iconKey ?? this.iconKey,
+      isArchived: isArchived ?? this.isArchived,
+      orderIndex: orderIndex ?? this.orderIndex,
+      createdAt: createdAt ?? this.createdAt,
+      updatedAt: updatedAt ?? this.updatedAt,
+      syncStatus: syncStatus ?? this.syncStatus,
+    );
+  }
+}
