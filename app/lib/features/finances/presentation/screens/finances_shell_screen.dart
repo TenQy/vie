@@ -1,7 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
-import '../../../../core/theme/theme.dart';
 import '../../../../core/widgets/app_bottom_nav_bar.dart';
 import '../../../../core/widgets/ice_background.dart';
 import '../controllers/finances_providers.dart';
@@ -22,9 +21,9 @@ class _FinancesShellScreenState extends ConsumerState<FinancesShellScreen> {
   int _tabIndex = 0;
 
   static const _navItems = [
-    AppNavItem(icon: LucideIcons.layoutDashboard, label: 'Inicio'),
-    AppNavItem(icon: LucideIcons.wallet, label: 'Cuentas'),
-    AppNavItem(icon: LucideIcons.arrowLeftRight, label: 'Movimientos'),
+    AppNavItem(icon: LucideIcons.snowflake, label: 'Inicio'),
+    AppNavItem(icon: LucideIcons.creditCard, label: 'Cuentas'),
+    AppNavItem(icon: LucideIcons.scrollText, label: 'Historial'),
   ];
 
   @override
@@ -41,21 +40,14 @@ class _FinancesShellScreenState extends ConsumerState<FinancesShellScreen> {
     return IceBackground(
       child: Scaffold(
         backgroundColor: Colors.transparent,
+        extendBody: true,
         body: IndexedStack(index: _tabIndex, children: pages),
-        floatingActionButton: FloatingActionButton.extended(
-          onPressed: () => showTransactionFormSheet(context),
-          backgroundColor: AppColors.primary,
-          foregroundColor: AppColors.background,
-          icon: const Icon(LucideIcons.plus),
-          label: const Text(
-            'Anotar',
-            style: TextStyle(fontWeight: FontWeight.w700),
-          ),
-        ),
         bottomNavigationBar: AppBottomNavBar(
           currentIndex: _tabIndex,
           items: _navItems,
           onTap: (index) => setState(() => _tabIndex = index),
+          onPrimaryAction: () => showTransactionFormSheet(context),
+          primaryActionTooltip: 'Anotar movimiento',
         ),
       ),
     );
