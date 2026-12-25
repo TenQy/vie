@@ -36,6 +36,8 @@ void main() {
       expect(MoneyFormatter.toEditableText(1700), '17');
       expect(MoneyFormatter.toEditableText(850), '8.5');
       expect(MoneyFormatter.toEditableText(5463), '54.63');
+      expect(MoneyFormatter.toEditableText(125000), '1,250');
+      expect(MoneyFormatter.toEditableText(1041472), '10,414.72');
     });
   });
 }

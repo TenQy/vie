@@ -5,6 +5,7 @@ import 'package:uuid/uuid.dart';
 import '../../../../../core/theme/ice_input_decoration.dart';
 import '../../../../../core/theme/theme.dart';
 import '../../../../../core/utils/money_formatter.dart';
+import '../../../../../core/utils/money_input_formatter.dart';
 import '../../../../../core/widgets/ice_bottom_sheet.dart';
 import '../../../../../core/widgets/ice_primary_button.dart';
 import '../../../domain/entities/account_entity.dart';
@@ -177,6 +178,7 @@ class _CardFormSheetState extends ConsumerState<_CardFormSheet> {
         TextField(
           controller: _amountCtrl,
           keyboardType: const TextInputType.numberWithOptions(decimal: true),
+          inputFormatters: const [MoneyInputFormatter()],
           decoration: iceInputDecoration(
             label: isCredit ? 'Límite de crédito' : 'Saldo disponible',
             hint: '0.00',

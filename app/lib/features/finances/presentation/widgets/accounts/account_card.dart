@@ -1,6 +1,7 @@
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 import '../../../../../core/theme/theme.dart';
+import '../../../../../core/utils/money_formatter.dart';
 import '../../../../../core/widgets/money_text.dart';
 import '../../../domain/entities/account_entity.dart';
 import '../../../domain/entities/pocket_entity.dart';
@@ -141,11 +142,11 @@ class AccountCard extends StatelessWidget {
       if (linkedCards.isEmpty) return 'Sin tarjetas';
       if (isDebtOnly) return 'Crédito · Deuda';
       return pocketsTotal > 0
-          ? 'Libre · \$${pocketsTotal ~/ 100} apartados'
+          ? 'Libre · ${MoneyFormatter.format(pocketsTotal, compactZeroDecimals: true)} apartados'
           : 'Banco / App';
     }
     return pocketsTotal > 0
-        ? '${account.type.label} · \$${pocketsTotal ~/ 100} apartados'
+        ? '${account.type.label} · ${MoneyFormatter.format(pocketsTotal, compactZeroDecimals: true)} apartados'
         : account.type.label;
   }
 }

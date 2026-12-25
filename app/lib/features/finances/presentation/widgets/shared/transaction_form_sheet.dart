@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:uuid/uuid.dart';
 import '../../../../../core/theme/theme.dart';
 import '../../../../../core/utils/money_formatter.dart';
+import '../../../../../core/utils/money_input_formatter.dart';
 import '../../../domain/entities/transaction_entity.dart';
 import '../../controllers/finances_providers.dart';
 import '../../providers/finances_repository_provider.dart';
@@ -130,7 +131,7 @@ class _TransactionFormSheetState extends ConsumerState<_TransactionFormSheet> {
             TextField(
               controller: _amountCtrl,
               keyboardType: const TextInputType.numberWithOptions(decimal: true),
-              autofocus: widget.existing == null,
+              inputFormatters: const [MoneyInputFormatter()],
               decoration: const InputDecoration(
                 labelText: 'Monto (MXN)',
                 prefixText: '\$ ',

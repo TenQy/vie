@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../../../core/theme/ice_input_decoration.dart';
 import '../../../../../core/theme/theme.dart';
 import '../../../../../core/utils/money_formatter.dart';
+import '../../../../../core/utils/money_input_formatter.dart';
 import '../../../../../core/widgets/ice_bottom_sheet.dart';
 import '../../../../../core/widgets/ice_primary_button.dart';
 import '../../../../../core/widgets/money_text.dart';
@@ -107,7 +108,7 @@ class _AdjustBalanceSheetState extends ConsumerState<_AdjustBalanceSheet> {
         TextField(
           controller: _amountCtrl,
           keyboardType: const TextInputType.numberWithOptions(decimal: true),
-          autofocus: true,
+          inputFormatters: const [MoneyInputFormatter()],
           textInputAction: TextInputAction.next,
           decoration: iceInputDecoration(
             label: widget.isCredit ? 'Deuda real' : 'Saldo real',

@@ -6,6 +6,7 @@ import 'package:uuid/uuid.dart';
 import '../../../../../core/theme/ice_input_decoration.dart';
 import '../../../../../core/theme/theme.dart';
 import '../../../../../core/utils/money_formatter.dart';
+import '../../../../../core/utils/money_input_formatter.dart';
 import '../../../../../core/widgets/ice_bottom_sheet.dart';
 import '../../../../../core/widgets/ice_primary_button.dart';
 import '../../../domain/entities/account_entity.dart';
@@ -189,6 +190,7 @@ class _PocketFormSheetState extends ConsumerState<_PocketFormSheet> {
                 controller: _balanceCtrl,
                 keyboardType:
                     const TextInputType.numberWithOptions(decimal: true),
+                inputFormatters: const [MoneyInputFormatter()],
                 textInputAction: TextInputAction.next,
                 decoration: iceInputDecoration(
                   label: widget.existing == null ? 'Saldo inicial' : 'Saldo',
@@ -203,6 +205,7 @@ class _PocketFormSheetState extends ConsumerState<_PocketFormSheet> {
                 controller: _goalCtrl,
                 keyboardType:
                     const TextInputType.numberWithOptions(decimal: true),
+                inputFormatters: const [MoneyInputFormatter()],
                 decoration: iceInputDecoration(
                   label: 'Meta (opcional)',
                   hint: '0.00',

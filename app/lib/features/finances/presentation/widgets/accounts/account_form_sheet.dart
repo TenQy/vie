@@ -5,6 +5,7 @@ import 'package:uuid/uuid.dart';
 import '../../../../../core/theme/ice_input_decoration.dart';
 import '../../../../../core/theme/theme.dart';
 import '../../../../../core/utils/money_formatter.dart';
+import '../../../../../core/utils/money_input_formatter.dart';
 import '../../../../../core/widgets/ice_bottom_sheet.dart';
 import '../../../../../core/widgets/ice_primary_button.dart';
 import '../../../domain/entities/account_entity.dart';
@@ -163,6 +164,7 @@ class _AccountFormSheetState extends ConsumerState<_AccountFormSheet> {
           TextField(
             controller: _amountCtrl,
             keyboardType: const TextInputType.numberWithOptions(decimal: true),
+            inputFormatters: const [MoneyInputFormatter()],
             decoration: iceInputDecoration(
               label: 'Saldo actual',
               hint: '0.00',

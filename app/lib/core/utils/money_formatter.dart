@@ -37,11 +37,11 @@ abstract final class MoneyFormatter {
     return (value * 100).round();
   }
 
-  /// Converts integer cents to an editable plain decimal string (no `$`/commas).
+  /// Converts integer cents to an editable decimal string with thousands commas (no `$`).
   static String toEditableText(int cents) {
     if (cents == 0) return '';
     final abs = cents.abs();
-    final pesos = abs ~/ 100;
+    final pesos = _addThousandsSeparator((abs ~/ 100).toString());
     final rem = abs % 100;
     final sign = cents < 0 ? '-' : '';
     if (rem == 0) return '$sign$pesos';
