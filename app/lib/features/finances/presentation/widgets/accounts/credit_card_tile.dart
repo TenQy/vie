@@ -123,7 +123,7 @@ class CreditCardTile extends StatelessWidget {
                 minHeight: 4.5,
                 backgroundColor: Colors.white.withValues(alpha: 0.08),
                 valueColor: AlwaysStoppedAnimation<Color>(
-                  ratio > 0.75 ? AppColors.error : accent,
+                  ratio > 0.75 ? AppColors.iceCoral : accent,
                 ),
               ),
             ),

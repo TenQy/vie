@@ -124,7 +124,7 @@ abstract final class FinancesVisuals {
     '9BC7E8', '7BBCE8', 'B3A4E8', '8ED4B8', 'A7B6C8',
   ];
 
-  static Color parseColor(String hex, {Color fallback = AppColors.primary}) {
+  static Color parseColor(String hex, {Color fallback = AppColors.iceBlue}) {
     final cleaned = hex.replaceAll('#', '').trim();
     if (cleaned.length != 6 && cleaned.length != 8) return fallback;
     final fullHex = cleaned.length == 6 ? 'FF$cleaned' : cleaned;

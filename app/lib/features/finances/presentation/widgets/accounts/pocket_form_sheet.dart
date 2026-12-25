@@ -252,7 +252,7 @@ class _PocketFormSheetState extends ConsumerState<_PocketFormSheet> {
           const SizedBox(height: 12),
           Text(
             _error!,
-            style: AppTypography.bodyMedium.copyWith(color: AppColors.error),
+            style: AppTypography.bodyMedium.copyWith(color: AppColors.iceCoral),
           ),
         ],
         const SizedBox(height: 20),

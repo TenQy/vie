@@ -5,9 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:uuid/uuid.dart';
 import '../../../../../core/theme/ice_input_decoration.dart';
 import '../../../../../core/theme/theme.dart';
-import '../../../../../core/utils/date_helpers.dart';
 import '../../../../../core/utils/money_formatter.dart';
-import '../../../../../core/utils/money_input_formatter.dart';
 import '../../../../../core/widgets/ice_bottom_sheet.dart';
 import '../../../../../core/widgets/ice_confirm_dialog.dart';
 import '../../../../../core/widgets/ice_date_picker_panel.dart';
@@ -18,10 +16,12 @@ import '../../../domain/entities/transaction_entity.dart';
 import '../../controllers/finances_providers.dart';
 import '../../providers/finances_repository_provider.dart';
 import '../../utils/finances_visuals.dart';
+import 'balance_warning_dialog.dart';
 import 'category_picker_panel.dart';
 import 'endpoint_picker_panel.dart';
 import 'money_endpoint.dart';
 import 'transaction_form_fields.dart';
+import 'transaction_form_parts.dart';
 import 'transaction_type_selector.dart';
 
 enum _PickerMode { none, source, destination, date, category }
@@ -218,20 +218,10 @@ class _TransactionFormSheetState extends ConsumerState<_TransactionFormSheet> {
               ),
             ),
             if (widget.existing != null)
-              GestureDetector(
-                behavior: HitTestBehavior.opaque,
+              IceArchiveAction(
+                tooltip: 'Eliminar movimiento',
+                label: 'Eliminar',
                 onTap: _confirmDelete,
-                child: const Padding(
-                  padding: EdgeInsets.symmetric(horizontal: 6, vertical: 6),
-                  child: Text(
-                    'Eliminar',
-                    style: TextStyle(
-                      fontSize: 13,
-                      fontWeight: FontWeight.w600,
-                      color: AppColors.iceCoral,
-                    ),
-                  ),
-                ),
               ),
           ],
         ),
@@ -247,10 +237,10 @@ class _TransactionFormSheetState extends ConsumerState<_TransactionFormSheet> {
           ),
           const SizedBox(height: 14),
         ],
-        _HeroAmountField(controller: _amountCtrl, accent: accent),
+        HeroAmountField(controller: _amountCtrl, accent: accent),
         if (balanceWarning != null && balanceWarning.isInsufficient) ...[
           const SizedBox(height: 8),
-          _BalanceWarningPill(
+          BalanceWarningRow(
             result: balanceWarning,
             sourceLabel: _source?.label ?? 'esta cuenta',
           ),
@@ -272,7 +262,7 @@ class _TransactionFormSheetState extends ConsumerState<_TransactionFormSheet> {
               ),
             ),
             const SizedBox(width: 8),
-            _DatePill(date: _occurredAt, onTap: _pickDate),
+            TransactionDatePill(date: _occurredAt, onTap: _pickDate),
           ],
         ),
         TransactionEndpointFields(
@@ -409,23 +399,10 @@ class _TransactionFormSheetState extends ConsumerState<_TransactionFormSheet> {
     }
     final balanceCheck = _evaluateBalance();
     if (balanceCheck != null && balanceCheck.isInsufficient) {
-      final sourceName = _source?.label ?? 'la cuenta elegida';
-      final shortfall = MoneyFormatter.format(
-        balanceCheck.shortfallCents,
-        compactZeroDecimals: true,
-      );
-      final title = balanceCheck.isCreditLimit
-          ? 'Límite de crédito excedido'
-          : 'Saldo insuficiente';
-      final message = balanceCheck.isCreditLimit
-          ? 'Este cargo supera tu crédito disponible en $sourceName por $shortfall. ¿Guardar de todos modos?'
-          : 'Te faltan $shortfall en $sourceName para este movimiento. ¿Guardar de todos modos?';
-      final proceed = await showIceConfirmDialog(
+      final proceed = await confirmOutgoingBalance(
         context,
-        title: title,
-        message: message,
-        confirmLabel: 'Guardar igual',
-        icon: LucideIcons.triangleAlert,
+        check: balanceCheck,
+        sourceName: _source?.label ?? 'la cuenta elegida',
       );
       if (!proceed) return;
     }
@@ -490,180 +467,5 @@ class _TransactionFormSheetState extends ConsumerState<_TransactionFormSheet> {
     if (!ok) return;
     await ref.read(financesRepositoryProvider).deleteTransaction(existing.id);
     if (mounted) Navigator.of(context).pop();
-  }
-}
-
-class _HeroAmountField extends StatelessWidget {
-  final TextEditingController controller;
-  final Color accent;
-
-  const _HeroAmountField({required this.controller, required this.accent});
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(18),
-        gradient: LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [
-            accent.withValues(alpha: 0.12),
-            Colors.white.withValues(alpha: 0.02),
-          ],
-        ),
-        border: Border.all(
-          color: accent.withValues(alpha: 0.24),
-          width: 0.85,
-        ),
-      ),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          Text(
-            '\$',
-            style: AppTypography.moneyHero.copyWith(
-              fontSize: 28,
-              color: accent.withValues(alpha: 0.82),
-            ),
-          ),
-          const SizedBox(width: 4),
-          Flexible(
-            child: IntrinsicWidth(
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(minWidth: 16),
-                child: TextField(
-                  controller: controller,
-                  keyboardType:
-                      const TextInputType.numberWithOptions(decimal: true),
-                  inputFormatters: const [MoneyInputFormatter()],
-                  textAlign: TextAlign.start,
-                  cursorColor: accent,
-                  cursorWidth: 2,
-                  cursorHeight: 30,
-                  style: AppTypography.moneyHero.copyWith(
-                    fontSize: 34,
-                    color: AppColors.iceTextPrimary,
-                    fontFeatures: const [FontFeature.tabularFigures()],
-                  ),
-                  decoration: InputDecoration(
-                    isDense: true,
-                    hintText: '0.00',
-                    hintStyle: AppTypography.moneyHero.copyWith(
-                      fontSize: 34,
-                      color: AppColors.iceTextMuted.withValues(alpha: 0.45),
-                    ),
-                    filled: false,
-                    border: InputBorder.none,
-                    enabledBorder: InputBorder.none,
-                    focusedBorder: InputBorder.none,
-                    contentPadding: const EdgeInsets.symmetric(vertical: 4),
-                  ),
-                ),
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _BalanceWarningPill extends StatelessWidget {
-  final BalanceCheckResult result;
-  final String sourceLabel;
-
-  const _BalanceWarningPill({
-    required this.result,
-    required this.sourceLabel,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final shortfall = MoneyFormatter.format(
-      result.shortfallCents,
-      compactZeroDecimals: true,
-    );
-    final text = result.isCreditLimit
-        ? 'Excede tu crédito disponible por $shortfall'
-        : 'Te faltan $shortfall en $sourceLabel';
-    return Row(
-      children: [
-        const Icon(
-          LucideIcons.triangleAlert,
-          size: 13,
-          color: AppColors.iceDebtAmber,
-        ),
-        const SizedBox(width: 6),
-        Expanded(
-          child: Text(
-            text,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: AppTypography.labelSmall.copyWith(
-              fontSize: 11.5,
-              color: AppColors.iceDebtAmber,
-            ),
-          ),
-        ),
-      ],
-    );
-  }
-}
-
-class _DatePill extends StatelessWidget {
-  final DateTime date;
-  final VoidCallback onTap;
-
-  const _DatePill({required this.date, required this.onTap});
-
-  @override
-  Widget build(BuildContext context) {
-    final now = DateTime.now();
-    final today = DateTime(now.year, now.month, now.day);
-    final target = DateTime(date.year, date.month, date.day);
-    final diff = today.difference(target).inDays;
-    final label = switch (diff) {
-      0 => 'Hoy',
-      1 => 'Ayer',
-      2 => 'Antier',
-      _ =>
-        '${date.day} ${DateHelpers.getMonthName(date.month).substring(0, 3)}',
-    };
-    return GestureDetector(
-      onTap: onTap,
-      child: Container(
-        height: 54,
-        padding: const EdgeInsets.symmetric(horizontal: 12),
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(14),
-          color: Colors.white.withValues(alpha: 0.04),
-          border: Border.all(
-            color: AppColors.frostMist.withValues(alpha: 0.12),
-            width: 0.85,
-          ),
-        ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            const Icon(
-              LucideIcons.calendar,
-              size: 14,
-              color: AppColors.iceBlue,
-            ),
-            const SizedBox(width: 6),
-            Text(
-              label,
-              style: AppTypography.labelSmall.copyWith(
-                fontSize: 12,
-                color: AppColors.iceTextSoft,
-                fontWeight: FontWeight.w600,
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
   }
 }

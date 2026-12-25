@@ -5,7 +5,6 @@ import '../../../../core/theme/theme.dart';
 import '../../../../core/utils/money_formatter.dart';
 import '../../../../core/widgets/app_header.dart';
 import '../../../../core/widgets/empty_state.dart';
-import '../../../../core/widgets/ice_confirm_dialog.dart';
 import '../../../../core/widgets/ice_toast.dart';
 import '../../domain/entities/account_entity.dart';
 import '../../domain/entities/balance_check.dart';
@@ -18,6 +17,7 @@ import '../widgets/home/balance_hero_card.dart';
 import '../widgets/home/credit_coverage_card.dart';
 import '../widgets/home/pockets_strip.dart';
 import '../widgets/home/quick_actions_row.dart';
+import '../widgets/shared/balance_warning_dialog.dart';
 import '../widgets/shared/grouped_transactions_list.dart';
 import '../widgets/templates/quick_template_form_sheet.dart';
 import 'pocket_detail_screen.dart';
@@ -161,21 +161,12 @@ class FinancesHomeScreen extends ConsumerWidget {
                 )
               : null);
       if (check != null && check.isInsufficient) {
-        final name = pocket?.name ?? account?.name ?? 'tu cuenta';
-        final shortfall = MoneyFormatter.format(
-          check.shortfallCents,
-          compactZeroDecimals: true,
-        );
-        final proceed = await showIceConfirmDialog(
+        final proceed = await confirmOutgoingBalance(
           context,
-          title: check.isCreditLimit
-              ? 'Límite de crédito excedido'
-              : 'Saldo insuficiente',
-          message: check.isCreditLimit
-              ? '"${template.title}" supera el crédito disponible en $name por $shortfall. ¿Registrar igual?'
-              : 'Te faltan $shortfall en $name para "${template.title}". ¿Registrar igual?',
+          check: check,
+          sourceName: pocket?.name ?? account?.name ?? 'tu cuenta',
+          actionLabel: template.title,
           confirmLabel: 'Registrar igual',
-          icon: LucideIcons.triangleAlert,
         );
         if (!proceed) return;
       }

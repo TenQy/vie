@@ -2,6 +2,7 @@ import 'package:flutter/services.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 import '../../../../../core/theme/theme.dart';
+import '../../../../../core/widgets/ice_panel_header.dart';
 import '../../utils/finances_visuals.dart';
 
 /// Reusable in-sheet curated 20-color palette organized in 4 harmonious families.
@@ -23,29 +24,7 @@ class ColorPalettePanel extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Row(
-          children: [
-            IconButton(
-              onPressed: () {
-                HapticFeedback.selectionClick();
-                onBack();
-              },
-              tooltip: 'Volver',
-              padding: EdgeInsets.zero,
-              constraints: const BoxConstraints(minWidth: 36, minHeight: 36),
-              icon: const Icon(
-                LucideIcons.chevronLeft,
-                size: 22,
-                color: AppColors.iceTextSoft,
-              ),
-            ),
-            const SizedBox(width: 4),
-            Text(
-              'Elige un color',
-              style: AppTypography.titleLarge.copyWith(fontSize: 20),
-            ),
-          ],
-        ),
+        IcePanelHeader(title: 'Elige un color', onBack: onBack),
         const SizedBox(height: 14),
         for (final group in FinancesVisuals.colorGroups) ...[
           Text(

@@ -1,7 +1,7 @@
 import 'package:flutter/services.dart';
-import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 import '../../../../../core/theme/theme.dart';
+import '../../../../../core/widgets/ice_panel_header.dart';
 import '../../../domain/entities/category_entity.dart';
 import '../../utils/finances_visuals.dart';
 
@@ -26,48 +26,29 @@ class CategoryPickerPanel extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Row(
-          children: [
-            IconButton(
-              onPressed: () {
-                HapticFeedback.selectionClick();
-                onBack();
-              },
-              tooltip: 'Volver',
-              padding: EdgeInsets.zero,
-              constraints: const BoxConstraints(minWidth: 36, minHeight: 36),
-              icon: const Icon(
-                LucideIcons.chevronLeft,
-                size: 22,
-                color: AppColors.iceTextSoft,
-              ),
-            ),
-            const SizedBox(width: 4),
-            Expanded(
-              child: Text(
-                'Categoría',
-                style: AppTypography.titleLarge.copyWith(fontSize: 20),
-              ),
-            ),
-            if (selectedId != null)
-              GestureDetector(
-                behavior: HitTestBehavior.opaque,
-                onTap: () {
-                  HapticFeedback.selectionClick();
-                  onSelect(null);
-                },
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 6),
-                  child: Text(
-                    'Limpiar',
-                    style: AppTypography.labelSmall.copyWith(
-                      color: AppColors.iceTextMuted,
-                      fontSize: 12,
+        IcePanelHeader(
+          title: 'Categoría',
+          onBack: onBack,
+          trailing: selectedId == null
+              ? null
+              : GestureDetector(
+                  behavior: HitTestBehavior.opaque,
+                  onTap: () {
+                    HapticFeedback.selectionClick();
+                    onSelect(null);
+                  },
+                  child: Padding(
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 6, vertical: 6),
+                    child: Text(
+                      'Limpiar',
+                      style: AppTypography.labelSmall.copyWith(
+                        color: AppColors.iceTextMuted,
+                        fontSize: 12,
+                      ),
                     ),
                   ),
                 ),
-              ),
-          ],
         ),
         const SizedBox(height: 12),
         ConstrainedBox(

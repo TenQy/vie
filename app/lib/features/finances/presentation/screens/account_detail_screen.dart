@@ -229,7 +229,7 @@ class AccountDetailScreen extends ConsumerWidget {
         DetailActionItem(
           icon: LucideIcons.arrowDownLeft,
           label: 'Pagar',
-          accent: AppColors.success,
+          accent: AppColors.iceMint,
           onTap: () => showTransactionFormSheet(
             context,
             initialType: TransactionType.creditPayment,
@@ -239,7 +239,7 @@ class AccountDetailScreen extends ConsumerWidget {
         DetailActionItem(
           icon: LucideIcons.slidersHorizontal,
           label: 'Ajustar',
-          accent: AppColors.warning,
+          accent: AppColors.iceDebtAmber,
           onTap: () => showAdjustBalanceSheet(
             context,
             title: account.name,

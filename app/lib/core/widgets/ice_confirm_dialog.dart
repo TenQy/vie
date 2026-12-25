@@ -177,14 +177,16 @@ class _IceConfirmDialog extends StatelessWidget {
   }
 }
 
-/// Minimal text-only archive action used in sheet headers (no border or fill).
+/// Minimal text-only destructive action used in sheet headers (no border or fill).
 class IceArchiveAction extends StatelessWidget {
   final String tooltip;
+  final String label;
   final VoidCallback onTap;
 
   const IceArchiveAction({
     super.key,
     required this.tooltip,
+    this.label = 'Archivar',
     required this.onTap,
   });
 
@@ -199,11 +201,11 @@ class IceArchiveAction extends StatelessWidget {
           HapticFeedback.selectionClick();
           onTap();
         },
-        child: const Padding(
-          padding: EdgeInsets.symmetric(horizontal: 6, vertical: 6),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 6),
           child: Text(
-            'Archivar',
-            style: TextStyle(
+            label,
+            style: const TextStyle(
               fontSize: 13,
               fontWeight: FontWeight.w600,
               color: softCoral,

@@ -248,7 +248,7 @@ class _CardFormSheetState extends ConsumerState<_CardFormSheet> {
           const SizedBox(height: 12),
           Text(
             _error!,
-            style: AppTypography.bodyMedium.copyWith(color: AppColors.error),
+            style: AppTypography.bodyMedium.copyWith(color: AppColors.iceCoral),
           ),
         ],
         const SizedBox(height: 20),

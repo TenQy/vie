@@ -3,6 +3,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 import '../theme/theme.dart';
 import '../utils/date_helpers.dart';
+import 'ice_panel_header.dart';
 
 /// In-sheet frosted date picker with quick shortcuts and a compact monthly grid.
 class IceDatePickerPanel extends StatefulWidget {
@@ -47,29 +48,7 @@ class _IceDatePickerPanelState extends State<IceDatePickerPanel> {
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Row(
-          children: [
-            IconButton(
-              onPressed: () {
-                HapticFeedback.selectionClick();
-                widget.onBack();
-              },
-              tooltip: 'Volver',
-              padding: EdgeInsets.zero,
-              constraints: const BoxConstraints(minWidth: 36, minHeight: 36),
-              icon: const Icon(
-                LucideIcons.chevronLeft,
-                size: 22,
-                color: AppColors.iceTextSoft,
-              ),
-            ),
-            const SizedBox(width: 4),
-            Text(
-              'Elegir fecha',
-              style: AppTypography.titleLarge.copyWith(fontSize: 20),
-            ),
-          ],
-        ),
+        IcePanelHeader(title: 'Elegir fecha', onBack: widget.onBack),
         const SizedBox(height: 12),
         Row(
           children: [

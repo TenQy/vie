@@ -133,7 +133,7 @@ class _AdjustBalanceSheetState extends ConsumerState<_AdjustBalanceSheet> {
           const SizedBox(height: 10),
           Text(
             _error!,
-            style: AppTypography.bodyMedium.copyWith(color: AppColors.error),
+            style: AppTypography.bodyMedium.copyWith(color: AppColors.iceCoral),
           ),
         ],
         const SizedBox(height: 20),
@@ -180,7 +180,7 @@ class _DeltaPreviewPill extends StatelessWidget {
   Widget build(BuildContext context) {
     final isPositive = diffCents > 0;
     final favorable = isCredit ? !isPositive : isPositive;
-    final color = favorable ? AppColors.success : AppColors.iceCoral;
+    final color = favorable ? AppColors.iceMint : AppColors.iceCoral;
     final prefix = isCredit
         ? (isPositive ? 'Sube deuda ' : 'Baja deuda ')
         : 'Diferencia ';

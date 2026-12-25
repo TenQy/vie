@@ -162,20 +162,10 @@ class _QuickTemplateFormSheetState
               ),
             ),
             if (widget.existing != null)
-              GestureDetector(
-                behavior: HitTestBehavior.opaque,
+              IceArchiveAction(
+                tooltip: 'Eliminar acceso rápido',
+                label: 'Eliminar',
                 onTap: _confirmDelete,
-                child: const Padding(
-                  padding: EdgeInsets.symmetric(horizontal: 6, vertical: 6),
-                  child: Text(
-                    'Eliminar',
-                    style: TextStyle(
-                      fontSize: 13,
-                      fontWeight: FontWeight.w600,
-                      color: AppColors.iceCoral,
-                    ),
-                  ),
-                ),
               ),
           ],
         ),
