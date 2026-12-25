@@ -75,7 +75,7 @@ class _PocketFormSheetState extends ConsumerState<_PocketFormSheet> {
   @override
   Widget build(BuildContext context) {
     final accounts = (ref.watch(financeAccountsProvider).valueOrNull ?? const [])
-        .where((a) => !a.isCredit && !a.isArchived)
+        .where((a) => (a.isCash || a.isDebit) && !a.isArchived)
         .toList();
     if (_accountId == null && accounts.isNotEmpty) {
       _accountId = accounts.first.id;

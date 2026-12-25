@@ -16,18 +16,18 @@ import '../shared/color_swatch_row.dart';
 import 'account_preview_card.dart';
 import 'account_type_chips.dart';
 
-Future<void> showAccountFormSheet(
+/// Opens the frosted sheet to create a Bank/App container or Prepaid account,
+/// or edit an existing account. Returns the saved entity when created/updated.
+Future<AccountEntity?> showAccountFormSheet(
   BuildContext context, {
   AccountEntity? existing,
-  AccountType initialType = AccountType.debit,
-  String? parentAccountId,
+  AccountType initialType = AccountType.institution,
 }) {
-  return showIceBottomSheet<void>(
+  return showIceBottomSheet<AccountEntity>(
     context,
     builder: (_) => _AccountFormSheet(
       existing: existing,
       initialType: existing?.type ?? initialType,
-      parentAccountId: existing?.parentAccountId ?? parentAccountId,
     ),
   );
 }
@@ -35,13 +35,8 @@ Future<void> showAccountFormSheet(
 class _AccountFormSheet extends ConsumerStatefulWidget {
   final AccountEntity? existing;
   final AccountType initialType;
-  final String? parentAccountId;
 
-  const _AccountFormSheet({
-    this.existing,
-    required this.initialType,
-    this.parentAccountId,
-  });
+  const _AccountFormSheet({this.existing, required this.initialType});
 
   @override
   ConsumerState<_AccountFormSheet> createState() => _AccountFormSheetState();
@@ -63,12 +58,11 @@ class _AccountFormSheetState extends ConsumerState<_AccountFormSheet> {
     _type = widget.initialType;
     _hasPickedColor = e != null;
     _nameCtrl = TextEditingController(text: e?.name ?? '');
-    final initialAmount = e == null
-        ? ''
-        : (_type == AccountType.credit
-            ? MoneyFormatter.toEditableText(e.creditLimitCents ?? 0)
-            : MoneyFormatter.toEditableText(e.balanceCents));
-    _amountCtrl = TextEditingController(text: initialAmount);
+    _amountCtrl = TextEditingController(
+      text: e == null || _type == AccountType.institution
+          ? ''
+          : MoneyFormatter.toEditableText(e.balanceCents),
+    );
     _colorHex = e?.colorHex ?? _defaultColorFor(_type);
     _nameCtrl.addListener(_refresh);
     _amountCtrl.addListener(_refresh);
@@ -85,9 +79,7 @@ class _AccountFormSheetState extends ConsumerState<_AccountFormSheet> {
 
   @override
   Widget build(BuildContext context) {
-    final isCredit = _type == AccountType.credit;
     final parsedAmount = MoneyFormatter.parseToCents(_amountCtrl.text) ?? 0;
-
     return AnimatedSwitcher(
       duration: const Duration(milliseconds: 240),
       switchInCurve: Curves.easeOutCubic,
@@ -102,12 +94,13 @@ class _AccountFormSheetState extends ConsumerState<_AccountFormSheet> {
               },
               onBack: () => setState(() => _showingPalette = false),
             )
-          : _buildFormBody(isCredit, parsedAmount),
+          : _buildFormBody(parsedAmount),
     );
   }
 
-  Widget _buildFormBody(bool isCredit, int parsedAmount) {
+  Widget _buildFormBody(int parsedAmount) {
     final recentColors = ref.watch(recentFinanceColorsProvider);
+    final isContainer = _type == AccountType.institution;
     final canArchive =
         widget.existing != null && widget.existing!.type != AccountType.cash;
     return Column(
@@ -140,14 +133,13 @@ class _AccountFormSheetState extends ConsumerState<_AccountFormSheet> {
           name: _nameCtrl.text,
           type: _type,
           colorHex: _colorHex,
-          balanceCents:
-              isCredit ? (widget.existing?.balanceCents ?? 0) : parsedAmount,
-          limitCents: isCredit ? parsedAmount : null,
+          balanceCents: parsedAmount,
         ),
         const SizedBox(height: 16),
-        if (widget.existing == null && _type != AccountType.credit) ...[
+        if (widget.existing == null) ...[
           AccountTypeChips(
             selected: _type,
+            options: const [AccountType.institution, AccountType.prepaid],
             onChanged: (next) => setState(() {
               _type = next;
               if (!_hasPickedColor) _colorHex = _defaultColorFor(next);
@@ -159,22 +151,25 @@ class _AccountFormSheetState extends ConsumerState<_AccountFormSheet> {
         TextField(
           controller: _nameCtrl,
           textCapitalization: TextCapitalization.sentences,
-          textInputAction: TextInputAction.next,
+          textInputAction:
+              isContainer ? TextInputAction.done : TextInputAction.next,
           decoration: iceInputDecoration(
             label: 'Nombre',
             hint: _nameHintFor(_type),
           ),
         ),
-        const SizedBox(height: 12),
-        TextField(
-          controller: _amountCtrl,
-          keyboardType: const TextInputType.numberWithOptions(decimal: true),
-          decoration: iceInputDecoration(
-            label: isCredit ? 'Límite de crédito' : 'Saldo libre actual',
-            hint: '0.00',
-            prefix: '\$ ',
+        if (!isContainer) ...[
+          const SizedBox(height: 12),
+          TextField(
+            controller: _amountCtrl,
+            keyboardType: const TextInputType.numberWithOptions(decimal: true),
+            decoration: iceInputDecoration(
+              label: 'Saldo actual',
+              hint: '0.00',
+              prefix: '\$ ',
+            ),
           ),
-        ),
+        ],
         const SizedBox(height: 16),
         Text('Color', style: AppTypography.labelSmall),
         const SizedBox(height: 10),
@@ -216,16 +211,18 @@ class _AccountFormSheetState extends ConsumerState<_AccountFormSheet> {
   }
 
   String _nameHintFor(AccountType type) => switch (type) {
-        AccountType.cash => 'Ej. Cartera, Alcancía...',
-        AccountType.debit => 'Ej. Mercado Pago, Nu',
-        AccountType.prepaid => 'Ej. Urbani',
-        AccountType.credit => 'Ej. Nu C, Mercado Pago C',
+        AccountType.cash => 'Efectivo',
+        AccountType.institution => 'Ej. Mercado Pago, Nu, BBVA',
+        AccountType.prepaid => 'Ej. Urbani, tarjeta de regalo',
+        AccountType.debit => 'Ej. Débito',
+        AccountType.credit => 'Ej. Crédito',
       };
 
   String _defaultColorFor(AccountType type) => switch (type) {
         AccountType.cash => '96D6A6',
-        AccountType.debit => '7BBCE8',
+        AccountType.institution => '7BBCE8',
         AccountType.prepaid => '8ED4B8',
+        AccountType.debit => '7BBCE8',
         AccountType.credit => 'B3A4E8',
       };
 
@@ -265,34 +262,29 @@ class _AccountFormSheetState extends ConsumerState<_AccountFormSheet> {
     if (name.isEmpty) {
       return setState(() => _error = 'Escribe un nombre para la cuenta.');
     }
-    final amountCents = _amountCtrl.text.trim().isEmpty
+    final isContainer = _type == AccountType.institution;
+    final amountCents = isContainer || _amountCtrl.text.trim().isEmpty
         ? 0
         : MoneyFormatter.parseToCents(_amountCtrl.text);
     if (amountCents == null) {
-      return setState(() => _error = 'Ingresa un monto válido.');
-    }
-    final isCredit = _type == AccountType.credit;
-    if (isCredit && amountCents <= 0) {
-      return setState(() => _error = 'Ingresa el límite de crédito.');
+      return setState(() => _error = 'Ingresa un saldo válido.');
     }
     final now = DateTime.now();
-    await ref.read(financesRepositoryProvider).saveAccount(
-          AccountEntity(
-            id: widget.existing?.id ?? const Uuid().v4(),
-            name: name,
-            type: _type,
-            parentAccountId: widget.parentAccountId,
-            balanceCents:
-                isCredit ? (widget.existing?.balanceCents ?? 0) : amountCents,
-            creditLimitCents: isCredit ? amountCents : null,
-            colorHex: _colorHex,
-            iconKey: widget.existing?.iconKey ??
-                FinancesVisuals.defaultIconKeyForAccountType(_type),
-            orderIndex: widget.existing?.orderIndex ?? 0,
-            createdAt: widget.existing?.createdAt ?? now,
-            updatedAt: now,
-          ),
-        );
-    if (mounted) Navigator.of(context).pop();
+    final saved = AccountEntity(
+      id: widget.existing?.id ?? const Uuid().v4(),
+      name: name,
+      type: _type,
+      parentAccountId: widget.existing?.parentAccountId,
+      balanceCents: amountCents,
+      creditLimitCents: widget.existing?.creditLimitCents,
+      colorHex: _colorHex,
+      iconKey: widget.existing?.iconKey ??
+          FinancesVisuals.defaultIconKeyForAccountType(_type),
+      orderIndex: widget.existing?.orderIndex ?? 0,
+      createdAt: widget.existing?.createdAt ?? now,
+      updatedAt: now,
+    );
+    await ref.read(financesRepositoryProvider).saveAccount(saved);
+    if (mounted) Navigator.of(context).pop(saved);
   }
 }

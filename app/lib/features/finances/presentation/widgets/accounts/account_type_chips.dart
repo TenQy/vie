@@ -14,7 +14,7 @@ class AccountTypeChips extends StatelessWidget {
     super.key,
     required this.selected,
     required this.onChanged,
-    this.options = const [AccountType.debit, AccountType.prepaid],
+    this.options = const [AccountType.institution, AccountType.prepaid],
     this.enabled = true,
   });
 

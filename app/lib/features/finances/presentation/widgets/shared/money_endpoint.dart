@@ -39,14 +39,21 @@ class MoneyEndpoint {
   }) {
     final result = <MoneyEndpoint>[];
     for (final account in accounts) {
-      if (account.isArchived) continue;
+      if (account.isArchived || account.isInstitution) continue;
       if (creditOnly && !account.isCredit) continue;
       if (excludeCredit && account.isCredit) continue;
+
+      final parent = account.parentAccountId == null
+          ? null
+          : accounts.where((a) => a.id == account.parentAccountId).firstOrNull;
+      final displayLabel = parent == null
+          ? account.name
+          : '${parent.name} · ${account.name}';
 
       result.add(
         MoneyEndpoint(
           accountId: account.id,
-          label: account.name,
+          label: displayLabel,
           subtitle: account.isCredit
               ? 'Crédito · deuda actual'
               : account.type.label,
@@ -64,7 +71,7 @@ class MoneyEndpoint {
           MoneyEndpoint(
             accountId: account.id,
             pocketId: pocket.id,
-            label: '${pocket.name} (${account.name})',
+            label: '${pocket.name} ($displayLabel)',
             subtitle: 'Apartado',
             isCredit: false,
             balanceCents: pocket.balanceCents,

@@ -56,7 +56,7 @@ class FinancesSummaryEntity {
     var creditLimit = 0;
 
     for (final account in accounts) {
-      if (account.isArchived) continue;
+      if (account.isArchived || account.isInstitution) continue;
       if (account.isCredit) {
         creditDebt += account.balanceCents;
         creditLimit += account.creditLimitCents ?? 0;

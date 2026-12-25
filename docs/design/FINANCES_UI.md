@@ -27,13 +27,13 @@ Orden vertical pensado para entender tu situación en **2 segundos**:
 
 ---
 
-## 2. Cuentas (`AccountsScreen`)
+## 2. Cuentas (`AccountsScreen` + `AccountDetailScreen`)
 
-- **Sin subtítulo redundante** debajo del header `Cuentas` (las tarjetas de `Efectivo` y cuentas bancarias arrancan directo).
-- **Tarjetas cristalinas (`AccountCard`, `CreditCardTile`)**: reutilizan el degradado diagonal, borde sutil, squircle con icono y `MoneyText` de `AccountPreviewCard`.
-- **Agrupación por banco**: cada cuenta bancaria muestra sus **tarjetas de crédito** (`parentAccountId`) y **apartados** directamente adentro como filas compactas (con botón rápido `Pagar` en crédito).
-- **Botón `IceGhostButton` (`Agregar cuenta`)** al final de la lista para mantener la pantalla limpia.
-- **Siguiente paso planeado:** reemplazar el menú `⋮` y los sheets rápidos por una **pantalla dedicada por cuenta (`AccountDetailScreen`)** con toda su configuración completa.
+- **Modelo contenedor real:** cada **Banco / App** (`AccountType.institution`) solo guarda `Nombre` + `Color` y agrupa sus **Tarjetas** (`Débito` y/o `Crédito`). Los **Apartados** solo están disponibles en `Efectivo` o si el banco tiene al menos una tarjeta de `Débito`.
+- **Sin menú `⋮`:** tocar cualquier tarjeta en `Cuentas` abre su pantalla dedicada **`AccountDetailScreen`** (hero inteligente según tipo, acciones rápidas, tarjetas, apartados, últimos movimientos y lápiz para editar/archivar).
+- **Sin subtítulo redundante** debajo del header `Cuentas`; `Prepago` (ej. Urbani, vales, gift cards) vive aparte sin crédito ni apartados.
+- **Al crear un `Banco / App`:** abre directo su `AccountDetailScreen` para agregar `Débito` y/o `Crédito`.
+- **Botón `IceGhostButton` (`Agregar cuenta`)** al final de la lista.
 
 ---
 

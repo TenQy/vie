@@ -90,6 +90,7 @@ abstract final class FinancesVisuals {
   static IconData defaultIconForAccountType(AccountType type) {
     return switch (type) {
       AccountType.cash => LucideIcons.banknote,
+      AccountType.institution => LucideIcons.landmark,
       AccountType.debit => LucideIcons.wallet,
       AccountType.prepaid => LucideIcons.bus,
       AccountType.credit => LucideIcons.creditCard,
@@ -99,6 +100,7 @@ abstract final class FinancesVisuals {
   static String defaultIconKeyForAccountType(AccountType type) {
     return switch (type) {
       AccountType.cash => 'banknote',
+      AccountType.institution => 'landmark',
       AccountType.debit => 'wallet',
       AccountType.prepaid => 'bus',
       AccountType.credit => 'credit_card',

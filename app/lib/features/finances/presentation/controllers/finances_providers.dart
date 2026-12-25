@@ -13,6 +13,7 @@ final financesInitProvider = FutureProvider<void>((ref) async {
 });
 
 final financeAccountsProvider = StreamProvider<List<AccountEntity>>((ref) {
+  ref.watch(financesInitProvider);
   return ref.watch(financesRepositoryProvider).watchAccounts();
 });
 

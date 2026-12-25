@@ -5,14 +5,14 @@ import '../../../../core/theme/theme.dart';
 import '../../../../core/widgets/app_header.dart';
 import '../../../../core/widgets/empty_state.dart';
 import '../../domain/entities/account_entity.dart';
+import '../../domain/entities/pocket_entity.dart';
 import '../../domain/entities/transaction_entity.dart';
 import '../controllers/finances_providers.dart';
 import '../widgets/accounts/account_card.dart';
 import '../widgets/accounts/account_form_sheet.dart';
-import '../widgets/accounts/adjust_balance_sheet.dart';
 import '../widgets/accounts/credit_card_tile.dart';
-import '../widgets/accounts/pocket_form_sheet.dart';
 import '../widgets/shared/transaction_form_sheet.dart';
+import 'account_detail_screen.dart';
 
 class AccountsScreen extends ConsumerWidget {
   const AccountsScreen({super.key});
@@ -22,16 +22,17 @@ class AccountsScreen extends ConsumerWidget {
     final accounts = ref.watch(financeAccountsProvider).valueOrNull ?? const [];
     final pockets = ref.watch(financePocketsProvider).valueOrNull ?? const [];
 
-    final cashAndBanks = accounts
-        .where((a) => a.type == AccountType.cash || a.type == AccountType.debit)
-        .toList();
-    final prepaid =
-        accounts.where((a) => a.type == AccountType.prepaid).toList();
-    final orphanCards = accounts
+    final institutionIds =
+        accounts.where((a) => a.isInstitution).map((a) => a.id).toSet();
+    final primaryAccounts = accounts
         .where((a) =>
-            a.isCredit &&
-            (a.parentAccountId == null ||
-                !cashAndBanks.any((b) => b.id == a.parentAccountId)))
+            a.isCash ||
+            a.isInstitution ||
+            (a.isDebit && !institutionIds.contains(a.parentAccountId)))
+        .toList();
+    final prepaid = accounts.where((a) => a.isPrepaid).toList();
+    final orphanCards = accounts
+        .where((a) => a.isCredit && !institutionIds.contains(a.parentAccountId))
         .toList();
 
     return Scaffold(
@@ -45,113 +46,98 @@ class AccountsScreen extends ConsumerWidget {
                   'Crea tus cuentas para ver tu disponible y crédito.',
               actionLabel: 'Nueva cuenta',
               actionIcon: LucideIcons.plus,
-              onAction: () => showAccountFormSheet(context),
+              onAction: () => _createAccount(context),
             )
           : ListView(
               padding: const EdgeInsets.fromLTRB(16, 6, 16, 112),
               children: [
-                for (final acc in cashAndBanks)
-                  Padding(
-                    padding: const EdgeInsets.only(bottom: 12),
-                    child: AccountCard(
-                      account: acc,
-                      linkedCards: accounts
-                          .where(
-                              (c) => c.isCredit && c.parentAccountId == acc.id)
-                          .toList(),
-                      linkedPockets:
-                          pockets.where((p) => p.accountId == acc.id).toList(),
-                      onEdit: () =>
-                          showAccountFormSheet(context, existing: acc),
-                      onAdjust: () => showAdjustBalanceSheet(
-                        context,
-                        title: acc.name,
-                        currentBalanceCents: acc.balanceCents,
-                        isCredit: false,
-                        accountId: acc.id,
-                      ),
-                      onAddCreditCard: acc.type == AccountType.debit
-                          ? () => showAccountFormSheet(
-                                context,
-                                initialType: AccountType.credit,
-                                parentAccountId: acc.id,
-                              )
-                          : null,
-                      onAddPocket: () => showPocketFormSheet(
-                        context,
-                        preselectedAccountId: acc.id,
-                      ),
-                      onPayCard: (card) => showTransactionFormSheet(
-                        context,
-                        initialType: TransactionType.creditPayment,
-                        preselectedDestinationAccountId: card.id,
-                      ),
-                      onEditCard: (card) =>
-                          showAccountFormSheet(context, existing: card),
-                      onEditPocket: (pocket) =>
-                          showPocketFormSheet(context, existing: pocket),
-                    ),
-                  ),
+                for (final acc in primaryAccounts) ...[
+                  _buildAccountTile(context, acc, accounts, pockets),
+                  const SizedBox(height: 12),
+                ],
                 if (prepaid.isNotEmpty) ...[
                   const SizedBox(height: 8),
                   const _GroupLabel('Prepago'),
                   const SizedBox(height: 8),
-                  for (final acc in prepaid)
-                    Padding(
-                      padding: const EdgeInsets.only(bottom: 12),
-                      child: AccountCard(
-                        account: acc,
-                        linkedPockets: pockets
-                            .where((p) => p.accountId == acc.id)
-                            .toList(),
-                        onEdit: () =>
-                            showAccountFormSheet(context, existing: acc),
-                        onAdjust: () => showAdjustBalanceSheet(
-                          context,
-                          title: acc.name,
-                          currentBalanceCents: acc.balanceCents,
-                          isCredit: false,
-                          accountId: acc.id,
-                        ),
-                      ),
+                  for (final acc in prepaid) ...[
+                    AccountCard(
+                      account: acc,
+                      onTap: () => _openDetail(context, acc.id),
                     ),
+                    const SizedBox(height: 12),
+                  ],
                 ],
                 if (orphanCards.isNotEmpty) ...[
                   const SizedBox(height: 8),
                   const _GroupLabel('Tarjetas'),
                   const SizedBox(height: 8),
-                  for (final card in orphanCards)
-                    Padding(
-                      padding: const EdgeInsets.only(bottom: 12),
-                      child: CreditCardTile(
-                        card: card,
-                        onEdit: () =>
-                            showAccountFormSheet(context, existing: card),
-                        onAdjust: () => showAdjustBalanceSheet(
-                          context,
-                          title: card.name,
-                          currentBalanceCents: card.balanceCents,
-                          isCredit: true,
-                          accountId: card.id,
-                        ),
-                        onPay: () => showTransactionFormSheet(
-                          context,
-                          initialType: TransactionType.creditPayment,
-                          preselectedDestinationAccountId: card.id,
-                        ),
+                  for (final card in orphanCards) ...[
+                    CreditCardTile(
+                      card: card,
+                      onTap: () => _openDetail(context, card.id),
+                      onPay: () => showTransactionFormSheet(
+                        context,
+                        initialType: TransactionType.creditPayment,
+                        preselectedDestinationAccountId: card.id,
                       ),
                     ),
+                    const SizedBox(height: 12),
+                  ],
                 ],
                 const SizedBox(height: 8),
                 Center(
                   child: IceGhostButton(
                     label: 'Agregar cuenta',
                     icon: LucideIcons.plus,
-                    onTap: () => showAccountFormSheet(context),
+                    onTap: () => _createAccount(context),
                   ),
                 ),
               ],
             ),
+    );
+  }
+
+  Widget _buildAccountTile(
+    BuildContext context,
+    AccountEntity acc,
+    List<AccountEntity> accounts,
+    List<PocketEntity> pockets,
+  ) {
+    final childCards = acc.isInstitution
+        ? accounts.where((c) => c.parentAccountId == acc.id).toList()
+        : const <AccountEntity>[];
+    final pocketOwners = acc.isInstitution
+        ? childCards.where((c) => c.isDebit).map((c) => c.id).toSet()
+        : {acc.id};
+    final linkedPockets =
+        pockets.where((p) => pocketOwners.contains(p.accountId)).toList();
+
+    return AccountCard(
+      account: acc,
+      linkedCards: childCards,
+      linkedPockets: linkedPockets,
+      onTap: () => _openDetail(context, acc.id),
+      onTapCard: (card) => _openDetail(context, card.id),
+      onPayCard: (card) => showTransactionFormSheet(
+        context,
+        initialType: TransactionType.creditPayment,
+        preselectedDestinationAccountId: card.id,
+      ),
+    );
+  }
+
+  Future<void> _createAccount(BuildContext context) async {
+    final created = await showAccountFormSheet(context);
+    if (created != null && created.isInstitution && context.mounted) {
+      _openDetail(context, created.id);
+    }
+  }
+
+  void _openDetail(BuildContext context, String id) {
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => AccountDetailScreen(accountId: id),
+      ),
     );
   }
 }

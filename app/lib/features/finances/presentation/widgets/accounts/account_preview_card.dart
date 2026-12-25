@@ -91,16 +91,17 @@ class AccountPreviewCard extends StatelessWidget {
                   ],
                 ),
               ),
-              MoneyText(
-                balanceCents,
-                style: AppTypography.titleMedium.copyWith(
-                  fontSize: 18,
-                  fontWeight: FontWeight.w700,
-                  color: isCredit
-                      ? const Color(0xFFEFC999)
-                      : AppColors.iceTextPrimary,
+              if (type != AccountType.institution)
+                MoneyText(
+                  balanceCents,
+                  style: AppTypography.titleMedium.copyWith(
+                    fontSize: 18,
+                    fontWeight: FontWeight.w700,
+                    color: isCredit
+                        ? const Color(0xFFEFC999)
+                        : AppColors.iceTextPrimary,
+                  ),
                 ),
-              ),
             ],
           ),
           if (isCredit && limitCents != null && limitCents! > 0) ...[
@@ -142,7 +143,8 @@ class AccountPreviewCard extends StatelessWidget {
 
   String _placeholderFor(AccountType type) {
     return switch (type) {
-      AccountType.cash => 'Cartera',
+      AccountType.cash => 'Efectivo',
+      AccountType.institution => 'Banco o app',
       AccountType.debit => 'Débito',
       AccountType.prepaid => 'Prepago',
       AccountType.credit => 'Tarjeta de crédito',

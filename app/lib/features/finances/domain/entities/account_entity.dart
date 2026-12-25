@@ -1,6 +1,7 @@
 enum AccountType {
   cash('cash', 'Efectivo'),
-  debit('debit', 'Bancaria'),
+  institution('institution', 'Banco / App'),
+  debit('debit', 'Débito'),
   prepaid('prepaid', 'Prepago'),
   credit('credit', 'Crédito');
 
@@ -10,7 +11,7 @@ enum AccountType {
   const AccountType(this.value, this.label);
 
   static AccountType fromValue(String value) {
-    if (value == 'bank') return AccountType.debit;
+    if (value == 'bank') return AccountType.institution;
     return AccountType.values.firstWhere(
       (t) => t.value == value,
       orElse: () => AccountType.debit,
@@ -22,10 +23,11 @@ class AccountEntity {
   final String id;
   final String name;
   final AccountType type;
-  /// Optional parent bank account id (groups credit cards inside a bank).
+  /// Optional parent institution id (groups debit/credit cards under a bank/app).
   final String? parentAccountId;
-  /// For non-credit: free liquid balance (excluding pockets).
+  /// For non-credit (cash, debit, prepaid): free liquid balance (excluding pockets).
   /// For credit: current used amount / debt owed.
+  /// For institution containers: always 0 (money lives on child cards).
   final int balanceCents;
   final int? creditLimitCents;
   final String colorHex;
@@ -53,6 +55,10 @@ class AccountEntity {
   });
 
   bool get isCredit => type == AccountType.credit;
+  bool get isInstitution => type == AccountType.institution;
+  bool get isDebit => type == AccountType.debit;
+  bool get isCash => type == AccountType.cash;
+  bool get isPrepaid => type == AccountType.prepaid;
 
   /// Available credit for credit cards; 0 for non-credit accounts.
   int get availableCreditCents {

@@ -30,13 +30,13 @@ class AppDatabase extends _$AppDatabase {
         onCreate: (m) => m.createAll(),
         onUpgrade: (m, from, to) async {
           if (from < 2) {
+            // createTable uses the latest v3 schema, so parent_account_id is already included.
             await m.createTable(financeAccounts);
             await m.createTable(financePockets);
             await m.createTable(financeCategories);
             await m.createTable(financeTransactions);
             await m.createTable(financeQuickTemplates);
-          }
-          if (from < 3) {
+          } else if (from < 3) {
             await m.addColumn(financeAccounts, financeAccounts.parentAccountId);
           }
         },

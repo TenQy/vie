@@ -9,6 +9,15 @@ void main() {
     final now = DateTime(2026, 12, 24);
     final accounts = [
       AccountEntity(
+        id: 'mp_bank',
+        name: 'Mercado Pago',
+        type: AccountType.institution,
+        // Even if a stale non-zero value existed on container, summary ignores it.
+        balanceCents: 99999,
+        createdAt: now,
+        updatedAt: now,
+      ),
+      AccountEntity(
         id: 'cash',
         name: 'Efectivo',
         type: AccountType.cash,

@@ -1,0 +1,287 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:uuid/uuid.dart';
+import '../../../../../core/theme/ice_input_decoration.dart';
+import '../../../../../core/theme/theme.dart';
+import '../../../../../core/utils/money_formatter.dart';
+import '../../../../../core/widgets/ice_bottom_sheet.dart';
+import '../../../../../core/widgets/ice_primary_button.dart';
+import '../../../domain/entities/account_entity.dart';
+import '../../controllers/finances_providers.dart';
+import '../../providers/finances_repository_provider.dart';
+import '../../utils/finances_visuals.dart';
+import '../shared/color_palette_sheet.dart';
+import '../shared/color_swatch_row.dart';
+import 'account_preview_card.dart';
+import 'account_type_chips.dart';
+
+/// Frosted sheet to add or edit a Debit or Credit card inside a bank container.
+Future<void> showCardFormSheet(
+  BuildContext context, {
+  required String parentAccountId,
+  required String defaultColorHex,
+  AccountEntity? existing,
+  AccountType initialType = AccountType.debit,
+}) {
+  return showIceBottomSheet<void>(
+    context,
+    builder: (_) => _CardFormSheet(
+      parentAccountId: existing?.parentAccountId ?? parentAccountId,
+      defaultColorHex: defaultColorHex,
+      existing: existing,
+      initialType: existing?.type ?? initialType,
+    ),
+  );
+}
+
+class _CardFormSheet extends ConsumerStatefulWidget {
+  final String parentAccountId;
+  final String defaultColorHex;
+  final AccountEntity? existing;
+  final AccountType initialType;
+
+  const _CardFormSheet({
+    required this.parentAccountId,
+    required this.defaultColorHex,
+    this.existing,
+    required this.initialType,
+  });
+
+  @override
+  ConsumerState<_CardFormSheet> createState() => _CardFormSheetState();
+}
+
+class _CardFormSheetState extends ConsumerState<_CardFormSheet> {
+  late final TextEditingController _nameCtrl;
+  late final TextEditingController _amountCtrl;
+  late AccountType _type;
+  late String _colorHex;
+  bool _showingPalette = false;
+  String? _error;
+
+  @override
+  void initState() {
+    super.initState();
+    final e = widget.existing;
+    _type = widget.initialType;
+    _colorHex = e?.colorHex ?? widget.defaultColorHex;
+    _nameCtrl = TextEditingController(
+      text: e?.name ?? (_type == AccountType.credit ? 'Crédito' : 'Débito'),
+    );
+    final initAmt = e == null
+        ? ''
+        : (_type == AccountType.credit
+            ? MoneyFormatter.toEditableText(e.creditLimitCents ?? 0)
+            : MoneyFormatter.toEditableText(e.balanceCents));
+    _amountCtrl = TextEditingController(text: initAmt);
+    _nameCtrl.addListener(_refresh);
+    _amountCtrl.addListener(_refresh);
+  }
+
+  void _refresh() => setState(() {});
+
+  @override
+  void dispose() {
+    _nameCtrl.dispose();
+    _amountCtrl.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final isCredit = _type == AccountType.credit;
+    final parsedAmount = MoneyFormatter.parseToCents(_amountCtrl.text) ?? 0;
+
+    return AnimatedSwitcher(
+      duration: const Duration(milliseconds: 240),
+      switchInCurve: Curves.easeOutCubic,
+      switchOutCurve: Curves.easeInCubic,
+      child: _showingPalette
+          ? ColorPalettePanel(
+              key: const ValueKey('palette'),
+              selectedHex: _colorHex,
+              onSelect: (hex) {
+                _selectColor(hex);
+                setState(() => _showingPalette = false);
+              },
+              onBack: () => setState(() => _showingPalette = false),
+            )
+          : _buildForm(isCredit, parsedAmount),
+    );
+  }
+
+  Widget _buildForm(bool isCredit, int parsedAmount) {
+    final recent = ref.watch(recentFinanceColorsProvider);
+    return Column(
+      key: const ValueKey('card_form'),
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Row(
+          children: [
+            Expanded(
+              child: Text(
+                widget.existing == null ? 'Nueva tarjeta' : 'Editar tarjeta',
+                style: AppTypography.titleLarge.copyWith(fontSize: 22),
+              ),
+            ),
+            if (widget.existing != null)
+              IconButton(
+                tooltip: 'Archivar tarjeta',
+                onPressed: _confirmArchive,
+                icon: Icon(
+                  LucideIcons.archive,
+                  size: 19,
+                  color: AppColors.error.withValues(alpha: 0.85),
+                ),
+              ),
+          ],
+        ),
+        const SizedBox(height: 14),
+        AccountPreviewCard(
+          name: _nameCtrl.text,
+          type: _type,
+          colorHex: _colorHex,
+          balanceCents:
+              isCredit ? (widget.existing?.balanceCents ?? 0) : parsedAmount,
+          limitCents: isCredit ? parsedAmount : null,
+        ),
+        const SizedBox(height: 16),
+        if (widget.existing == null) ...[
+          AccountTypeChips(
+            selected: _type,
+            options: const [AccountType.debit, AccountType.credit],
+            onChanged: (next) => setState(() {
+              _type = next;
+              final curr = _nameCtrl.text.trim();
+              if (curr == 'Débito' || curr == 'Crédito' || curr.isEmpty) {
+                _nameCtrl.text =
+                    next == AccountType.credit ? 'Crédito' : 'Débito';
+              }
+              _error = null;
+            }),
+          ),
+          const SizedBox(height: 16),
+        ],
+        TextField(
+          controller: _nameCtrl,
+          textCapitalization: TextCapitalization.sentences,
+          textInputAction: TextInputAction.next,
+          decoration: iceInputDecoration(
+            label: 'Nombre',
+            hint: isCredit ? 'Ej. Crédito, Oro, Virtual' : 'Ej. Débito',
+          ),
+        ),
+        const SizedBox(height: 12),
+        TextField(
+          controller: _amountCtrl,
+          keyboardType: const TextInputType.numberWithOptions(decimal: true),
+          decoration: iceInputDecoration(
+            label: isCredit ? 'Límite de crédito' : 'Saldo disponible',
+            hint: '0.00',
+            prefix: '\$ ',
+          ),
+        ),
+        const SizedBox(height: 16),
+        Text('Color', style: AppTypography.labelSmall),
+        const SizedBox(height: 10),
+        ColorSwatchRow(
+          selectedHex: _colorHex,
+          recentHexes: recent,
+          onChanged: _selectColor,
+          onOpenMore: () {
+            FocusScope.of(context).unfocus();
+            setState(() => _showingPalette = true);
+          },
+        ),
+        if (_error != null) ...[
+          const SizedBox(height: 12),
+          Text(
+            _error!,
+            style: AppTypography.bodyMedium.copyWith(color: AppColors.error),
+          ),
+        ],
+        const SizedBox(height: 20),
+        IcePrimaryButton(
+          label: widget.existing == null ? 'Agregar tarjeta' : 'Guardar cambios',
+          onTap: _submit,
+        ),
+      ],
+    );
+  }
+
+  void _selectColor(String hex) {
+    setState(() => _colorHex = hex);
+    final curr = ref.read(recentFinanceColorsProvider);
+    ref.read(recentFinanceColorsProvider.notifier).state = [
+      hex,
+      ...curr.where((c) => c.toUpperCase() != hex.toUpperCase()),
+    ].take(2).toList();
+  }
+
+  Future<void> _confirmArchive() async {
+    final existing = widget.existing;
+    if (existing == null) return;
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        backgroundColor: AppColors.iceDialogSurface,
+        title: const Text('Archivar tarjeta'),
+        content: Text('¿Archivar "${existing.name}"?'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(ctx).pop(false),
+            child: const Text('Cancelar'),
+          ),
+          TextButton(
+            onPressed: () => Navigator.of(ctx).pop(true),
+            child: const Text(
+              'Archivar',
+              style: TextStyle(color: AppColors.error),
+            ),
+          ),
+        ],
+      ),
+    );
+    if (ok != true) return;
+    await ref.read(financesRepositoryProvider).archiveAccount(existing.id);
+    if (mounted) Navigator.of(context).pop();
+  }
+
+  Future<void> _submit() async {
+    final name = _nameCtrl.text.trim();
+    if (name.isEmpty) {
+      return setState(() => _error = 'Escribe un nombre para la tarjeta.');
+    }
+    final amountCents = _amountCtrl.text.trim().isEmpty
+        ? 0
+        : MoneyFormatter.parseToCents(_amountCtrl.text);
+    if (amountCents == null) {
+      return setState(() => _error = 'Ingresa un monto válido.');
+    }
+    final isCredit = _type == AccountType.credit;
+    if (isCredit && amountCents <= 0) {
+      return setState(() => _error = 'Ingresa el límite de crédito.');
+    }
+    final now = DateTime.now();
+    await ref.read(financesRepositoryProvider).saveAccount(
+          AccountEntity(
+            id: widget.existing?.id ?? const Uuid().v4(),
+            name: name,
+            type: _type,
+            parentAccountId: widget.parentAccountId,
+            balanceCents:
+                isCredit ? (widget.existing?.balanceCents ?? 0) : amountCents,
+            creditLimitCents: isCredit ? amountCents : null,
+            colorHex: _colorHex,
+            iconKey: widget.existing?.iconKey ??
+                FinancesVisuals.defaultIconKeyForAccountType(_type),
+            orderIndex: widget.existing?.orderIndex ?? 0,
+            createdAt: widget.existing?.createdAt ?? now,
+            updatedAt: now,
+          ),
+        );
+    if (mounted) Navigator.of(context).pop();
+  }
+}
