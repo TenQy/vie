@@ -1,10 +1,11 @@
-import 'package:material_ui/material_ui.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:material_ui/material_ui.dart';
 import '../../../../../core/theme/theme.dart';
-import '../../../../../core/utils/money_formatter.dart';
+import '../../../../../core/widgets/money_text.dart';
 import '../../../domain/entities/account_entity.dart';
 import '../../utils/finances_visuals.dart';
 
+/// Physical-style frosted credit card tile matching AccountPreviewCard.
 class CreditCardTile extends StatelessWidget {
   final AccountEntity card;
   final VoidCallback onEdit;
@@ -21,35 +22,88 @@ class CreditCardTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final color = FinancesVisuals.parseColor(card.colorHex);
+    final accent = FinancesVisuals.parseColor(card.colorHex);
     final limit = card.creditLimitCents ?? 0;
     final ratio = card.creditUtilization.clamp(0.0, 1.0);
 
     return Container(
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.fromLTRB(16, 14, 10, 14),
       decoration: BoxDecoration(
-        color: AppColors.surfaceCard,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: color.withValues(alpha: 0.4)),
+        borderRadius: BorderRadius.circular(20),
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [
+            accent.withValues(alpha: 0.24),
+            const Color(0xFF0F1928).withValues(alpha: 0.88),
+          ],
+        ),
+        border: Border.all(
+          color: accent.withValues(alpha: 0.30),
+          width: 0.85,
+        ),
       ),
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Row(
             children: [
-              Icon(LucideIcons.creditCard, color: color, size: 20),
-              const SizedBox(width: 8),
-              Expanded(
-                child: Text(card.name, style: AppTypography.titleMedium),
+              Container(
+                width: 36,
+                height: 36,
+                decoration: BoxDecoration(
+                  color: accent.withValues(alpha: 0.20),
+                  borderRadius: BorderRadius.circular(11),
+                ),
+                child: Icon(LucideIcons.creditCard, color: accent, size: 18),
               ),
-              TextButton(onPressed: onPay, child: const Text('Pagar')),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      card.name,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: AppTypography.titleMedium.copyWith(
+                        color: AppColors.iceTextPrimary,
+                      ),
+                    ),
+                    Text(
+                      'Crédito',
+                      style: AppTypography.labelSmall.copyWith(
+                        color: accent.withValues(alpha: 0.9),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              GestureDetector(
+                onTap: onPay,
+                child: Container(
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                  decoration: BoxDecoration(
+                    color: accent.withValues(alpha: 0.18),
+                    borderRadius: BorderRadius.circular(999),
+                  ),
+                  child: Text(
+                    'Pagar',
+                    style: AppTypography.labelSmall.copyWith(
+                      color: AppColors.iceTextPrimary,
+                      fontSize: 11.5,
+                    ),
+                  ),
+                ),
+              ),
               PopupMenuButton<String>(
                 icon: const Icon(
                   LucideIcons.moreVertical,
-                  size: 18,
-                  color: AppColors.textSecondary,
+                  size: 17,
+                  color: AppColors.iceTextMuted,
                 ),
-                color: AppColors.surfaceElevated,
+                color: AppColors.iceDialogSurface,
                 onSelected: (v) {
                   if (v == 'adjust') onAdjust();
                   if (v == 'edit') onEdit();
@@ -61,40 +115,56 @@ class CreditCardTile extends StatelessWidget {
               ),
             ],
           ),
-          const SizedBox(height: 8),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Text(
-                'Usado: ${MoneyFormatter.format(card.balanceCents)}',
-                style: AppTypography.bodyMedium.copyWith(
-                  color: AppColors.warning,
-                  fontWeight: FontWeight.w700,
+          const SizedBox(height: 12),
+          Padding(
+            padding: const EdgeInsets.only(right: 6),
+            child: Column(
+              children: [
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    MoneyText(
+                      card.balanceCents,
+                      prefix: 'Usado ',
+                      style: AppTypography.bodyMedium.copyWith(
+                        color: const Color(0xFFEFC999),
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                    MoneyText(
+                      limit,
+                      prefix: 'Límite ',
+                      compactZeroDecimals: true,
+                      style: AppTypography.labelSmall.copyWith(
+                        color: AppColors.iceTextMuted,
+                      ),
+                    ),
+                  ],
                 ),
-              ),
-              Text(
-                'Límite: ${MoneyFormatter.format(limit, compactZeroDecimals: true)}',
-                style: AppTypography.bodyMedium,
-              ),
-            ],
-          ),
-          const SizedBox(height: 8),
-          ClipRRect(
-            borderRadius: BorderRadius.circular(6),
-            child: LinearProgressIndicator(
-              value: ratio,
-              minHeight: 7,
-              backgroundColor: AppColors.surfaceElevated,
-              valueColor: AlwaysStoppedAnimation<Color>(
-                ratio > 0.7 ? AppColors.error : color,
-              ),
-            ),
-          ),
-          const SizedBox(height: 6),
-          Text(
-            'Disponible: ${MoneyFormatter.format(card.availableCreditCents)}',
-            style: AppTypography.labelSmall.copyWith(
-              color: AppColors.textSecondary,
+                const SizedBox(height: 7),
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(4),
+                  child: LinearProgressIndicator(
+                    value: ratio,
+                    minHeight: 4.5,
+                    backgroundColor: Colors.white.withValues(alpha: 0.08),
+                    valueColor: AlwaysStoppedAnimation<Color>(
+                      ratio > 0.75 ? AppColors.error : accent,
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 6),
+                Align(
+                  alignment: Alignment.centerLeft,
+                  child: MoneyText(
+                    card.availableCreditCents,
+                    prefix: 'Disponible ',
+                    style: AppTypography.labelSmall.copyWith(
+                      color: AppColors.iceTextSoft,
+                    ),
+                  ),
+                ),
+              ],
             ),
           ),
         ],

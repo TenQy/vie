@@ -1,6 +1,6 @@
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:material_ui/material_ui.dart';
 import '../../../../core/theme/theme.dart';
 import '../../../../core/widgets/app_header.dart';
 import '../../../../core/widgets/empty_state.dart';
@@ -11,7 +11,6 @@ import '../widgets/accounts/account_card.dart';
 import '../widgets/accounts/account_form_sheet.dart';
 import '../widgets/accounts/adjust_balance_sheet.dart';
 import '../widgets/accounts/credit_card_tile.dart';
-import '../widgets/accounts/pocket_card.dart';
 import '../widgets/accounts/pocket_form_sheet.dart';
 import '../widgets/shared/transaction_form_sheet.dart';
 
@@ -23,8 +22,17 @@ class AccountsScreen extends ConsumerWidget {
     final accounts = ref.watch(financeAccountsProvider).valueOrNull ?? const [];
     final pockets = ref.watch(financePocketsProvider).valueOrNull ?? const [];
 
-    final liquidAccounts = accounts.where((a) => !a.isCredit).toList();
-    final creditCards = accounts.where((a) => a.isCredit).toList();
+    final cashAndBanks = accounts
+        .where((a) => a.type == AccountType.cash || a.type == AccountType.debit)
+        .toList();
+    final prepaid =
+        accounts.where((a) => a.type == AccountType.prepaid).toList();
+    final orphanCards = accounts
+        .where((a) =>
+            a.isCredit &&
+            (a.parentAccountId == null ||
+                !cashAndBanks.any((b) => b.id == a.parentAccountId)))
+        .toList();
 
     return Scaffold(
       backgroundColor: Colors.transparent,
@@ -40,22 +48,19 @@ class AccountsScreen extends ConsumerWidget {
               onAction: () => showAccountFormSheet(context),
             )
           : ListView(
-              padding: const EdgeInsets.fromLTRB(16, 8, 16, 96),
+              padding: const EdgeInsets.fromLTRB(16, 6, 16, 112),
               children: [
-                _SectionHeader(
-                  title: 'Cuentas disponibles',
-                  actionLabel: '+ Cuenta',
-                  onAction: () => showAccountFormSheet(context),
-                ),
-                const SizedBox(height: 8),
-                for (final acc in liquidAccounts)
+                for (final acc in cashAndBanks)
                   Padding(
-                    padding: const EdgeInsets.only(bottom: 10),
+                    padding: const EdgeInsets.only(bottom: 12),
                     child: AccountCard(
                       account: acc,
-                      pocketsTotalCents: pockets
-                          .where((p) => p.accountId == acc.id)
-                          .fold(0, (sum, p) => sum + p.balanceCents),
+                      linkedCards: accounts
+                          .where(
+                              (c) => c.isCredit && c.parentAccountId == acc.id)
+                          .toList(),
+                      linkedPockets:
+                          pockets.where((p) => p.accountId == acc.id).toList(),
                       onEdit: () =>
                           showAccountFormSheet(context, existing: acc),
                       onAdjust: () => showAdjustBalanceSheet(
@@ -72,27 +77,52 @@ class AccountsScreen extends ConsumerWidget {
                                 parentAccountId: acc.id,
                               )
                           : null,
+                      onAddPocket: () => showPocketFormSheet(
+                        context,
+                        preselectedAccountId: acc.id,
+                      ),
+                      onPayCard: (card) => showTransactionFormSheet(
+                        context,
+                        initialType: TransactionType.creditPayment,
+                        preselectedDestinationAccountId: card.id,
+                      ),
+                      onEditCard: (card) =>
+                          showAccountFormSheet(context, existing: card),
+                      onEditPocket: (pocket) =>
+                          showPocketFormSheet(context, existing: pocket),
                     ),
                   ),
-                const SizedBox(height: 16),
-                _SectionHeader(
-                  title: 'Tarjetas de crédito',
-                  actionLabel: '+ Tarjeta',
-                  onAction: () => showAccountFormSheet(
-                    context,
-                    initialType: AccountType.credit,
-                  ),
-                ),
-                const SizedBox(height: 8),
-                if (creditCards.isEmpty)
-                  Text(
-                    'Agrega Nu C o Mercado Pago C para llevar control de límite y deuda.',
-                    style: AppTypography.bodyMedium,
-                  )
-                else
-                  for (final card in creditCards)
+                if (prepaid.isNotEmpty) ...[
+                  const SizedBox(height: 8),
+                  const _GroupLabel('Prepago'),
+                  const SizedBox(height: 8),
+                  for (final acc in prepaid)
                     Padding(
-                      padding: const EdgeInsets.only(bottom: 10),
+                      padding: const EdgeInsets.only(bottom: 12),
+                      child: AccountCard(
+                        account: acc,
+                        linkedPockets: pockets
+                            .where((p) => p.accountId == acc.id)
+                            .toList(),
+                        onEdit: () =>
+                            showAccountFormSheet(context, existing: acc),
+                        onAdjust: () => showAdjustBalanceSheet(
+                          context,
+                          title: acc.name,
+                          currentBalanceCents: acc.balanceCents,
+                          isCredit: false,
+                          accountId: acc.id,
+                        ),
+                      ),
+                    ),
+                ],
+                if (orphanCards.isNotEmpty) ...[
+                  const SizedBox(height: 8),
+                  const _GroupLabel('Tarjetas'),
+                  const SizedBox(height: 8),
+                  for (final card in orphanCards)
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: 12),
                       child: CreditCardTile(
                         card: card,
                         onEdit: () =>
@@ -111,64 +141,36 @@ class AccountsScreen extends ConsumerWidget {
                         ),
                       ),
                     ),
-                const SizedBox(height: 16),
-                _SectionHeader(
-                  title: 'Apartados',
-                  actionLabel: '+ Apartado',
-                  onAction: () => showPocketFormSheet(context),
-                ),
+                ],
                 const SizedBox(height: 8),
-                if (pockets.isEmpty)
-                  Text(
-                    'Crea apartados como Crédito, Ahorro o Navidad ligados a una cuenta.',
-                    style: AppTypography.bodyMedium,
-                  )
-                else
-                  for (final pocket in pockets)
-                    Padding(
-                      padding: const EdgeInsets.only(bottom: 10),
-                      child: PocketCard(
-                        pocket: pocket,
-                        parentAccountName: accounts
-                                .where((a) => a.id == pocket.accountId)
-                                .firstOrNull
-                                ?.name ??
-                            'Cuenta',
-                        onEdit: () =>
-                            showPocketFormSheet(context, existing: pocket),
-                        onAdjust: () => showAdjustBalanceSheet(
-                          context,
-                          title: pocket.name,
-                          currentBalanceCents: pocket.balanceCents,
-                          isCredit: false,
-                          pocketId: pocket.id,
-                        ),
-                      ),
-                    ),
+                Center(
+                  child: IceGhostButton(
+                    label: 'Agregar cuenta',
+                    icon: LucideIcons.plus,
+                    onTap: () => showAccountFormSheet(context),
+                  ),
+                ),
               ],
             ),
     );
   }
 }
 
-class _SectionHeader extends StatelessWidget {
-  final String title;
-  final String actionLabel;
-  final VoidCallback onAction;
-
-  const _SectionHeader({
-    required this.title,
-    required this.actionLabel,
-    required this.onAction,
-  });
+class _GroupLabel extends StatelessWidget {
+  final String text;
+  const _GroupLabel(this.text);
 
   @override
   Widget build(BuildContext context) {
-    return Row(
-      children: [
-        Expanded(child: Text(title, style: AppTypography.titleMedium)),
-        TextButton(onPressed: onAction, child: Text(actionLabel)),
-      ],
+    return Padding(
+      padding: const EdgeInsets.only(left: 4),
+      child: Text(
+        text,
+        style: AppTypography.labelSmall.copyWith(
+          color: AppColors.iceTextMuted,
+          letterSpacing: 0.6,
+        ),
+      ),
     );
   }
 }

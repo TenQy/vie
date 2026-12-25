@@ -29,11 +29,11 @@ Orden vertical pensado para entender tu situación en **2 segundos**:
 
 ## 2. Cuentas (`AccountsScreen`)
 
-- **Cuentas disponibles:** filas limpias dentro de un contenedor agrupado (squircle de color del banco, tipo, total en apartados si tiene, `MoneyText` y menú `⋮`).
-- **Tarjetas de crédito (`CreditCardTile`):**
-  - Estética de **tarjeta física** con degradado sutil del color de la tarjeta (ej. Nu morado `#8B5CF6`, MP celeste `#0EA5E9`), chip minimalista simulado, nombre, deuda/usado, disponible, barra de utilización delgada y botón pill **Pagar**.
-- **Apartados (`PocketCard`):**
-  - Contenedor limpio con indicador de respaldo TDC o meta con barra de progreso.
+- **Sin subtítulo redundante** debajo del header `Cuentas` (las tarjetas de `Efectivo` y cuentas bancarias arrancan directo).
+- **Tarjetas cristalinas (`AccountCard`, `CreditCardTile`)**: reutilizan el degradado diagonal, borde sutil, squircle con icono y `MoneyText` de `AccountPreviewCard`.
+- **Agrupación por banco**: cada cuenta bancaria muestra sus **tarjetas de crédito** (`parentAccountId`) y **apartados** directamente adentro como filas compactas (con botón rápido `Pagar` en crédito).
+- **Botón `IceGhostButton` (`Agregar cuenta`)** al final de la lista para mantener la pantalla limpia.
+- **Siguiente paso planeado:** reemplazar el menú `⋮` y los sheets rápidos por una **pantalla dedicada por cuenta (`AccountDetailScreen`)** con toda su configuración completa.
 
 ---
 
