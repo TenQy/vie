@@ -1,9 +1,14 @@
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
+import '../../../../../core/theme/ice_input_decoration.dart';
 import '../../../../../core/theme/theme.dart';
 import '../../../../../core/utils/money_formatter.dart';
+import '../../../../../core/widgets/ice_bottom_sheet.dart';
+import '../../../../../core/widgets/ice_primary_button.dart';
+import '../../../../../core/widgets/money_text.dart';
 import '../../providers/finances_repository_provider.dart';
 
+/// Frosted sheet to reconcile an account or pocket balance with live delta preview.
 Future<void> showAdjustBalanceSheet(
   BuildContext context, {
   required String title,
@@ -12,13 +17,8 @@ Future<void> showAdjustBalanceSheet(
   String? accountId,
   String? pocketId,
 }) {
-  return showModalBottomSheet<void>(
-    context: context,
-    isScrollControlled: true,
-    backgroundColor: AppColors.surface,
-    shape: const RoundedRectangleBorder(
-      borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
-    ),
+  return showIceBottomSheet<void>(
+    context,
     builder: (_) => _AdjustBalanceSheet(
       title: title,
       currentBalanceCents: currentBalanceCents,
@@ -60,6 +60,7 @@ class _AdjustBalanceSheetState extends ConsumerState<_AdjustBalanceSheet> {
     _amountCtrl = TextEditingController(
       text: MoneyFormatter.toEditableText(widget.currentBalanceCents),
     );
+    _amountCtrl.addListener(() => setState(() => _error = null));
   }
 
   @override
@@ -71,62 +72,82 @@ class _AdjustBalanceSheetState extends ConsumerState<_AdjustBalanceSheet> {
 
   @override
   Widget build(BuildContext context) {
-    final bottomInset = MediaQuery.of(context).viewInsets.bottom;
-    return Padding(
-      padding: EdgeInsets.fromLTRB(20, 20, 20, 20 + bottomInset),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Text('Ajustar ${widget.title}', style: AppTypography.titleLarge),
-          const SizedBox(height: 6),
-          Text(
-            widget.isCredit
-                ? 'Actual: deuda de ${MoneyFormatter.format(widget.currentBalanceCents)}'
-                : 'Actual: ${MoneyFormatter.format(widget.currentBalanceCents)}',
-            style: AppTypography.bodyMedium,
-          ),
-          const SizedBox(height: 14),
-          TextField(
-            controller: _amountCtrl,
-            keyboardType: const TextInputType.numberWithOptions(decimal: true),
-            autofocus: true,
-            decoration: InputDecoration(
-              labelText: widget.isCredit
-                  ? 'Nueva deuda real (MXN)'
-                  : 'Nuevo saldo real (MXN)',
-              prefixText: '\$ ',
-            ),
-          ),
-          const SizedBox(height: 12),
-          TextField(
-            controller: _notesCtrl,
-            decoration: const InputDecoration(
-              labelText: 'Motivo (opcional)',
-            ),
-          ),
-          if (_error != null) ...[
-            const SizedBox(height: 10),
+    final target = MoneyFormatter.parseToCents(_amountCtrl.text);
+    final diff = target == null ? null : target - widget.currentBalanceCents;
+
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Text(
+          'Ajustar ${widget.title}',
+          style: AppTypography.titleLarge.copyWith(fontSize: 22),
+        ),
+        const SizedBox(height: 6),
+        Row(
+          children: [
             Text(
-              _error!,
-              style: AppTypography.bodyMedium.copyWith(color: AppColors.error),
+              widget.isCredit ? 'Deuda actual ' : 'Saldo actual ',
+              style: AppTypography.bodyMedium.copyWith(
+                color: AppColors.iceTextMuted,
+              ),
+            ),
+            MoneyText(
+              widget.currentBalanceCents,
+              style: AppTypography.bodyMedium.copyWith(
+                color: widget.isCredit
+                    ? const Color(0xFFEFC999)
+                    : AppColors.iceTextSoft,
+                fontWeight: FontWeight.w600,
+              ),
             ),
           ],
-          const SizedBox(height: 16),
-          ElevatedButton(
-            onPressed: _submit,
-            child: const Text('Aplicar ajuste'),
+        ),
+        const SizedBox(height: 16),
+        TextField(
+          controller: _amountCtrl,
+          keyboardType: const TextInputType.numberWithOptions(decimal: true),
+          autofocus: true,
+          textInputAction: TextInputAction.next,
+          decoration: iceInputDecoration(
+            label: widget.isCredit ? 'Deuda real' : 'Saldo real',
+            hint: '0.00',
+            prefix: '\$ ',
+          ),
+        ),
+        if (diff != null && diff != 0) ...[
+          const SizedBox(height: 10),
+          _DeltaPreviewPill(diffCents: diff, isCredit: widget.isCredit),
+        ],
+        const SizedBox(height: 12),
+        TextField(
+          controller: _notesCtrl,
+          textCapitalization: TextCapitalization.sentences,
+          decoration: iceInputDecoration(
+            label: 'Motivo (opcional)',
+            hint: 'Ej. Diferencia en efectivo, redondeo',
+          ),
+        ),
+        if (_error != null) ...[
+          const SizedBox(height: 10),
+          Text(
+            _error!,
+            style: AppTypography.bodyMedium.copyWith(color: AppColors.error),
           ),
         ],
-      ),
+        const SizedBox(height: 20),
+        IcePrimaryButton(
+          label: 'Aplicar ajuste',
+          onTap: _submit,
+        ),
+      ],
     );
   }
 
   Future<void> _submit() async {
     final target = MoneyFormatter.parseToCents(_amountCtrl.text);
     if (target == null) {
-      setState(() => _error = 'Ingresa un monto válido.');
-      return;
+      return setState(() => _error = 'Ingresa un monto válido.');
     }
     final repo = ref.read(financesRepositoryProvider);
     final note =
@@ -145,5 +166,42 @@ class _AdjustBalanceSheetState extends ConsumerState<_AdjustBalanceSheet> {
       );
     }
     if (mounted) Navigator.of(context).pop();
+  }
+}
+
+class _DeltaPreviewPill extends StatelessWidget {
+  final int diffCents;
+  final bool isCredit;
+
+  const _DeltaPreviewPill({required this.diffCents, required this.isCredit});
+
+  @override
+  Widget build(BuildContext context) {
+    final isPositive = diffCents > 0;
+    final favorable = isCredit ? !isPositive : isPositive;
+    final color = favorable ? AppColors.success : const Color(0xFFE59494);
+    final prefix = isCredit
+        ? (isPositive ? 'Sube deuda ' : 'Baja deuda ')
+        : 'Diferencia ';
+
+    return Align(
+      alignment: Alignment.centerLeft,
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 5),
+        decoration: BoxDecoration(
+          color: color.withValues(alpha: 0.14),
+          borderRadius: BorderRadius.circular(999),
+        ),
+        child: MoneyText(
+          diffCents,
+          showSign: true,
+          prefix: prefix,
+          style: AppTypography.labelSmall.copyWith(
+            color: color,
+            fontSize: 11.5,
+          ),
+        ),
+      ),
+    );
   }
 }

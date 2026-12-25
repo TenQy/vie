@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import '../../../../../core/theme/theme.dart';
-import '../../../../../core/utils/money_formatter.dart';
+import '../../../../../core/widgets/money_text.dart';
 import '../../../domain/entities/account_entity.dart';
 import '../../../domain/entities/category_entity.dart';
 import '../../../domain/entities/pocket_entity.dart';
@@ -8,6 +8,7 @@ import '../../../domain/entities/transaction_entity.dart';
 import '../../utils/finances_visuals.dart';
 import 'money_endpoint.dart';
 
+/// Clean borderless frosted transaction row using MoneyText and tabular decimals.
 class TransactionTile extends StatelessWidget {
   final TransactionEntity transaction;
   final List<AccountEntity> accounts;
@@ -38,19 +39,62 @@ class TransactionTile extends StatelessWidget {
 
     return InkWell(
       onTap: onTap,
-      borderRadius: BorderRadius.circular(14),
+      borderRadius: BorderRadius.circular(16),
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
         decoration: BoxDecoration(
-          color: AppColors.surfaceCard,
-          borderRadius: BorderRadius.circular(14),
-          border: Border.all(color: AppColors.border),
+          color: Colors.white.withValues(alpha: 0.035),
+          borderRadius: BorderRadius.circular(16),
+          border: Border.all(
+            color: AppColors.frostMist.withValues(alpha: 0.06),
+            width: 0.7,
+          ),
         ),
         child: Row(
           children: [
-            _IconBadge(icon: icon, color: accentColor),
-            const SizedBox(width: 12),
-            Expanded(child: _TitleBlock(title: transaction.title, subtitle: _buildSubtitle())),
+            Container(
+              width: 34,
+              height: 34,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                gradient: RadialGradient(
+                  colors: [
+                    accentColor.withValues(alpha: 0.24),
+                    Colors.transparent,
+                  ],
+                ),
+              ),
+              child: Icon(icon, color: accentColor, size: 17),
+            ),
+            const SizedBox(width: 11),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    transaction.title,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: AppTypography.bodyLarge.copyWith(
+                      fontSize: 14.5,
+                      fontWeight: FontWeight.w600,
+                      color: AppColors.iceTextPrimary,
+                    ),
+                  ),
+                  const SizedBox(height: 1),
+                  Text(
+                    _buildSubtitle(),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: AppTypography.labelSmall.copyWith(
+                      color: AppColors.iceTextMuted,
+                      fontWeight: FontWeight.w400,
+                      letterSpacing: 0.1,
+                    ),
+                  ),
+                ],
+              ),
+            ),
             const SizedBox(width: 8),
             _AmountLabel(transaction: transaction),
           ],
@@ -88,55 +132,6 @@ class TransactionTile extends StatelessWidget {
   }
 }
 
-class _IconBadge extends StatelessWidget {
-  final IconData icon;
-  final Color color;
-
-  const _IconBadge({required this.icon, required this.color});
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      width: 40,
-      height: 40,
-      decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.14),
-        borderRadius: BorderRadius.circular(12),
-      ),
-      child: Icon(icon, color: color, size: 19),
-    );
-  }
-}
-
-class _TitleBlock extends StatelessWidget {
-  final String title;
-  final String subtitle;
-
-  const _TitleBlock({required this.title, required this.subtitle});
-
-  @override
-  Widget build(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          title,
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-          style: AppTypography.bodyLarge.copyWith(fontWeight: FontWeight.w600),
-        ),
-        const SizedBox(height: 2),
-        Text(
-          subtitle,
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-          style: AppTypography.bodyMedium.copyWith(color: AppColors.textSecondary),
-        ),
-      ],
-    );
-  }
-}
-
 class _AmountLabel extends StatelessWidget {
   final TransactionEntity transaction;
 
@@ -144,23 +139,21 @@ class _AmountLabel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final (sign, color) = switch (transaction.type) {
-      TransactionType.expense => ('-', AppColors.error),
-      TransactionType.income => ('+', AppColors.success),
-      TransactionType.refund => ('+', AppColors.secondary),
-      TransactionType.transfer => ('', AppColors.primary),
-      TransactionType.creditPayment => ('', AppColors.legs),
-      TransactionType.adjustment => ('±', AppColors.warning),
+    final (prefix, color) = switch (transaction.type) {
+      TransactionType.expense => ('-', const Color(0xFFE59494)),
+      TransactionType.income => ('+', const Color(0xFF96D6A6)),
+      TransactionType.refund => ('+', AppColors.iceBlue),
+      TransactionType.transfer => ('', AppColors.iceTextSoft),
+      TransactionType.creditPayment => ('', const Color(0xFFB3A4E8)),
+      TransactionType.adjustment => ('±', const Color(0xFFE8CE8E)),
     };
 
-    final formatted = MoneyFormatter.format(
+    return MoneyText(
       transaction.amountCents,
+      prefix: prefix,
       compactZeroDecimals: true,
-    );
-
-    return Text(
-      '$sign$formatted',
       style: AppTypography.titleMedium.copyWith(
+        fontSize: 15,
         color: color,
         fontWeight: FontWeight.w700,
       ),

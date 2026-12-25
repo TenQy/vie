@@ -103,6 +103,9 @@ class AccountDetailScreen extends ConsumerWidget {
                 account: account,
                 accent: accent,
                 canHavePockets: canHavePockets,
+                allowedPocketOwnerIds: account.isInstitution
+                    ? debitCards.map((c) => c.id).toList()
+                    : [account.id],
                 defaultPocketOwnerId:
                     debitCards.firstOrNull?.id ?? account.id,
               ),
@@ -159,6 +162,9 @@ class AccountDetailScreen extends ConsumerWidget {
                   context,
                   preselectedAccountId:
                       debitCards.firstOrNull?.id ?? account.id,
+                  allowedAccountIds: account.isInstitution
+                      ? debitCards.map((c) => c.id).toList()
+                      : [account.id],
                 ),
               ),
               const SizedBox(height: 8),
@@ -269,6 +275,7 @@ class AccountDetailScreen extends ConsumerWidget {
     required AccountEntity account,
     required Color accent,
     required bool canHavePockets,
+    required List<String> allowedPocketOwnerIds,
     required String defaultPocketOwnerId,
   }) {
     if (account.isInstitution) {
@@ -291,6 +298,7 @@ class AccountDetailScreen extends ConsumerWidget {
             onTap: () => showPocketFormSheet(
               context,
               preselectedAccountId: defaultPocketOwnerId,
+              allowedAccountIds: allowedPocketOwnerIds,
             ),
           ),
       ];
@@ -342,6 +350,7 @@ class AccountDetailScreen extends ConsumerWidget {
           onTap: () => showPocketFormSheet(
             context,
             preselectedAccountId: account.id,
+            allowedAccountIds: allowedPocketOwnerIds,
           ),
         ),
     ];
