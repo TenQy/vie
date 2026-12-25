@@ -1,5 +1,4 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:uuid/uuid.dart';
 import '../../../../../core/theme/ice_input_decoration.dart';
@@ -7,6 +6,7 @@ import '../../../../../core/theme/theme.dart';
 import '../../../../../core/utils/money_formatter.dart';
 import '../../../../../core/utils/money_input_formatter.dart';
 import '../../../../../core/widgets/ice_bottom_sheet.dart';
+import '../../../../../core/widgets/ice_confirm_dialog.dart';
 import '../../../../../core/widgets/ice_primary_button.dart';
 import '../../../domain/entities/account_entity.dart';
 import '../../controllers/finances_providers.dart';
@@ -128,14 +128,9 @@ class _CardFormSheetState extends ConsumerState<_CardFormSheet> {
               ),
             ),
             if (widget.existing != null)
-              IconButton(
+              IceArchiveAction(
                 tooltip: 'Archivar tarjeta',
-                onPressed: _confirmArchive,
-                icon: Icon(
-                  LucideIcons.archive,
-                  size: 19,
-                  color: AppColors.error.withValues(alpha: 0.85),
-                ),
+                onTap: _confirmArchive,
               ),
           ],
         ),
@@ -225,28 +220,13 @@ class _CardFormSheetState extends ConsumerState<_CardFormSheet> {
   Future<void> _confirmArchive() async {
     final existing = widget.existing;
     if (existing == null) return;
-    final ok = await showDialog<bool>(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        backgroundColor: AppColors.iceDialogSurface,
-        title: const Text('Archivar tarjeta'),
-        content: Text('¿Archivar "${existing.name}"?'),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(ctx).pop(false),
-            child: const Text('Cancelar'),
-          ),
-          TextButton(
-            onPressed: () => Navigator.of(ctx).pop(true),
-            child: const Text(
-              'Archivar',
-              style: TextStyle(color: AppColors.error),
-            ),
-          ),
-        ],
-      ),
+    final ok = await showIceConfirmDialog(
+      context,
+      title: 'Archivar tarjeta',
+      message: '¿Archivar "${existing.name}"? Sus movimientos previos seguirán en tu historial.',
+      confirmLabel: 'Archivar',
     );
-    if (ok != true) return;
+    if (!ok) return;
     await ref.read(financesRepositoryProvider).archiveAccount(existing.id);
     if (mounted) Navigator.of(context).pop();
   }

@@ -8,6 +8,7 @@ import '../../../../../core/theme/theme.dart';
 import '../../../../../core/utils/money_formatter.dart';
 import '../../../../../core/utils/money_input_formatter.dart';
 import '../../../../../core/widgets/ice_bottom_sheet.dart';
+import '../../../../../core/widgets/ice_confirm_dialog.dart';
 import '../../../../../core/widgets/ice_primary_button.dart';
 import '../../../domain/entities/account_entity.dart';
 import '../../../domain/entities/pocket_entity.dart';
@@ -138,14 +139,9 @@ class _PocketFormSheetState extends ConsumerState<_PocketFormSheet> {
               ),
             ),
             if (widget.existing != null)
-              IconButton(
+              IceArchiveAction(
                 tooltip: 'Archivar apartado',
-                onPressed: _confirmArchive,
-                icon: Icon(
-                  LucideIcons.archive,
-                  size: 19,
-                  color: AppColors.error.withValues(alpha: 0.85),
-                ),
+                onTap: _confirmArchive,
               ),
           ],
         ),
@@ -264,28 +260,13 @@ class _PocketFormSheetState extends ConsumerState<_PocketFormSheet> {
   Future<void> _confirmArchive() async {
     final existing = widget.existing;
     if (existing == null) return;
-    final ok = await showDialog<bool>(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        backgroundColor: AppColors.iceDialogSurface,
-        title: const Text('Archivar apartado'),
-        content: Text('¿Archivar "${existing.name}"?'),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(ctx).pop(false),
-            child: const Text('Cancelar'),
-          ),
-          TextButton(
-            onPressed: () => Navigator.of(ctx).pop(true),
-            child: const Text(
-              'Archivar',
-              style: TextStyle(color: AppColors.error),
-            ),
-          ),
-        ],
-      ),
+    final ok = await showIceConfirmDialog(
+      context,
+      title: 'Archivar apartado',
+      message: '¿Archivar "${existing.name}"? Su saldo dejará de sumarse en Apartados.',
+      confirmLabel: 'Archivar',
     );
-    if (ok != true) return;
+    if (!ok) return;
     await ref.read(financesRepositoryProvider).archivePocket(existing.id);
     if (mounted) Navigator.of(context).pop();
   }
@@ -427,47 +408,67 @@ class _IceToggleSwitch extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return AnimatedContainer(
-      duration: const Duration(milliseconds: 200),
-      curve: Curves.easeOutCubic,
+    return SizedBox(
       width: 44,
       height: 25,
-      padding: const EdgeInsets.all(3),
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(999),
-        gradient: value
-            ? const LinearGradient(
-                colors: [AppColors.iceLight, AppColors.iceDeep],
-              )
-            : null,
-        color: value ? null : Colors.white.withValues(alpha: 0.08),
-        border: Border.all(
-          color: value
-              ? Colors.white.withValues(alpha: 0.4)
-              : AppColors.frostMist.withValues(alpha: 0.14),
-          width: 0.7,
-        ),
-      ),
-      child: AnimatedAlign(
-        duration: const Duration(milliseconds: 200),
-        curve: Curves.easeOutCubic,
-        alignment: value ? Alignment.centerRight : Alignment.centerLeft,
-        child: Container(
-          width: 19,
-          height: 19,
-          decoration: BoxDecoration(
-            shape: BoxShape.circle,
-            color: value ? AppColors.iceInk : AppColors.iceTextSoft,
-            boxShadow: value
-                ? [
-                    BoxShadow(
-                      color: AppColors.iceBlue.withValues(alpha: 0.4),
-                      blurRadius: 6,
-                    ),
-                  ]
-                : null,
+      child: Stack(
+        children: [
+          // Off base track.
+          Container(
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(999),
+              color: Colors.white.withValues(alpha: 0.08),
+              border: Border.all(
+                color: AppColors.frostMist.withValues(alpha: 0.14),
+                width: 0.7,
+              ),
+            ),
           ),
-        ),
+          // Smoothly faded-in pastel ice gradient track (prevents abrupt snap).
+          AnimatedOpacity(
+            opacity: value ? 1.0 : 0.0,
+            duration: const Duration(milliseconds: 220),
+            curve: Curves.easeOutCubic,
+            child: Container(
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(999),
+                gradient: const LinearGradient(
+                  colors: [AppColors.iceLight, AppColors.iceDeep],
+                ),
+                border: Border.all(
+                  color: Colors.white.withValues(alpha: 0.4),
+                  width: 0.7,
+                ),
+              ),
+            ),
+          ),
+          // Thumb stays light frost (never black).
+          Padding(
+            padding: const EdgeInsets.all(3),
+            child: AnimatedAlign(
+              duration: const Duration(milliseconds: 220),
+              curve: Curves.easeOutCubic,
+              alignment: value ? Alignment.centerRight : Alignment.centerLeft,
+              child: Container(
+                width: 19,
+                height: 19,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: Colors.white,
+                  boxShadow: [
+                    BoxShadow(
+                      color: value
+                          ? AppColors.iceInk.withValues(alpha: 0.22)
+                          : Colors.black.withValues(alpha: 0.18),
+                      blurRadius: 4,
+                      offset: const Offset(0, 1),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }

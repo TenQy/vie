@@ -1,5 +1,4 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:uuid/uuid.dart';
 import '../../../../../core/theme/ice_input_decoration.dart';
@@ -7,6 +6,7 @@ import '../../../../../core/theme/theme.dart';
 import '../../../../../core/utils/money_formatter.dart';
 import '../../../../../core/utils/money_input_formatter.dart';
 import '../../../../../core/widgets/ice_bottom_sheet.dart';
+import '../../../../../core/widgets/ice_confirm_dialog.dart';
 import '../../../../../core/widgets/ice_primary_button.dart';
 import '../../../domain/entities/account_entity.dart';
 import '../../controllers/finances_providers.dart';
@@ -118,14 +118,9 @@ class _AccountFormSheetState extends ConsumerState<_AccountFormSheet> {
               ),
             ),
             if (canArchive)
-              IconButton(
+              IceArchiveAction(
                 tooltip: 'Archivar cuenta',
-                onPressed: _confirmArchive,
-                icon: Icon(
-                  LucideIcons.archive,
-                  size: 19,
-                  color: AppColors.error.withValues(alpha: 0.85),
-                ),
+                onTap: _confirmArchive,
               ),
           ],
         ),
@@ -231,30 +226,14 @@ class _AccountFormSheetState extends ConsumerState<_AccountFormSheet> {
   Future<void> _confirmArchive() async {
     final existing = widget.existing;
     if (existing == null || existing.type == AccountType.cash) return;
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        backgroundColor: AppColors.iceDialogSurface,
-        title: const Text('Archivar cuenta'),
-        content: Text(
+    final confirmed = await showIceConfirmDialog(
+      context,
+      title: 'Archivar cuenta',
+      message:
           '¿Archivar "${existing.name}"? Sus movimientos previos seguirán en tu historial.',
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(ctx).pop(false),
-            child: const Text('Cancelar'),
-          ),
-          TextButton(
-            onPressed: () => Navigator.of(ctx).pop(true),
-            child: const Text(
-              'Archivar',
-              style: TextStyle(color: AppColors.error),
-            ),
-          ),
-        ],
-      ),
+      confirmLabel: 'Archivar',
     );
-    if (confirmed != true) return;
+    if (!confirmed) return;
     await ref.read(financesRepositoryProvider).archiveAccount(existing.id);
     if (mounted) Navigator.of(context).pop();
   }
