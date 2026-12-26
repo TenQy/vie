@@ -39,6 +39,17 @@ class AccountsScreen extends ConsumerWidget {
 
     return IceScrollHeaderScaffold(
       title: 'Cuentas',
+      actions: [
+        IconButton(
+          tooltip: 'Agregar cuenta',
+          onPressed: () => _createAccount(context),
+          icon: const Icon(
+            LucideIcons.plus,
+            size: 21,
+            color: AppColors.iceTextSoft,
+          ),
+        ),
+      ],
       body: accounts.isEmpty
           ? EmptyState(
               icon: LucideIcons.creditCard,
@@ -85,14 +96,6 @@ class AccountsScreen extends ConsumerWidget {
                     const SizedBox(height: 12),
                   ],
                 ],
-                const SizedBox(height: 8),
-                Center(
-                  child: IceGhostButton(
-                    label: 'Agregar cuenta',
-                    icon: LucideIcons.plus,
-                    onTap: () => _createAccount(context),
-                  ),
-                ),
               ],
             ),
     );

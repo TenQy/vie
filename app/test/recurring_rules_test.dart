@@ -1,6 +1,8 @@
 import 'package:vie/core/database/app_database.dart';
 import 'package:vie/features/finances/data/repositories/finances_repository_impl.dart';
 import 'package:vie/features/finances/domain/entities/account_entity.dart';
+import 'package:vie/features/finances/domain/entities/pocket_entity.dart';
+import 'package:vie/features/finances/domain/entities/pocket_goal_projection.dart';
 import 'package:vie/features/finances/domain/entities/recurring_rule_entity.dart';
 import 'package:vie/features/finances/domain/entities/recurring_schedule.dart';
 import 'package:vie/features/finances/domain/entities/transaction_entity.dart';
@@ -342,6 +344,63 @@ void main() {
           .getSingle();
       expect(updated.nextDueDate, DateTime(2026, 6, 5));
       expect(updated.isActive, isTrue);
+    });
+
+    test('PocketGoalProjection only returns date when goal and auto-save exist',
+        () {
+      final pocketNoGoal = PocketEntity(
+        id: 'p-1',
+        accountId: 'acc-1',
+        name: 'Ahorro',
+        balanceCents: 10000,
+        createdAt: now,
+        updatedAt: now,
+      );
+      final pocketWithGoal = PocketEntity(
+        id: 'p-1',
+        accountId: 'acc-1',
+        name: 'Ahorro',
+        balanceCents: 10000,
+        goalCents: 110000,
+        createdAt: now,
+        updatedAt: now,
+      );
+      final feeder = RecurringRuleEntity(
+        id: 'r-save',
+        title: 'Ahorro semanal',
+        type: TransactionType.transfer,
+        amountCents: 50000,
+        frequency: RecurringFrequency.weekly,
+        anchorDay: DateTime.friday,
+        sourceAccountId: 'acc-1',
+        destinationPocketId: 'p-1',
+        nextDueDate: DateTime(2026, 5, 8),
+        createdAt: now,
+        updatedAt: now,
+      );
+
+      expect(
+        PocketGoalProjection.compute(
+          pocket: pocketNoGoal,
+          recurringRules: [feeder],
+        ),
+        isNull,
+      );
+      expect(
+        PocketGoalProjection.compute(
+          pocket: pocketWithGoal,
+          recurringRules: const [],
+        ),
+        isNull,
+      );
+
+      final projection = PocketGoalProjection.compute(
+        pocket: pocketWithGoal,
+        recurringRules: [feeder],
+      );
+      expect(projection, isNotNull);
+      expect(projection!.depositsCount, 2);
+      expect(projection.estimatedDate, DateTime(2026, 5, 15));
     });
   });
 }

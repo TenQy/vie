@@ -3,12 +3,14 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:vie/core/theme/theme.dart';
+import 'package:vie/core/utils/date_helpers.dart';
 import 'package:vie/core/widgets/app_header.dart';
 import 'package:vie/core/widgets/ice_background.dart';
 import 'package:vie/core/widgets/ice_confirm_dialog.dart';
 import 'package:vie/core/widgets/money_text.dart';
 import 'package:vie/core/widgets/safe_action.dart';
 import 'package:vie/features/finances/domain/entities/pocket_entity.dart';
+import 'package:vie/features/finances/domain/entities/pocket_goal_projection.dart';
 import 'package:vie/features/finances/domain/entities/recurring_rule_entity.dart';
 import 'package:vie/features/finances/domain/entities/transaction_entity.dart';
 import 'package:vie/features/finances/presentation/controllers/finances_providers.dart';
@@ -67,6 +69,10 @@ class PocketDetailScreen extends ConsumerWidget {
     final pocketSaveRules = recurringRules
         .where((r) => r.isTransfer && r.destinationPocketId == pocket.id)
         .toList();
+    final projection = PocketGoalProjection.compute(
+      pocket: pocket,
+      recurringRules: pocketSaveRules,
+    );
 
     final topPadding = MediaQuery.paddingOf(context).top + 58;
     return IceBackground(
@@ -87,6 +93,7 @@ class PocketDetailScreen extends ConsumerWidget {
               pocket: pocket,
               parentName: parentName,
               accent: accent,
+              projection: projection,
             ),
             const SizedBox(height: 14),
             AccountDetailActions(
@@ -243,11 +250,13 @@ class _PocketHeroCard extends StatelessWidget {
   final PocketEntity pocket;
   final String parentName;
   final Color accent;
+  final PocketGoalProjection? projection;
 
   const _PocketHeroCard({
     required this.pocket,
     required this.parentName,
     required this.accent,
+    this.projection,
   });
 
   @override
@@ -319,9 +328,38 @@ class _PocketHeroCard extends StatelessWidget {
                   ),
               ],
             ),
+            if (projection != null) ...[
+              const SizedBox(height: 8),
+              Row(
+                children: [
+                  Icon(
+                    LucideIcons.calendarCheck2,
+                    size: 13,
+                    color: AppColors.iceMint.withValues(alpha: 0.9),
+                  ),
+                  const SizedBox(width: 6),
+                  Text(
+                    _formatProjection(projection!),
+                    style: AppTypography.labelSmall.copyWith(
+                      color: AppColors.iceTextSoft,
+                      fontSize: 11,
+                    ),
+                  ),
+                ],
+              ),
+            ],
           ],
         ],
       ),
     );
+  }
+
+  String _formatProjection(PocketGoalProjection p) {
+    final month =
+        DateHelpers.getMonthName(p.estimatedDate.month).substring(0, 3);
+    final date = '${p.estimatedDate.day} $month ${p.estimatedDate.year}';
+    final countLabel =
+        p.depositsCount == 1 ? '1 aporte' : '${p.depositsCount} aportes';
+    return 'Meta aprox. $date · $countLabel';
   }
 }

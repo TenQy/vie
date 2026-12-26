@@ -444,7 +444,18 @@ class FinancesRepositoryImpl implements FinancesRepository {
         ownerLabel: 'esta regla',
       );
 
-      final execDate = occurredAt ?? DateTime.now();
+      final now = DateTime.now();
+      var execDate = occurredAt ?? now;
+      // Preserve time-of-day when executing today's midnight schedule so it
+      // surfaces at the top of today's history and Inicio -> Recientes.
+      if (occurredAt != null &&
+          occurredAt.hour == 0 &&
+          occurredAt.minute == 0 &&
+          occurredAt.year == now.year &&
+          occurredAt.month == now.month &&
+          occurredAt.day == now.day) {
+        execDate = now;
+      }
       final tx = TransactionEntity(
         id: _uuid.v4(),
         type: rule.type,
@@ -456,8 +467,8 @@ class FinancesRepositoryImpl implements FinancesRepository {
         destinationPocketId: rule.destinationPocketId,
         categoryId: rule.categoryId,
         occurredAt: execDate,
-        createdAt: execDate,
-        updatedAt: execDate,
+        createdAt: now,
+        updatedAt: now,
       );
       await _db.into(_db.financeTransactions).insert(tx.toCompanion());
       await _applier.apply(tx, sign: 1);
