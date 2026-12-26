@@ -2,25 +2,31 @@ import 'package:flutter/services.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:vie/core/theme/theme.dart';
-import 'package:vie/core/utils/date_helpers.dart';
 import 'package:vie/core/widgets/money_text.dart';
 import 'package:vie/features/finances/domain/entities/finances_summary_entity.dart';
 import 'package:vie/features/finances/presentation/widgets/shared/hero_glass_surface.dart';
+import 'package:vie/features/finances/presentation/widgets/transactions/month_picker_sheet.dart';
 
 /// Frosted crystal hero card summarizing the selected month's cash flow.
 class MonthSummaryBanner extends StatelessWidget {
   final DateTime month;
   final FinancesSummaryEntity summary;
+  final bool canPreviousMonth;
+  final bool canNextMonth;
   final VoidCallback onPreviousMonth;
   final VoidCallback onNextMonth;
+  final VoidCallback? onPickMonth;
   final VoidCallback onOpenBreakdown;
 
   const MonthSummaryBanner({
     super.key,
     required this.month,
     required this.summary,
+    this.canPreviousMonth = true,
+    this.canNextMonth = true,
     required this.onPreviousMonth,
     required this.onNextMonth,
+    this.onPickMonth,
     required this.onOpenBreakdown,
   });
 
@@ -41,28 +47,13 @@ class MonthSummaryBanner extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Row(
-              children: [
-                _MonthChevron(
-                  icon: LucideIcons.chevronLeft,
-                  onTap: onPreviousMonth,
-                ),
-                Expanded(
-                  child: Text(
-                    DateHelpers.formatMonthYear(month),
-                    textAlign: TextAlign.center,
-                    style: AppTypography.bodyLarge.copyWith(
-                      fontSize: 14.5,
-                      fontWeight: FontWeight.w600,
-                      color: AppColors.iceTextSoft,
-                    ),
-                  ),
-                ),
-                _MonthChevron(
-                  icon: LucideIcons.chevronRight,
-                  onTap: onNextMonth,
-                ),
-              ],
+            MonthStepperHeader(
+              month: month,
+              canPrevious: canPreviousMonth,
+              canNext: canNextMonth,
+              onPrevious: onPreviousMonth,
+              onNext: onNextMonth,
+              onPickMonth: onPickMonth,
             ),
             const SizedBox(height: 8),
             Text(
@@ -142,28 +133,6 @@ class MonthSummaryBanner extends StatelessWidget {
             ),
           ],
         ),
-      ),
-    );
-  }
-}
-
-class _MonthChevron extends StatelessWidget {
-  final IconData icon;
-  final VoidCallback onTap;
-
-  const _MonthChevron({required this.icon, required this.onTap});
-
-  @override
-  Widget build(BuildContext context) {
-    return GestureDetector(
-      behavior: HitTestBehavior.opaque,
-      onTap: () {
-        HapticFeedback.selectionClick();
-        onTap();
-      },
-      child: Padding(
-        padding: const EdgeInsets.all(6),
-        child: Icon(icon, size: 19, color: AppColors.iceTextSoft),
       ),
     );
   }

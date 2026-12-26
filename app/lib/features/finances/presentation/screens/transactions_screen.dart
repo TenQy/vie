@@ -9,6 +9,7 @@ import 'package:vie/features/finances/domain/entities/transaction_entity.dart';
 import 'package:vie/features/finances/presentation/controllers/finances_providers.dart';
 import 'package:vie/features/finances/presentation/widgets/shared/transaction_form_sheet.dart';
 import 'package:vie/features/finances/presentation/widgets/shared/transaction_tile.dart';
+import 'package:vie/features/finances/presentation/widgets/transactions/month_picker_sheet.dart';
 import 'package:vie/features/finances/presentation/widgets/transactions/month_summary_banner.dart';
 import 'package:vie/features/finances/presentation/widgets/transactions/transaction_filter_bar.dart';
 import 'package:vie/features/finances/presentation/screens/day_history_screen.dart';
@@ -35,6 +36,12 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen> {
         ref.watch(financeCategoriesProvider).valueOrNull ?? const [];
     final allTx =
         ref.watch(financeTransactionsProvider).valueOrNull ?? const [];
+    final months = availableFinanceMonths(allTx);
+    final countsByMonth = transactionCountsByMonth(allTx);
+    final normalizedMonth = DateTime(month.year, month.month);
+    final monthIndex = months.indexOf(normalizedMonth);
+    final canPrev = monthIndex > 0;
+    final canNext = monthIndex >= 0 && monthIndex < months.length - 1;
 
     final filtered = allTx.where((tx) {
       final sameMonth = tx.occurredAt.year == month.year &&
@@ -57,8 +64,23 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen> {
           MonthSummaryBanner(
             month: month,
             summary: summary,
-            onPreviousMonth: () => _shiftMonth(-1),
-            onNextMonth: () => _shiftMonth(1),
+            canPreviousMonth: canPrev,
+            canNextMonth: canNext,
+            onPreviousMonth: () {
+              if (canPrev) {
+                ref.read(selectedFinanceMonthProvider.notifier).state =
+                    months[monthIndex - 1];
+              }
+            },
+            onNextMonth: () {
+              if (canNext) {
+                ref.read(selectedFinanceMonthProvider.notifier).state =
+                    months[monthIndex + 1];
+              }
+            },
+            onPickMonth: months.length > 1
+                ? () => _pickMonth(months, normalizedMonth, countsByMonth)
+                : null,
             onOpenBreakdown: () => Navigator.of(context).push(
               MaterialPageRoute<void>(
                 builder: (_) => MonthBreakdownScreen(month: month),
@@ -151,10 +173,20 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen> {
     );
   }
 
-  void _shiftMonth(int delta) {
-    final current = ref.read(selectedFinanceMonthProvider);
-    ref.read(selectedFinanceMonthProvider.notifier).state =
-        DateTime(current.year, current.month + delta);
+  Future<void> _pickMonth(
+    List<DateTime> months,
+    DateTime current,
+    Map<DateTime, int> countsByMonth,
+  ) async {
+    final picked = await showMonthPickerSheet(
+      context,
+      months: months,
+      selectedMonth: current,
+      countsByMonth: countsByMonth,
+    );
+    if (picked != null && mounted) {
+      ref.read(selectedFinanceMonthProvider.notifier).state = picked;
+    }
   }
 
   Map<DateTime, List<TransactionEntity>> _groupByDay(

@@ -1,4 +1,5 @@
 import 'dart:ui';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:vie/core/theme/theme.dart';
 
@@ -8,6 +9,8 @@ class AppHeader extends StatelessWidget implements PreferredSizeWidget {
   final Widget? leading;
   final List<Widget>? actions;
   final bool centerTitle;
+  /// Optional tap handler on the title (shows a compact dropdown chevron).
+  final VoidCallback? onTitleTap;
   /// When true, renders a frosted obsidian glass backdrop scaled by [scrollProgress].
   final bool glassBackdrop;
   /// Scroll progress in `0.0..1.0` used to smoothly fade in [glassBackdrop].
@@ -20,6 +23,7 @@ class AppHeader extends StatelessWidget implements PreferredSizeWidget {
     this.leading,
     this.actions,
     this.centerTitle = false,
+    this.onTitleTap,
     this.glassBackdrop = false,
     this.scrollProgress = 0.0,
   });
@@ -80,15 +84,36 @@ class AppHeader extends StatelessWidget implements PreferredSizeWidget {
   }
 
   Widget _buildTitle() {
-    final titleWidget = Text(
+    final text = Text(
       title,
       style: AppTypography.displayMedium.copyWith(
-        fontSize: 26,
+        fontSize: onTitleTap == null ? 26 : 23,
         fontWeight: FontWeight.w700,
         letterSpacing: -0.5,
         color: AppColors.textPrimary,
       ),
     );
+    final titleWidget = onTitleTap == null
+        ? text
+        : GestureDetector(
+            behavior: HitTestBehavior.opaque,
+            onTap: onTitleTap,
+            child: Padding(
+              padding: const EdgeInsets.symmetric(vertical: 4),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Flexible(child: text),
+                  const SizedBox(width: 5),
+                  const Icon(
+                    LucideIcons.chevronDown,
+                    size: 18,
+                    color: AppColors.iceTextMuted,
+                  ),
+                ],
+              ),
+            ),
+          );
 
     if (subtitle == null) {
       return titleWidget;
@@ -115,6 +140,7 @@ class AppHeader extends StatelessWidget implements PreferredSizeWidget {
 /// Transparent [Scaffold] that smoothly frosts its [AppHeader] once scrolled.
 class IceScrollHeaderScaffold extends StatefulWidget {
   final String title;
+  final VoidCallback? onTitleTap;
   final Widget? leading;
   final List<Widget>? actions;
   final Widget body;
@@ -122,6 +148,7 @@ class IceScrollHeaderScaffold extends StatefulWidget {
   const IceScrollHeaderScaffold({
     super.key,
     required this.title,
+    this.onTitleTap,
     this.leading,
     this.actions,
     required this.body,
@@ -155,6 +182,7 @@ class _IceScrollHeaderScaffoldState extends State<IceScrollHeaderScaffold> {
       extendBodyBehindAppBar: true,
       appBar: AppHeader(
         title: widget.title,
+        onTitleTap: widget.onTitleTap,
         leading: widget.leading,
         actions: widget.actions,
         glassBackdrop: true,
