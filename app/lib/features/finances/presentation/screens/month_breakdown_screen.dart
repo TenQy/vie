@@ -37,6 +37,7 @@ class _MonthBreakdownScreenState extends ConsumerState<MonthBreakdownScreen> {
   bool _forExpenses = true;
   bool _groupByConcept = true;
   String? _selectedKey;
+  String? _selectedConceptKey;
 
   @override
   void initState() {
@@ -145,7 +146,10 @@ class _MonthBreakdownScreenState extends ConsumerState<MonthBreakdownScreen> {
                   forExpenses: _forExpenses,
                   onSelect: (key) {
                     HapticFeedback.selectionClick();
-                    setState(() => _selectedKey = key);
+                    setState(() {
+                      _selectedKey = key;
+                      _selectedConceptKey = null;
+                    });
                   },
                 ),
               ),
@@ -176,11 +180,22 @@ class _MonthBreakdownScreenState extends ConsumerState<MonthBreakdownScreen> {
                         entry: selectedEntry,
                         transactions: filteredTx,
                         groupByConcept: _groupByConcept,
-                        onToggleGroup: (val) =>
-                            setState(() => _groupByConcept = val),
+                        selectedConceptKey: _selectedConceptKey,
+                        onToggleGroup: (val) => setState(() {
+                          _groupByConcept = val;
+                          _selectedConceptKey = null;
+                        }),
+                        onSelectConcept: (key) =>
+                            setState(() => _selectedConceptKey = key),
                         onBack: () {
                           HapticFeedback.selectionClick();
-                          setState(() => _selectedKey = null);
+                          setState(() {
+                            if (_selectedConceptKey != null) {
+                              _selectedConceptKey = null;
+                            } else {
+                              _selectedKey = null;
+                            }
+                          });
                         },
                         accounts: accounts,
                         pockets: pockets,
@@ -198,6 +213,7 @@ class _MonthBreakdownScreenState extends ConsumerState<MonthBreakdownScreen> {
     setState(() {
       _month = DateTime(next.year, next.month);
       _selectedKey = null;
+      _selectedConceptKey = null;
     });
     ref.read(selectedFinanceMonthProvider.notifier).state = _month;
   }
@@ -207,7 +223,9 @@ class _CategoryDetailSection extends StatelessWidget {
   final CategoryBreakdownEntry entry;
   final List<TransactionEntity> transactions;
   final bool groupByConcept;
+  final String? selectedConceptKey;
   final ValueChanged<bool> onToggleGroup;
+  final ValueChanged<String?> onSelectConcept;
   final VoidCallback onBack;
   final List<AccountEntity> accounts;
   final List<PocketEntity> pockets;
@@ -218,7 +236,9 @@ class _CategoryDetailSection extends StatelessWidget {
     required this.entry,
     required this.transactions,
     required this.groupByConcept,
+    required this.selectedConceptKey,
     required this.onToggleGroup,
+    required this.onSelectConcept,
     required this.onBack,
     required this.accounts,
     required this.pockets,
@@ -230,6 +250,14 @@ class _CategoryDetailSection extends StatelessWidget {
     final accent = FinancesVisuals.parseColor(entry.colorHex);
     final concepts = _groupByTitle(transactions);
     final canGroup = concepts.length < transactions.length;
+    final selectedConcept = selectedConceptKey == null
+        ? null
+        : concepts.where((c) => c.key == selectedConceptKey).firstOrNull;
+    final visibleTx = selectedConcept == null
+        ? transactions
+        : transactions
+            .where((tx) => tx.title.trim().toLowerCase() == selectedConcept.key)
+            .toList();
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -250,7 +278,7 @@ class _CategoryDetailSection extends StatelessWidget {
                     ),
                     const SizedBox(width: 2),
                     Text(
-                      entry.label,
+                      selectedConcept?.title ?? entry.label,
                       style: AppTypography.titleMedium.copyWith(
                         color: AppColors.iceTextPrimary,
                         fontSize: 15.5,
@@ -261,7 +289,7 @@ class _CategoryDetailSection extends StatelessWidget {
               ),
             ),
             const Spacer(),
-            if (canGroup)
+            if (canGroup && selectedConcept == null)
               GestureDetector(
                 onTap: () {
                   HapticFeedback.selectionClick();
@@ -290,57 +318,72 @@ class _CategoryDetailSection extends StatelessWidget {
           ],
         ),
         const SizedBox(height: 10),
-        if (canGroup && groupByConcept)
+        if (canGroup && groupByConcept && selectedConcept == null)
           IceGroupedList(
             dividerIndent: 14,
             children: [
               for (final item in concepts)
-                Padding(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-                  child: Row(
-                    children: [
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              item.title,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: AppTypography.bodyLarge.copyWith(
-                                fontSize: 14,
-                                fontWeight: FontWeight.w600,
-                                color: AppColors.iceTextPrimary,
+                GestureDetector(
+                  behavior: HitTestBehavior.opaque,
+                  onTap: () {
+                    HapticFeedback.selectionClick();
+                    onSelectConcept(item.key);
+                  },
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 14,
+                      vertical: 12,
+                    ),
+                    child: Row(
+                      children: [
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                item.title,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: AppTypography.bodyLarge.copyWith(
+                                  fontSize: 14,
+                                  fontWeight: FontWeight.w600,
+                                  color: AppColors.iceTextPrimary,
+                                ),
                               ),
-                            ),
-                            Text(
-                              '${item.count} ${item.count == 1 ? 'registro' : 'registros'}',
-                              style: AppTypography.labelSmall.copyWith(
-                                fontSize: 11,
-                                color: AppColors.iceTextMuted,
+                              Text(
+                                '${item.count} ${item.count == 1 ? 'registro' : 'registros'}',
+                                style: AppTypography.labelSmall.copyWith(
+                                  fontSize: 11,
+                                  color: AppColors.iceTextMuted,
+                                ),
                               ),
-                            ),
-                          ],
+                            ],
+                          ),
                         ),
-                      ),
-                      MoneyText(
-                        item.totalCents,
-                        compactZeroDecimals: true,
-                        style: AppTypography.bodyLarge.copyWith(
-                          fontSize: 14.5,
-                          fontWeight: FontWeight.w700,
-                          color: accent,
+                        MoneyText(
+                          item.totalCents,
+                          compactZeroDecimals: true,
+                          style: AppTypography.bodyLarge.copyWith(
+                            fontSize: 14.5,
+                            fontWeight: FontWeight.w700,
+                            color: accent,
+                          ),
                         ),
-                      ),
-                    ],
+                        const SizedBox(width: 4),
+                        const Icon(
+                          LucideIcons.chevronRight,
+                          size: 15,
+                          color: AppColors.iceTextMuted,
+                        ),
+                      ],
+                    ),
                   ),
                 ),
             ],
           )
         else
           GroupedTransactionsList(
-            transactions: transactions,
+            transactions: visibleTx,
             accounts: accounts,
             pockets: pockets,
             categories: categories,
@@ -358,12 +401,14 @@ class _CategoryDetailSection extends StatelessWidget {
       final existing = map[key];
       if (existing == null) {
         map[key] = _ConceptGroup(
+          key: key,
           title: tx.title.trim(),
           totalCents: delta,
           count: 1,
         );
       } else {
         map[key] = _ConceptGroup(
+          key: key,
           title: existing.title,
           totalCents: existing.totalCents + delta,
           count: existing.count + 1,
@@ -376,11 +421,13 @@ class _CategoryDetailSection extends StatelessWidget {
 }
 
 class _ConceptGroup {
+  final String key;
   final String title;
   final int totalCents;
   final int count;
 
   const _ConceptGroup({
+    required this.key,
     required this.title,
     required this.totalCents,
     required this.count,
