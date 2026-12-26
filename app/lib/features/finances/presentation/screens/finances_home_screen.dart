@@ -94,6 +94,7 @@ class FinancesHomeScreen extends ConsumerWidget {
                   PendingRecurringCard(
                     dueRules: dueManualRules,
                     onConfirm: (r) => _executeRecurring(context, ref, r),
+                    onSkip: (r) => _skipRecurring(context, ref, r),
                   ),
                 ],
                 const SizedBox(height: 14),
@@ -273,6 +274,32 @@ class FinancesHomeScreen extends ConsumerWidget {
         _ when rule.isTransfer => AppColors.iceBlue,
         _ => AppColors.iceLavender,
       },
+    );
+  }
+
+  Future<void> _skipRecurring(
+    BuildContext context,
+    WidgetRef ref,
+    RecurringRuleEntity rule,
+  ) async {
+    try {
+      await ref.read(financesRepositoryProvider).skipRecurringRule(rule);
+    } catch (_) {
+      if (!context.mounted) return;
+      showIceToast(
+        context,
+        message: 'No se pudo omitir "${rule.title}".',
+        icon: LucideIcons.triangleAlert,
+        accent: AppColors.iceCoral,
+      );
+      return;
+    }
+    if (!context.mounted) return;
+    showIceToast(
+      context,
+      message: 'Ciclo omitido: ${rule.title}',
+      icon: LucideIcons.skipForward,
+      accent: AppColors.iceDebtAmber,
     );
   }
 }

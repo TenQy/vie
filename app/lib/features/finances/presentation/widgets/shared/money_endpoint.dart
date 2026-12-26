@@ -309,14 +309,27 @@ class MoneyEndpoint {
     required String? pocketId,
     required List<AccountEntity> accounts,
     required List<PocketEntity> pockets,
+    bool includeParent = false,
   }) {
+    String withParent(AccountEntity? account, String name) {
+      if (!includeParent || account?.parentAccountId == null) return name;
+      final parent = accounts
+          .where((a) => a.id == account!.parentAccountId)
+          .firstOrNull;
+      return parent == null ? name : '${parent.name} · $name';
+    }
+
     if (pocketId != null) {
       final pocket = pockets.where((p) => p.id == pocketId).firstOrNull;
-      if (pocket != null) return pocket.name;
+      if (pocket != null) {
+        final owner =
+            accounts.where((a) => a.id == pocket.accountId).firstOrNull;
+        return withParent(owner, pocket.name);
+      }
     }
     if (accountId != null) {
       final account = accounts.where((a) => a.id == accountId).firstOrNull;
-      if (account != null) return account.name;
+      if (account != null) return withParent(account, account.name);
     }
     return 'Cuenta';
   }

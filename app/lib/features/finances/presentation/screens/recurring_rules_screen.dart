@@ -6,14 +6,12 @@ import 'package:vie/core/utils/date_helpers.dart';
 import 'package:vie/core/utils/money_formatter.dart';
 import 'package:vie/core/widgets/app_header.dart';
 import 'package:vie/core/widgets/ice_background.dart';
-import 'package:vie/core/widgets/ice_confirm_dialog.dart';
 import 'package:vie/core/widgets/ice_ghost_button.dart';
-import 'package:vie/core/widgets/ice_toast.dart';
+import 'package:vie/core/widgets/ice_grouped_list.dart';
 import 'package:vie/core/widgets/money_text.dart';
 import 'package:vie/features/finances/domain/entities/recurring_rule_entity.dart';
-import 'package:vie/features/finances/domain/repositories/finances_repository.dart';
 import 'package:vie/features/finances/presentation/controllers/finances_providers.dart';
-import 'package:vie/features/finances/presentation/providers/finances_repository_provider.dart';
+import 'package:vie/features/finances/presentation/widgets/settings/recurring_rule_actions_sheet.dart';
 import 'package:vie/features/finances/presentation/widgets/settings/recurring_rule_form_sheet.dart';
 import 'package:vie/features/finances/presentation/widgets/settings/recurring_rule_group.dart';
 import 'package:vie/features/finances/presentation/widgets/shared/hero_glass_surface.dart';
@@ -40,7 +38,10 @@ class RecurringRulesScreen extends ConsumerWidget {
         }).toList();
     final active = rules.where((r) => r.isActive).toList()
       ..sort((a, b) => a.nextDueDate.compareTo(b.nextDueDate));
+    final autoRules = active.where((r) => r.autoRegister).toList();
+    final manualRules = active.where((r) => !r.autoRegister).toList();
     final paused = rules.where((r) => !r.isActive).toList();
+    final showSplitLabels = autoRules.isNotEmpty && manualRules.isNotEmpty;
 
     final monthlyEstimate =
         active.fold(0, (s, r) => s + r.monthlyEquivalentCents);
@@ -60,6 +61,17 @@ class RecurringRulesScreen extends ConsumerWidget {
       RecurringRuleMode.expense => 'Agregar gasto fijo',
     };
     final topPadding = MediaQuery.paddingOf(context).top + 58;
+
+    void openRule(RecurringRuleEntity rule) {
+      showRecurringRuleActionsSheet(
+        context,
+        rule: rule,
+        mode: mode,
+        accounts: accounts,
+        pockets: pockets,
+        accent: accent,
+      );
+    }
 
     return IceBackground(
       child: IceScrollHeaderScaffold(
@@ -118,32 +130,39 @@ class RecurringRulesScreen extends ConsumerWidget {
                 ),
               ),
             ] else ...[
-              if (active.isNotEmpty)
+              if (manualRules.isNotEmpty) ...[
+                if (showSplitLabels) ...[
+                  const IceSectionLabel('Manuales'),
+                  const SizedBox(height: 8),
+                ],
                 RecurringRuleGroup(
-                  rules: active,
+                  rules: manualRules,
                   accounts: accounts,
                   pockets: pockets,
                   categories: categories,
                   accent: accent,
-                  onTap: (rule) => showRecurringRuleFormSheet(
-                    context,
-                    mode: mode,
-                    existing: rule,
-                  ),
-                  onExecuteEarly: (rule) => _executeNow(context, ref, rule),
+                  onTap: openRule,
                 ),
+              ],
+              if (autoRules.isNotEmpty) ...[
+                if (showSplitLabels) ...[
+                  const SizedBox(height: 18),
+                  const IceSectionLabel('Automáticos'),
+                  const SizedBox(height: 8),
+                ],
+                RecurringRuleGroup(
+                  rules: autoRules,
+                  accounts: accounts,
+                  pockets: pockets,
+                  categories: categories,
+                  accent: accent,
+                  onTap: openRule,
+                ),
+              ],
               if (paused.isNotEmpty) ...[
                 const SizedBox(height: 18),
-                Padding(
-                  padding: const EdgeInsets.only(left: 4, bottom: 8),
-                  child: Text(
-                    'Pausadas',
-                    style: AppTypography.labelSmall.copyWith(
-                      color: AppColors.iceTextMuted,
-                      letterSpacing: 0.5,
-                    ),
-                  ),
-                ),
+                const IceSectionLabel('Pausadas'),
+                const SizedBox(height: 8),
                 RecurringRuleGroup(
                   rules: paused,
                   accounts: accounts,
@@ -151,81 +170,14 @@ class RecurringRulesScreen extends ConsumerWidget {
                   categories: categories,
                   accent: accent,
                   dimmed: true,
-                  onTap: (rule) => showRecurringRuleFormSheet(
-                    context,
-                    mode: mode,
-                    existing: rule,
-                  ),
+                  onTap: openRule,
                 ),
               ],
-              const SizedBox(height: 14),
-              Text(
-                'Los cambios solo aplican a futuros registros.',
-                textAlign: TextAlign.center,
-                style: AppTypography.labelSmall.copyWith(
-                  color: AppColors.iceTextMuted.withValues(alpha: 0.8),
-                  fontSize: 10.5,
-                ),
-              ),
             ],
           ],
         ),
       ),
     );
-  }
-
-  Future<void> _executeNow(
-    BuildContext context,
-    WidgetRef ref,
-    RecurringRuleEntity rule,
-  ) async {
-    final label = rule.isIncome ? 'Registrar adelantado' : 'Registrar ahora';
-    final ok = await showIceConfirmDialog(
-      context,
-      title: label,
-      message:
-          'Se registrará "${rule.title}" con fecha de hoy y su próxima fecha avanzará al siguiente ciclo.',
-      confirmLabel: 'Registrar',
-      icon: switch (rule) {
-        _ when rule.isIncome => LucideIcons.arrowDownLeft,
-        _ when rule.isTransfer => LucideIcons.arrowLeftRight,
-        _ => LucideIcons.repeat,
-      },
-      isDestructive: false,
-    );
-    if (!ok || !context.mounted) return;
-    try {
-      await ref
-          .read(financesRepositoryProvider)
-          .executeRecurringRule(rule, occurredAt: DateTime.now());
-      if (!context.mounted) return;
-      showIceToast(
-        context,
-        message: 'Registrado: ${rule.title}',
-        icon: LucideIcons.check,
-        accent: switch (rule) {
-          _ when rule.isIncome => AppColors.iceEmerald,
-          _ when rule.isTransfer => AppColors.iceBlue,
-          _ => AppColors.iceLavender,
-        },
-      );
-    } on ArchivedEndpointException catch (error) {
-      if (!context.mounted) return;
-      showIceToast(
-        context,
-        message: error.message,
-        icon: LucideIcons.archive,
-        accent: AppColors.iceDebtAmber,
-      );
-    } catch (_) {
-      if (!context.mounted) return;
-      showIceToast(
-        context,
-        message: 'No se pudo registrar "${rule.title}".',
-        icon: LucideIcons.triangleAlert,
-        accent: AppColors.iceCoral,
-      );
-    }
   }
 }
 

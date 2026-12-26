@@ -11,7 +11,7 @@ abstract final class RecurringSchedule {
   }) {
     final base = DateTime(currentDue.year, currentDue.month, currentDue.day);
     return switch (frequency) {
-      RecurringFrequency.weekly => base.add(const Duration(days: 7)),
+      RecurringFrequency.weekly => _nextWeekly(base, anchorDay),
       RecurringFrequency.biweekly => base.add(const Duration(days: 14)),
       RecurringFrequency.semimonthly => _nextSemimonthly(base),
       RecurringFrequency.monthly => _addMonthsClamped(
@@ -33,6 +33,14 @@ abstract final class RecurringSchedule {
     final due = DateTime(nextDue.year, nextDue.month, nextDue.day);
     final end = DateTime(endDate.year, endDate.month, endDate.day);
     return due.isAfter(end);
+  }
+
+  /// Advances weekly rules back to [anchorDay] even after a one-time reschedule.
+  static DateTime _nextWeekly(DateTime base, int? anchorDay) {
+    if (anchorDay == null) return base.add(const Duration(days: 7));
+    var daysAhead = (anchorDay - base.weekday + 7) % 7;
+    if (daysAhead < 4) daysAhead += 7;
+    return base.add(Duration(days: daysAhead));
   }
 
   /// Semimonthly Mexican pay schedule: 15th and last calendar day of each month.

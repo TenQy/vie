@@ -77,6 +77,8 @@ abstract class FinancesRepository {
     RecurringRuleEntity rule, {
     DateTime? occurredAt,
   });
+  /// Advances a rule's nextDueDate to the next cycle without recording a transaction.
+  Future<void> skipRecurringRule(RecurringRuleEntity rule);
   /// Auto-registers all active `autoRegister` rules whose due date <= [now].
   Future<int> processDueAutoRecurring({DateTime? now});
 

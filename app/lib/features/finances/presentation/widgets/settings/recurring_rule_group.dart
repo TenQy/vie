@@ -1,4 +1,3 @@
-import 'package:flutter/services.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:vie/core/theme/theme.dart';
@@ -10,9 +9,10 @@ import 'package:vie/features/finances/domain/entities/category_entity.dart';
 import 'package:vie/features/finances/domain/entities/pocket_entity.dart';
 import 'package:vie/features/finances/domain/entities/recurring_rule_entity.dart';
 import 'package:vie/features/finances/presentation/utils/finances_visuals.dart';
+import 'package:vie/features/finances/presentation/widgets/settings/recurring_rule_form_parts.dart';
 import 'package:vie/features/finances/presentation/widgets/shared/money_endpoint.dart';
 
-/// Compact frosted group container for recurring expense or income rows.
+/// Clean frosted group container for recurring expense, transfer, or income rows.
 class RecurringRuleGroup extends StatelessWidget {
   final List<RecurringRuleEntity> rules;
   final List<AccountEntity> accounts;
@@ -21,7 +21,6 @@ class RecurringRuleGroup extends StatelessWidget {
   final Color accent;
   final bool dimmed;
   final ValueChanged<RecurringRuleEntity> onTap;
-  final ValueChanged<RecurringRuleEntity>? onExecuteEarly;
 
   const RecurringRuleGroup({
     super.key,
@@ -32,7 +31,6 @@ class RecurringRuleGroup extends StatelessWidget {
     required this.accent,
     this.dimmed = false,
     required this.onTap,
-    this.onExecuteEarly,
   });
 
   @override
@@ -49,9 +47,6 @@ class RecurringRuleGroup extends StatelessWidget {
             categories: categories,
             accent: accent,
             onTap: () => onTap(rule),
-            onExecuteEarly: onExecuteEarly != null && rule.isActive
-                ? () => onExecuteEarly!(rule)
-                : null,
           ),
       ],
     );
@@ -65,7 +60,6 @@ class _RecurringRuleRow extends StatelessWidget {
   final List<CategoryEntity> categories;
   final Color accent;
   final VoidCallback onTap;
-  final VoidCallback? onExecuteEarly;
 
   const _RecurringRuleRow({
     required this.rule,
@@ -74,7 +68,6 @@ class _RecurringRuleRow extends StatelessWidget {
     required this.categories,
     required this.accent,
     required this.onTap,
-    this.onExecuteEarly,
   });
 
   @override
@@ -98,12 +91,14 @@ class _RecurringRuleRow extends StatelessWidget {
       pocketId: rule.sourcePocketId,
       accounts: accounts,
       pockets: pockets,
+      includeParent: true,
     );
     final dstLabel = MoneyEndpoint.resolveLabel(
       accountId: rule.destinationAccountId,
       pocketId: rule.destinationPocketId,
       accounts: accounts,
       pockets: pockets,
+      includeParent: true,
     );
     final accountLabel = rule.isTransfer
         ? '$srcLabel → $dstLabel'
@@ -114,7 +109,7 @@ class _RecurringRuleRow extends StatelessWidget {
       behavior: HitTestBehavior.opaque,
       onTap: onTap,
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
+        padding: const EdgeInsets.fromLTRB(14, 12, 12, 12),
         child: Row(
           children: [
             Container(
@@ -131,102 +126,58 @@ class _RecurringRuleRow extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Row(
-                    children: [
-                      Flexible(
-                        child: Text(
-                          rule.title,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: AppTypography.bodyLarge.copyWith(
-                            fontSize: 14.5,
-                            fontWeight: FontWeight.w600,
-                            color: AppColors.iceTextPrimary,
-                          ),
-                        ),
-                      ),
-                      if (rule.isActive && rule.autoRegister) ...[
-                        const SizedBox(width: 6),
-                        Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 5.5,
-                            vertical: 1.5,
-                          ),
-                          decoration: BoxDecoration(
-                            color: accent.withValues(alpha: 0.15),
-                            borderRadius: BorderRadius.circular(999),
-                          ),
-                          child: Text(
-                            'Auto',
-                            style: AppTypography.labelSmall.copyWith(
-                              fontSize: 9.2,
-                              color: accent,
-                              fontWeight: FontWeight.w600,
-                            ),
-                          ),
-                        ),
-                      ],
-                    ],
+                  Text(
+                    rule.title,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: AppTypography.bodyLarge.copyWith(
+                      fontSize: 14.5,
+                      fontWeight: FontWeight.w600,
+                      color: AppColors.iceTextPrimary,
+                    ),
                   ),
                   const SizedBox(height: 2),
                   Text(
-                    '${rule.frequency.label} · $accountLabel · $dueText',
+                    accountLabel,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: AppTypography.labelSmall.copyWith(
+                      color: AppColors.iceTextSoft.withValues(alpha: 0.8),
+                      fontSize: 11,
+                    ),
+                  ),
+                  const SizedBox(height: 1),
+                  Text(
+                    rule.endDate == null
+                        ? '${shortFrequencyLabel(rule.frequency)} · Próx. $dueText'
+                        : '${shortFrequencyLabel(rule.frequency)} · Próx. $dueText · Hasta ${_shortDate(rule.endDate!)}',
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: AppTypography.labelSmall.copyWith(
                       color: AppColors.iceTextMuted,
-                      fontSize: 11,
+                      fontSize: 10.5,
                     ),
                   ),
-                  if (rule.endDate != null) ...[
-                    const SizedBox(height: 1.5),
-                    Text(
-                      'Hasta ${_shortDate(rule.endDate!)} ${rule.endDate!.year}',
-                      style: AppTypography.labelSmall.copyWith(
-                        color: AppColors.iceDebtAmber.withValues(alpha: 0.85),
-                        fontSize: 10,
-                      ),
-                    ),
-                  ],
                 ],
               ),
             ),
-            const SizedBox(width: 10),
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.end,
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                MoneyText(
-                  rule.amountCents,
-                  compactZeroDecimals: true,
-                  style: AppTypography.bodyLarge.copyWith(
-                    fontSize: 15,
-                    fontWeight: FontWeight.w700,
-                    color: rule.isIncome
-                        ? AppColors.iceEmerald
-                        : AppColors.iceTextPrimary,
-                  ),
-                ),
-                if (onExecuteEarly != null)
-                  GestureDetector(
-                    behavior: HitTestBehavior.opaque,
-                    onTap: () {
-                      HapticFeedback.selectionClick();
-                      onExecuteEarly!();
-                    },
-                    child: Padding(
-                      padding: const EdgeInsets.only(top: 3, left: 8, bottom: 2),
-                      child: Text(
-                        rule.isIncome ? 'Adelantar' : 'Registrar',
-                        style: AppTypography.labelSmall.copyWith(
-                          fontSize: 10.5,
-                          fontWeight: FontWeight.w600,
-                          color: accent.withValues(alpha: 0.92),
-                        ),
-                      ),
-                    ),
-                  ),
-              ],
+            const SizedBox(width: 8),
+            MoneyText(
+              rule.amountCents,
+              compactZeroDecimals: true,
+              style: AppTypography.bodyLarge.copyWith(
+                fontSize: 15,
+                fontWeight: FontWeight.w700,
+                color: rule.isIncome
+                    ? AppColors.iceEmerald
+                    : AppColors.iceTextPrimary,
+              ),
+            ),
+            const SizedBox(width: 4),
+            const Icon(
+              LucideIcons.chevronRight,
+              size: 16,
+              color: AppColors.iceTextMuted,
             ),
           ],
         ),

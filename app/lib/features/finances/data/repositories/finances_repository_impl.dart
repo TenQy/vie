@@ -484,6 +484,27 @@ class FinancesRepositoryImpl implements FinancesRepository {
   }
 
   @override
+  Future<void> skipRecurringRule(RecurringRuleEntity rule) async {
+    final nextDue = RecurringSchedule.nextDueAfter(
+      rule.nextDueDate,
+      frequency: rule.frequency,
+      anchorDay: rule.anchorDay,
+    );
+    final stillActive =
+        rule.isActive && !RecurringSchedule.isPastEndDate(nextDue, rule.endDate);
+    await (_db.update(_db.financeRecurringRules)
+          ..where((t) => t.id.equals(rule.id)))
+        .write(
+      FinanceRecurringRulesCompanion(
+        nextDueDate: Value(nextDue),
+        isActive: Value(stillActive),
+        updatedAt: Value(DateTime.now()),
+        syncStatus: const Value('pending'),
+      ),
+    );
+  }
+
+  @override
   Future<int> processDueAutoRecurring({DateTime? now}) async {
     final reference = now ?? DateTime.now();
     final rows = await (_db.select(_db.financeRecurringRules)

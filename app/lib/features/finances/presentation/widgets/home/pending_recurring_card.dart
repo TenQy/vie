@@ -9,11 +9,13 @@ import 'package:vie/features/finances/domain/entities/recurring_rule_entity.dart
 class PendingRecurringCard extends StatelessWidget {
   final List<RecurringRuleEntity> dueRules;
   final ValueChanged<RecurringRuleEntity> onConfirm;
+  final ValueChanged<RecurringRuleEntity>? onSkip;
 
   const PendingRecurringCard({
     super.key,
     required this.dueRules,
     required this.onConfirm,
+    this.onSkip,
   });
 
   @override
@@ -24,7 +26,11 @@ class PendingRecurringCard extends StatelessWidget {
       children: [
         for (var i = 0; i < dueRules.length; i++) ...[
           if (i > 0) const SizedBox(height: 8),
-          _DueRuleRow(rule: dueRules[i], onConfirm: onConfirm),
+          _DueRuleRow(
+            rule: dueRules[i],
+            onConfirm: onConfirm,
+            onSkip: onSkip,
+          ),
         ],
       ],
     );
@@ -34,8 +40,13 @@ class PendingRecurringCard extends StatelessWidget {
 class _DueRuleRow extends StatelessWidget {
   final RecurringRuleEntity rule;
   final ValueChanged<RecurringRuleEntity> onConfirm;
+  final ValueChanged<RecurringRuleEntity>? onSkip;
 
-  const _DueRuleRow({required this.rule, required this.onConfirm});
+  const _DueRuleRow({
+    required this.rule,
+    required this.onConfirm,
+    this.onSkip,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -104,6 +115,24 @@ class _DueRuleRow extends StatelessWidget {
             ),
           ),
           const SizedBox(width: 8),
+          if (onSkip != null) ...[
+            GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              onTap: () {
+                HapticFeedback.selectionClick();
+                onSkip!(rule);
+              },
+              child: const Padding(
+                padding: EdgeInsets.all(6),
+                child: Icon(
+                  LucideIcons.skipForward,
+                  size: 16,
+                  color: AppColors.iceTextMuted,
+                ),
+              ),
+            ),
+            const SizedBox(width: 4),
+          ],
           GestureDetector(
             onTap: () {
               HapticFeedback.lightImpact();

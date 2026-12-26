@@ -17,6 +17,27 @@ void main() {
       expect(next, DateTime(2026, 3, 13));
     });
 
+    test('weekly snaps back to anchorDay after one-time early or late move', () {
+      // Moved early from Fri Mar 6 to Wed Mar 4 -> next is Fri Mar 13 (+9).
+      expect(
+        RecurringSchedule.nextDueAfter(
+          DateTime(2026, 3, 4),
+          frequency: RecurringFrequency.weekly,
+          anchorDay: DateTime.friday,
+        ),
+        DateTime(2026, 3, 13),
+      );
+      // Moved late from Fri Mar 6 to Sat Mar 7 -> next is Fri Mar 13 (+6).
+      expect(
+        RecurringSchedule.nextDueAfter(
+          DateTime(2026, 3, 7),
+          frequency: RecurringFrequency.weekly,
+          anchorDay: DateTime.friday,
+        ),
+        DateTime(2026, 3, 13),
+      );
+    });
+
     test('biweekly adds 14 days', () {
       final next = RecurringSchedule.nextDueAfter(
         DateTime(2026, 3, 6),
@@ -295,6 +316,32 @@ void main() {
       expect(tx.type, TransactionType.transfer.value);
       expect(credit.balanceCents, 30000);
       expect(urbani.balanceCents, 35000);
+    });
+
+    test('skipRecurringRule advances cycle without creating a transaction',
+        () async {
+      final rule = RecurringRuleEntity(
+        id: 'r-skip',
+        title: 'Spotify',
+        type: TransactionType.expense,
+        amountCents: 7400,
+        frequency: RecurringFrequency.monthly,
+        anchorDay: 5,
+        sourceAccountId: 'acc-1',
+        nextDueDate: DateTime(2026, 5, 5),
+        createdAt: now,
+        updatedAt: now,
+      );
+      await repo.saveRecurringRule(rule);
+
+      await repo.skipRecurringRule(rule);
+
+      expect(await db.select(db.financeTransactions).get(), isEmpty);
+      final updated = await (db.select(db.financeRecurringRules)
+            ..where((t) => t.id.equals('r-skip')))
+          .getSingle();
+      expect(updated.nextDueDate, DateTime(2026, 6, 5));
+      expect(updated.isActive, isTrue);
     });
   });
 }
