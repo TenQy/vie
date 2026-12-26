@@ -49,7 +49,8 @@ class PocketIconPalettePanel extends StatelessWidget {
                         Expanded(
                           child: _PaletteIconTile(
                             option: group.icons[i],
-                            isSelected: group.icons[i].key == selectedKey,
+                            isSelected: group.icons[i].key ==
+                                FinancesVisuals.normalizeIconKey(selectedKey),
                             onTap: () {
                               HapticFeedback.selectionClick();
                               onSelect(group.icons[i]);

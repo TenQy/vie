@@ -1,7 +1,9 @@
+import 'package:app/features/finances/data/seed/default_categories.dart';
 import 'package:app/features/finances/domain/entities/account_entity.dart';
 import 'package:app/features/finances/domain/entities/category_breakdown.dart';
 import 'package:app/features/finances/domain/entities/category_entity.dart';
 import 'package:app/features/finances/domain/entities/transaction_entity.dart';
+import 'package:app/features/finances/presentation/utils/finances_visuals.dart';
 import 'package:app/features/finances/presentation/widgets/shared/category_picker_row.dart';
 import 'package:app/features/finances/presentation/widgets/shared/grouped_transactions_list.dart';
 import 'package:app/features/finances/presentation/widgets/transactions/category_donut_chart.dart';
@@ -199,5 +201,18 @@ void main() {
       tester.getTopLeft(find.text('Antojos')).dx,
       lessThan(tester.getTopLeft(find.text('Transporte')).dx),
     );
+  });
+
+  test('every default category icon exists in FinancesVisuals icon palette', () {
+    final paletteKeys = FinancesVisuals.pocketIcons.map((i) => i.key).toSet();
+    final defaults = buildDefaultCategories(DateTime(2026, 12, 25));
+    for (final category in defaults) {
+      final normalized = FinancesVisuals.normalizeIconKey(category.iconKey);
+      expect(
+        paletteKeys.contains(normalized),
+        isTrue,
+        reason: 'Missing icon "${category.iconKey}" for category "${category.name}"',
+      );
+    }
   });
 }

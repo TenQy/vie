@@ -143,6 +143,47 @@ class FinancesRepositoryImpl implements FinancesRepository {
   }
 
   @override
+  Future<void> restoreAccount(String accountId) async {
+    await _db.transaction(() async {
+      final now = DateTime.now();
+      final target = await (_db.select(_db.financeAccounts)
+            ..where((t) => t.id.equals(accountId)))
+          .getSingleOrNull();
+      if (target == null) return;
+
+      final idsToRestore = <String>{accountId};
+      if (target.parentAccountId != null) {
+        idsToRestore.add(target.parentAccountId!);
+      }
+      final children = await (_db.select(_db.financeAccounts)
+            ..where((t) => t.parentAccountId.equals(accountId)))
+          .get();
+      idsToRestore.addAll(children.map((c) => c.id));
+
+      await (_db.update(_db.financeAccounts)
+            ..where((t) => t.id.isIn(idsToRestore)))
+          .write(
+        FinanceAccountsCompanion(
+          isArchived: const Value(false),
+          updatedAt: Value(now),
+          syncStatus: const Value('pending'),
+        ),
+      );
+      if (children.isNotEmpty) {
+        await (_db.update(_db.financePockets)
+              ..where((t) => t.accountId.isIn(idsToRestore)))
+            .write(
+          FinancePocketsCompanion(
+            isArchived: const Value(false),
+            updatedAt: Value(now),
+            syncStatus: const Value('pending'),
+          ),
+        );
+      }
+    });
+  }
+
+  @override
   Future<void> savePocket(PocketEntity pocket) async {
     await _db
         .into(_db.financePockets)
@@ -162,10 +203,76 @@ class FinancesRepositoryImpl implements FinancesRepository {
   }
 
   @override
+  Future<void> restorePocket(String pocketId) async {
+    await _db.transaction(() async {
+      final now = DateTime.now();
+      final pocket = await (_db.select(_db.financePockets)
+            ..where((t) => t.id.equals(pocketId)))
+          .getSingleOrNull();
+      if (pocket == null) return;
+
+      await (_db.update(_db.financePockets)..where((t) => t.id.equals(pocketId)))
+          .write(
+        FinancePocketsCompanion(
+          isArchived: const Value(false),
+          updatedAt: Value(now),
+          syncStatus: const Value('pending'),
+        ),
+      );
+
+      final owner = await (_db.select(_db.financeAccounts)
+            ..where((t) => t.id.equals(pocket.accountId)))
+          .getSingleOrNull();
+      if (owner != null && owner.isArchived) {
+        final accountIds = <String>{
+          owner.id,
+          ?owner.parentAccountId,
+        };
+        await (_db.update(_db.financeAccounts)
+              ..where((t) => t.id.isIn(accountIds)))
+            .write(
+          FinanceAccountsCompanion(
+            isArchived: const Value(false),
+            updatedAt: Value(now),
+            syncStatus: const Value('pending'),
+          ),
+        );
+      }
+    });
+  }
+
+  @override
   Future<void> saveCategory(CategoryEntity category) async {
     await _db
         .into(_db.financeCategories)
         .insertOnConflictUpdate(category.toCompanion());
+  }
+
+  @override
+  Future<void> deleteCategory(String categoryId) async {
+    await _db.transaction(() async {
+      final category = await (_db.select(_db.financeCategories)
+            ..where((t) => t.id.equals(categoryId)))
+          .getSingleOrNull();
+      if (category == null || category.isSystem) return;
+
+      await (_db.update(_db.financeTransactions)
+            ..where((t) => t.categoryId.equals(categoryId)))
+          .write(const FinanceTransactionsCompanion(categoryId: Value(null)));
+      await (_db.update(_db.financeQuickTemplates)
+            ..where((t) => t.categoryId.equals(categoryId)))
+          .write(
+        const FinanceQuickTemplatesCompanion(categoryId: Value(null)),
+      );
+      await (_db.update(_db.financeRecurringRules)
+            ..where((t) => t.categoryId.equals(categoryId)))
+          .write(
+        const FinanceRecurringRulesCompanion(categoryId: Value(null)),
+      );
+      await (_db.delete(_db.financeCategories)
+            ..where((t) => t.id.equals(categoryId)))
+          .go();
+    });
   }
 
   @override

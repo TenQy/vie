@@ -1,8 +1,10 @@
 import 'package:app/core/database/app_database.dart';
 import 'package:app/features/finances/data/repositories/finances_repository_impl.dart';
 import 'package:app/features/finances/domain/entities/account_entity.dart';
+import 'package:app/features/finances/domain/entities/category_entity.dart';
 import 'package:app/features/finances/domain/entities/pocket_entity.dart';
 import 'package:app/features/finances/domain/entities/quick_template_entity.dart';
+import 'package:app/features/finances/domain/entities/recurring_rule_entity.dart';
 import 'package:app/features/finances/domain/entities/transaction_entity.dart';
 import 'package:app/features/finances/domain/repositories/finances_repository.dart';
 import 'package:drift/native.dart';
@@ -295,5 +297,119 @@ void main() {
       throwsA(isA<ArchivedEndpointException>()),
     );
     expect(await repo.watchTransactions().first, isEmpty);
+  });
+
+  test('deleteCategory clears references and ignores system categories',
+      () async {
+    await repo.saveCategory(
+      CategoryEntity(
+        id: 'cat_custom',
+        name: 'Mascotas',
+        type: CategoryType.expense,
+        iconKey: 'paw_print',
+        colorHex: 'EBB082',
+        createdAt: now,
+        updatedAt: now,
+      ),
+    );
+    await repo.saveCategory(
+      CategoryEntity(
+        id: 'cat_sys',
+        name: 'Comida',
+        type: CategoryType.expense,
+        isSystem: true,
+        createdAt: now,
+        updatedAt: now,
+      ),
+    );
+    await repo.recordTransaction(
+      TransactionEntity(
+        id: 'tx_pet',
+        type: TransactionType.expense,
+        amountCents: 3000,
+        title: 'Croquetas',
+        sourceAccountId: 'mp',
+        categoryId: 'cat_custom',
+        occurredAt: now,
+        createdAt: now,
+        updatedAt: now,
+      ),
+    );
+    await repo.saveRecurringRule(
+      RecurringRuleEntity(
+        id: 'rule_pet',
+        title: 'Veterinario',
+        type: TransactionType.expense,
+        amountCents: 5000,
+        frequency: RecurringFrequency.monthly,
+        sourceAccountId: 'mp',
+        categoryId: 'cat_custom',
+        nextDueDate: now,
+        createdAt: now,
+        updatedAt: now,
+      ),
+    );
+
+    await repo.deleteCategory('cat_custom');
+    await repo.deleteCategory('cat_sys');
+
+    final cats = await repo.watchCategories().first;
+    expect(cats.any((c) => c.id == 'cat_custom'), isFalse);
+    expect(cats.any((c) => c.id == 'cat_sys'), isTrue);
+
+    final tx = (await repo.watchTransactions().first).single;
+    expect(tx.categoryId, isNull);
+    final rule = (await repo.watchRecurringRules().first).single;
+    expect(rule.categoryId, isNull);
+  });
+
+  test('restoreAccount and restorePocket recover parent hierarchy cleanly',
+      () async {
+    await repo.saveAccount(
+      AccountEntity(
+        id: 'bank_x',
+        name: 'Banco X',
+        type: AccountType.institution,
+        balanceCents: 0,
+        createdAt: now,
+        updatedAt: now,
+      ),
+    );
+    await repo.saveAccount(
+      AccountEntity(
+        id: 'bank_x_d',
+        name: 'Débito',
+        type: AccountType.debit,
+        parentAccountId: 'bank_x',
+        balanceCents: 10000,
+        createdAt: now,
+        updatedAt: now,
+      ),
+    );
+    await repo.savePocket(
+      PocketEntity(
+        id: 'p_x',
+        accountId: 'bank_x_d',
+        name: 'Meta',
+        balanceCents: 5000,
+        createdAt: now,
+        updatedAt: now,
+      ),
+    );
+
+    await repo.archiveAccount('bank_x');
+    expect((await getAccounts()).containsKey('bank_x'), isFalse);
+    expect((await getPockets()).containsKey('p_x'), isFalse);
+
+    await repo.restorePocket('p_x');
+    expect((await getPockets()).containsKey('p_x'), isTrue);
+    expect((await getAccounts()).containsKey('bank_x_d'), isTrue);
+    expect((await getAccounts()).containsKey('bank_x'), isTrue);
+
+    await repo.archiveAccount('bank_x');
+    await repo.restoreAccount('bank_x');
+    expect((await getAccounts()).containsKey('bank_x'), isTrue);
+    expect((await getAccounts()).containsKey('bank_x_d'), isTrue);
+    expect((await getPockets()).containsKey('p_x'), isTrue);
   });
 }

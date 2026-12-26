@@ -32,13 +32,16 @@ abstract class FinancesRepository {
   // Accounts
   Future<void> saveAccount(AccountEntity account);
   Future<void> archiveAccount(String accountId);
+  Future<void> restoreAccount(String accountId);
 
   // Pockets
   Future<void> savePocket(PocketEntity pocket);
   Future<void> archivePocket(String pocketId);
+  Future<void> restorePocket(String pocketId);
 
   // Categories
   Future<void> saveCategory(CategoryEntity category);
+  Future<void> deleteCategory(String categoryId);
 
   // Transactions (atomic balance updates)
   Future<void> recordTransaction(TransactionEntity transaction);

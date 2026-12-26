@@ -5,7 +5,10 @@ import '../../../../core/theme/theme.dart';
 import '../../../../core/utils/money_formatter.dart';
 import '../../../../core/widgets/app_header.dart';
 import '../../../../core/widgets/ice_background.dart';
+import '../../domain/entities/category_entity.dart';
 import '../controllers/finances_providers.dart';
+import 'archived_items_screen.dart';
+import 'categories_screen.dart';
 import 'recurring_rules_screen.dart';
 
 /// Hub screen for real, working Finances automation & configuration.
@@ -23,6 +26,18 @@ class FinancesSettingsScreen extends ConsumerWidget {
         activeExpenses.fold(0, (s, r) => s + r.monthlyEquivalentCents);
     final incomeMonthly =
         activeIncomes.fold(0, (s, r) => s + r.monthlyEquivalentCents);
+    final categories =
+        ref.watch(financeCategoriesProvider).valueOrNull ?? const [];
+    final expenseCats =
+        categories.where((c) => c.type == CategoryType.expense).length;
+    final incomeCats =
+        categories.where((c) => c.type == CategoryType.income).length;
+    final archivedAccounts =
+        ref.watch(archivedAccountsProvider).valueOrNull ?? const [];
+    final archivedPockets =
+        ref.watch(archivedPocketsProvider).valueOrNull ?? const [];
+    final hasArchived =
+        archivedAccounts.isNotEmpty || archivedPockets.isNotEmpty;
 
     final topPadding = MediaQuery.paddingOf(context).top + 58;
 
@@ -69,10 +84,49 @@ class FinancesSettingsScreen extends ConsumerWidget {
                 ),
               ),
             ),
+            const SizedBox(height: 22),
+            const _SectionHeader('Organización'),
+            const SizedBox(height: 8),
+            _SettingsRow(
+              icon: LucideIcons.tags,
+              accent: AppColors.iceBlue,
+              title: 'Categorías',
+              subtitle: '$expenseCats gastos · $incomeCats ingresos',
+              onTap: () => Navigator.of(context).push(
+                MaterialPageRoute<void>(
+                  builder: (_) => const CategoriesScreen(),
+                ),
+              ),
+            ),
+            if (hasArchived) ...[
+              const SizedBox(height: 10),
+              _SettingsRow(
+                icon: LucideIcons.archive,
+                accent: AppColors.iceDebtAmber,
+                title: 'Archivados',
+                subtitle: _archivedSubtitle(
+                  archivedAccounts.length,
+                  archivedPockets.length,
+                ),
+                onTap: () => Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                    builder: (_) => const ArchivedItemsScreen(),
+                  ),
+                ),
+              ),
+            ],
           ],
         ),
       ),
     );
+  }
+
+  String _archivedSubtitle(int accounts, int pockets) {
+    final parts = <String>[
+      if (accounts > 0) '$accounts ${accounts == 1 ? 'cuenta' : 'cuentas'}',
+      if (pockets > 0) '$pockets ${pockets == 1 ? 'apartado' : 'apartados'}',
+    ];
+    return parts.join(' · ');
   }
 }
 

@@ -78,15 +78,34 @@ abstract final class FinancesVisuals {
       PocketIconOption('dumbbell', 'Gym', '8ED4B8'),
       PocketIconOption('wrench', 'Taller', 'A7B6C8'),
     ]),
+    PocketIconGroup('Transporte y pagos', [
+      PocketIconOption('bus', 'Transporte', '7BBCE8'),
+      PocketIconOption('repeat', 'Suscrip.', 'B3A4E8'),
+      PocketIconOption('credit_card', 'Tarjeta', 'A7B8E8'),
+      PocketIconOption('droplet', 'Agua', '86CFD6'),
+      PocketIconOption('zap', 'Servicios', 'E8CE8E'),
+    ]),
+    PocketIconGroup('Ingresos y varios', [
+      PocketIconOption('briefcase', 'Sueldo', '96D6A6'),
+      PocketIconOption('hand_coins', 'Cobro', '9BC7E8'),
+      PocketIconOption('wallet', 'Cartera', '9BC7E8'),
+      PocketIconOption('plus_circle', 'Extra', 'A7B8E8'),
+      PocketIconOption('tag', 'Otros', 'A7B6C8'),
+    ]),
   ];
 
   static final List<PocketIconOption> pocketIcons = [
     for (final group in pocketIconGroups) ...group.icons,
   ];
 
+  static String normalizeIconKey(String key) {
+    return key == 'heart' ? 'health' : key;
+  }
+
   static PocketIconOption pocketIconByKey(String key) {
-    return pocketIcons.where((i) => i.key == key).firstOrNull ??
-        quickPocketIcons.first;
+    final normalized = normalizeIconKey(key);
+    return pocketIcons.where((i) => i.key == normalized).firstOrNull ??
+        PocketIconOption(key, 'Icono', '9BC7E8');
   }
 
   static const List<FinanceColorGroup> colorGroups = [

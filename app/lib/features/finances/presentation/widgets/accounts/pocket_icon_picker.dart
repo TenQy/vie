@@ -23,17 +23,18 @@ class PocketIconRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final normalized = FinancesVisuals.normalizeIconKey(selectedKey);
     final quick = FinancesVisuals.quickPocketIcons;
-    final inQuick = quick.any((o) => o.key == selectedKey);
+    final inQuick = quick.any((o) => o.key == normalized);
     final customOption =
-        inQuick ? null : FinancesVisuals.pocketIconByKey(selectedKey);
+        inQuick ? null : FinancesVisuals.pocketIconByKey(normalized);
 
     return Row(
       children: [
         for (final option in quick) ...[
           _QuickIconButton(
             option: option,
-            isSelected: option.key == selectedKey,
+            isSelected: option.key == normalized,
             onTap: () => onSelect(option),
           ),
           const SizedBox(width: 6),

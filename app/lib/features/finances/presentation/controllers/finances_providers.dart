@@ -24,6 +24,27 @@ final financePocketsProvider = StreamProvider<List<PocketEntity>>((ref) {
   return ref.watch(financesRepositoryProvider).watchPockets();
 });
 
+final archivedAccountsProvider = StreamProvider<List<AccountEntity>>((ref) {
+  return ref
+      .watch(financesRepositoryProvider)
+      .watchAccounts(includeArchived: true)
+      .map((list) => list.where((a) => a.isArchived).toList());
+});
+
+final archivedPocketsProvider = StreamProvider<List<PocketEntity>>((ref) {
+  return ref
+      .watch(financesRepositoryProvider)
+      .watchPockets(includeArchived: true)
+      .map((list) => list.where((p) => p.isArchived).toList());
+});
+
+final allAccountsIncludingArchivedProvider =
+    StreamProvider<List<AccountEntity>>((ref) {
+  return ref
+      .watch(financesRepositoryProvider)
+      .watchAccounts(includeArchived: true);
+});
+
 final financeCategoriesProvider = StreamProvider<List<CategoryEntity>>((ref) {
   ref.watch(financesInitProvider);
   return ref.watch(financesRepositoryProvider).watchCategories();
