@@ -53,6 +53,7 @@ class FinancesRepositoryImpl implements FinancesRepository {
   Stream<List<PocketEntity>> watchPockets({bool includeArchived = false}) {
     final query = _db.select(_db.financePockets)
       ..orderBy([
+        (t) => OrderingTerm.desc(t.balanceCents),
         (t) => OrderingTerm.asc(t.orderIndex),
         (t) => OrderingTerm.asc(t.createdAt),
       ]);

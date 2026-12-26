@@ -6,6 +6,7 @@ export 'package:vie/core/widgets/ice_confirm_dialog.dart';
 export 'package:vie/core/widgets/ice_date_picker_panel.dart';
 export 'package:vie/core/widgets/ice_ghost_button.dart';
 export 'package:vie/core/widgets/ice_grouped_list.dart';
+export 'package:vie/core/widgets/ice_loading_view.dart';
 export 'package:vie/core/widgets/ice_more_trigger.dart';
 export 'package:vie/core/widgets/ice_panel_header.dart';
 export 'package:vie/core/widgets/ice_primary_button.dart';

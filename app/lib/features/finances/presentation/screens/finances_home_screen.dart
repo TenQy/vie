@@ -5,6 +5,7 @@ import 'package:vie/core/theme/theme.dart';
 import 'package:vie/core/utils/money_formatter.dart';
 import 'package:vie/core/widgets/app_header.dart';
 import 'package:vie/core/widgets/empty_state.dart';
+import 'package:vie/core/widgets/ice_loading_view.dart';
 import 'package:vie/core/widgets/ice_toast.dart';
 import 'package:vie/features/finances/domain/entities/account_entity.dart';
 import 'package:vie/features/finances/domain/entities/balance_check.dart';
@@ -42,7 +43,9 @@ class _FinancesHomeScreenState extends ConsumerState<FinancesHomeScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final accounts = ref.watch(financeAccountsProvider).valueOrNull ?? const [];
+    final accountsAsync = ref.watch(financeAccountsProvider);
+    final initAsync = ref.watch(financesInitProvider);
+    final accounts = accountsAsync.valueOrNull ?? const [];
     final pockets = ref.watch(financePocketsProvider).valueOrNull ?? const [];
     final categories =
         ref.watch(financeCategoriesProvider).valueOrNull ?? const [];
@@ -54,6 +57,7 @@ class _FinancesHomeScreenState extends ConsumerState<FinancesHomeScreen> {
         ref.watch(financeRecurringRulesProvider).valueOrNull ?? const [];
     final masked = ref.watch(privacyModeProvider);
     final summary = ref.watch(financesSummaryProvider);
+    final isBooting = initAsync.isLoading || !accountsAsync.hasValue;
 
     final alerts = HomeAlert.build(
       accounts: accounts,
@@ -87,7 +91,9 @@ class _FinancesHomeScreenState extends ConsumerState<FinancesHomeScreen> {
           ),
         ),
       ],
-      body: onlyEmptyDefaultCash
+      body: isBooting
+          ? const IceLoadingView()
+          : onlyEmptyDefaultCash
           ? EmptyState(
               icon: LucideIcons.wallet,
               title: 'Agrega tus cuentas',

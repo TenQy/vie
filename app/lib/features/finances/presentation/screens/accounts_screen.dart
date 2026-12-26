@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:vie/core/theme/theme.dart';
 import 'package:vie/core/widgets/app_header.dart';
 import 'package:vie/core/widgets/empty_state.dart';
+import 'package:vie/core/widgets/ice_loading_view.dart';
 import 'package:vie/features/finances/domain/entities/account_entity.dart';
 import 'package:vie/features/finances/domain/entities/pocket_entity.dart';
 import 'package:vie/features/finances/domain/entities/transaction_entity.dart';
@@ -19,7 +20,8 @@ class AccountsScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final accounts = ref.watch(financeAccountsProvider).valueOrNull ?? const [];
+    final accountsAsync = ref.watch(financeAccountsProvider);
+    final accounts = accountsAsync.valueOrNull ?? const [];
     final pockets = ref.watch(financePocketsProvider).valueOrNull ?? const [];
 
     final institutionIds =
@@ -50,7 +52,9 @@ class AccountsScreen extends ConsumerWidget {
           ),
         ),
       ],
-      body: accounts.isEmpty
+      body: !accountsAsync.hasValue
+          ? const IceLoadingView()
+          : accounts.isEmpty
           ? EmptyState(
               icon: LucideIcons.creditCard,
               title: 'Nada por aquí aún',
