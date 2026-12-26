@@ -26,5 +26,7 @@
   - Permitir configurar un porcentaje de incremento anual (ej. tasa de rendimiento), contemplando tanto tasa general por cuenta bancaria (como en Mercado Pago) como tasas distintas por apartado (como en Nu, donde unas cajitas dan más y otras menos).
 - [ ] **Centro de análisis y metas financieras mayores (futura versión):**
   - Pantalla separada para cuando exista más historial: salario, gastos promedio, tasa de ahorro mensual, comparativa mensual/anual, presupuesto para *"malgastar"* o compras inteligentes, sugerencias y metas grandes con fecha estimada de cumplimiento (sin necesidad de crear un apartado por cada meta).
+- [ ] **Sincronización en la nube con Supabase (futura versión `v0.2+`):**
+  - Implementar `SyncEngine` offline-first sobre las columnas existentes (`created_at`, `updated_at`, `sync_status`) con RLS y resolución LWW, reutilizando una variante compacta de `IceLoadingView` para el estado de sincronización.
 
 

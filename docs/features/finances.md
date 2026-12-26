@@ -55,10 +55,12 @@ Todas las tablas incluyen `created_at`, `updated_at` y `sync_status` para futura
 ## 3. Reglas Recurrentes (Fijos y Sueldo)
 
 - **No retroactivas:** editar monto, frecuencia o fecha límite **nunca** altera movimientos ya registrados; cada ejecución crea un snapshot independiente.
-- **Frecuencias:** `weekly` (+7 días), `biweekly` (+14 días), `semimonthly` (15 y último día), `monthly` (preservando `anchorDay` con clamping en fin de mes) y `yearly` (clamping en bisiestos).
+- **Tipos soportados:** `expense` (Gastos fijos), `transfer` (Transferencias fijas — ej. recargas y ahorro automático sin doble conteo de gasto) e `income` (Ingresos fijos).
+- **Frecuencias:** `weekly` (regresa a `anchorDay` tras reprogramaciones puntuales), `biweekly` (+14 días), `semimonthly` (15 y último día), `monthly` (preservando `anchorDay` con clamping en fin de mes) y `yearly` (clamping en bisiestos).
 - **Planes con fin:** si se define `endDate` (se valida `endDate >= nextDueDate`), la regla se auto-desactiva al superar esa fecha.
-- **Pago adelantado / anticipado:** registra el movimiento con fecha `DateTime.now()` y avanza `nextDueDate` al siguiente ciclo normal sin desfasar el calendario.
-- **Auto-registro:** al abrir la app, `financesInitProvider` ejecuta `processDueAutoRecurring()` (guardia de 24 ciclos e ignora cuentas archivadas). Las reglas manuales aparecen en `PendingRecurringCard` en `Inicio`.
+- **Pago adelantado / reprogramación / omisión:** permite registrar hoy sin desfasar el ciclo, cambiar **solo la próxima fecha**, u **omitir el próximo ciclo** (`skipRecurringRule`) sin crear movimiento.
+- **Auto-registro:** al abrir la app, `financesInitProvider` ejecuta `processDueAutoRecurring()` (guardia de 24 ciclos, ignora cuentas archivadas y conserva la hora actual si vence hoy para aparecer arriba en `Historial` y `Recientes`). Las reglas manuales aparecen en `HomeAlertsStrip` en `Inicio`.
+- **Proyección de metas:** `PocketGoalProjection` calcula fecha y aportes estimados **solo** cuando un apartado tiene meta sin alcanzar **y** al menos una transferencia fija activa hacia él.
 
 ---
 
@@ -71,5 +73,5 @@ Todas las tablas incluyen `created_at`, `updated_at` y `sync_status` para futura
 
 ## 5. Estado de Versiones
 
-- **`0.1.0` (Completado):** Cuentas/bancos/tarjetas/prepago/efectivo, apartados con pantalla dedicada, movimientos con advertencia de saldo y desglose mensual por dona, accesos rápidos, orden inteligente, **Ajustes** (`Gastos fijos`, `Ingresos fijos`, `Categorías`, `Archivados`, `Respaldo local .json`), migraciones `v1 -> v6` y `76` pruebas automatizadas.
-- **Próximas versiones:** ver [BACKLOG.md](../BACKLOG.md) (inversiones, MSI/intereses, notificaciones de corte/pago TDC, rendimiento anual %, icono propio de flor de hielo y micro-interacciones).
+- **`0.1.0` (Completado):** Cuentas/bancos/tarjetas/prepago/efectivo (con totales netos/reales, avisos TDC y barras de uso), apartados ordenados por saldo con pantalla dedicada y proyección de metas, movimientos con búsqueda difusa y desglose mensual en línea con conceptos clicables, `+ Anotar` con sugerencias, saldo proyectado y guardado como acceso rápido, `Inicio` con privacidad global, avisos priorizados y `Deshacer` en accesos rápidos, `IceLoadingView` cristalino, **Ajustes** (`Gastos fijos`, `Transferencias fijas`, `Ingresos fijos`, `Categorías`, `Archivados`, `Respaldo local .json`), migraciones `v1 -> v6`, `PRAGMA foreign_keys = ON`, lints estrictos, CI y `88` pruebas automatizadas.
+- **Próximas versiones:** ver [BACKLOG.md](../BACKLOG.md) (centro de análisis y metas mayores, inversiones, MSI/intereses, notificaciones push de corte/pago TDC, rendimiento anual %, sincronización en la nube Supabase, icono propio de flor de hielo y micro-interacciones).
