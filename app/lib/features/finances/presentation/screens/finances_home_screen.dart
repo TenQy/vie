@@ -9,6 +9,7 @@ import '../../../../core/widgets/ice_toast.dart';
 import '../../domain/entities/account_entity.dart';
 import '../../domain/entities/balance_check.dart';
 import '../../domain/entities/quick_template_entity.dart';
+import '../../domain/entities/recurring_rule_entity.dart';
 import '../../domain/repositories/finances_repository.dart';
 import '../controllers/finances_providers.dart';
 import '../providers/finances_repository_provider.dart';
@@ -16,11 +17,13 @@ import '../utils/finances_visuals.dart';
 import '../widgets/accounts/account_form_sheet.dart';
 import '../widgets/home/balance_hero_card.dart';
 import '../widgets/home/credit_coverage_card.dart';
+import '../widgets/home/pending_recurring_card.dart';
 import '../widgets/home/pockets_strip.dart';
 import '../widgets/home/quick_actions_row.dart';
 import '../widgets/shared/balance_warning_dialog.dart';
 import '../widgets/shared/grouped_transactions_list.dart';
 import '../widgets/templates/quick_template_form_sheet.dart';
+import 'finances_settings_screen.dart';
 import 'pocket_detail_screen.dart';
 
 class FinancesHomeScreen extends ConsumerWidget {
@@ -38,6 +41,11 @@ class FinancesHomeScreen extends ConsumerWidget {
         ref.watch(financeTransactionsProvider).valueOrNull ?? const [];
     final templates =
         ref.watch(financeQuickTemplatesProvider).valueOrNull ?? const [];
+    final recurringRules =
+        ref.watch(financeRecurringRulesProvider).valueOrNull ?? const [];
+    final dueManualRules = recurringRules
+        .where((r) => !r.autoRegister && r.isDueOn(DateTime.now()))
+        .toList();
     final summary = ref.watch(financesSummaryProvider);
 
     final recent = transactions.take(8).toList();
@@ -52,6 +60,21 @@ class FinancesHomeScreen extends ConsumerWidget {
 
     return IceScrollHeaderScaffold(
       title: 'Finanzas',
+      actions: [
+        IconButton(
+          tooltip: 'Ajustes',
+          onPressed: () => Navigator.of(context).push(
+            MaterialPageRoute<void>(
+              builder: (_) => const FinancesSettingsScreen(),
+            ),
+          ),
+          icon: const Icon(
+            LucideIcons.settings,
+            size: 20,
+            color: AppColors.iceTextSoft,
+          ),
+        ),
+      ],
       body: onlyEmptyDefaultCash
           ? EmptyState(
               icon: LucideIcons.wallet,
@@ -66,6 +89,13 @@ class FinancesHomeScreen extends ConsumerWidget {
               padding: EdgeInsets.fromLTRB(16, topPadding + 8, 16, 112),
               children: [
                 BalanceHeroCard(summary: summary),
+                if (dueManualRules.isNotEmpty) ...[
+                  const SizedBox(height: 12),
+                  PendingRecurringCard(
+                    dueRules: dueManualRules,
+                    onConfirm: (r) => _executeRecurring(context, ref, r),
+                  ),
+                ],
                 const SizedBox(height: 14),
                 CreditCoverageCard(summary: summary),
                 if (summary.totalCreditLimitCents > 0 ||
@@ -201,6 +231,44 @@ class FinancesHomeScreen extends ConsumerWidget {
           '${template.title} · ${MoneyFormatter.format(template.amountCents, compactZeroDecimals: true)}',
       icon: LucideIcons.check,
       accent: FinancesVisuals.colorForTransactionType(template.type),
+    );
+  }
+
+  Future<void> _executeRecurring(
+    BuildContext context,
+    WidgetRef ref,
+    RecurringRuleEntity rule,
+  ) async {
+    try {
+      await ref
+          .read(financesRepositoryProvider)
+          .executeRecurringRule(rule, occurredAt: DateTime.now());
+    } on ArchivedEndpointException catch (error) {
+      if (!context.mounted) return;
+      showIceToast(
+        context,
+        message: error.message,
+        icon: LucideIcons.archive,
+        accent: AppColors.iceDebtAmber,
+      );
+      return;
+    } catch (_) {
+      if (!context.mounted) return;
+      showIceToast(
+        context,
+        message: 'No se pudo registrar "${rule.title}".',
+        icon: LucideIcons.triangleAlert,
+        accent: AppColors.iceCoral,
+      );
+      return;
+    }
+    if (!context.mounted) return;
+    showIceToast(
+      context,
+      message:
+          '${rule.title} · ${MoneyFormatter.format(rule.amountCents, compactZeroDecimals: true)}',
+      icon: LucideIcons.check,
+      accent: rule.isIncome ? AppColors.iceEmerald : AppColors.iceLavender,
     );
   }
 }

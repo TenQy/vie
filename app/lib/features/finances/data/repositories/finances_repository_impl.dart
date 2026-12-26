@@ -5,6 +5,8 @@ import '../../domain/entities/account_entity.dart';
 import '../../domain/entities/category_entity.dart';
 import '../../domain/entities/pocket_entity.dart';
 import '../../domain/entities/quick_template_entity.dart';
+import '../../domain/entities/recurring_rule_entity.dart';
+import '../../domain/entities/recurring_schedule.dart';
 import '../../domain/entities/transaction_entity.dart';
 import '../../domain/repositories/finances_repository.dart';
 import '../helpers/balance_adjustment_helper.dart';
@@ -84,6 +86,16 @@ class FinancesRepositoryImpl implements FinancesRepository {
       ..orderBy([
         (t) => OrderingTerm.asc(t.orderIndex),
         (t) => OrderingTerm.asc(t.createdAt),
+      ]);
+    return query.watch().map((rows) => rows.map((r) => r.toEntity()).toList());
+  }
+
+  @override
+  Stream<List<RecurringRuleEntity>> watchRecurringRules() {
+    final query = _db.select(_db.financeRecurringRules)
+      ..orderBy([
+        (t) => OrderingTerm.desc(t.isActive),
+        (t) => OrderingTerm.asc(t.nextDueDate),
       ]);
     return query.watch().map((rows) => rows.map((r) => r.toEntity()).toList());
   }
@@ -267,14 +279,15 @@ class FinancesRepositoryImpl implements FinancesRepository {
   Future<void> _ensureActiveEndpoint({
     required String? accountId,
     required String? pocketId,
+    String ownerLabel = 'este acceso rápido',
   }) async {
     if (pocketId != null) {
       final pocket = await (_db.select(_db.financePockets)
             ..where((t) => t.id.equals(pocketId)))
           .getSingleOrNull();
       if (pocket == null || pocket.isArchived) {
-        throw const ArchivedEndpointException(
-          'El apartado de este acceso rápido fue archivado.',
+        throw ArchivedEndpointException(
+          'El apartado de $ownerLabel fue archivado.',
         );
       }
       return;
@@ -284,10 +297,109 @@ class FinancesRepositoryImpl implements FinancesRepository {
             ..where((t) => t.id.equals(accountId)))
           .getSingleOrNull();
       if (account == null || account.isArchived) {
-        throw const ArchivedEndpointException(
-          'La cuenta de este acceso rápido fue archivada.',
+        throw ArchivedEndpointException(
+          'La cuenta de $ownerLabel fue archivada.',
         );
       }
     }
+  }
+
+  @override
+  Future<void> saveRecurringRule(RecurringRuleEntity rule) async {
+    await _db
+        .into(_db.financeRecurringRules)
+        .insertOnConflictUpdate(rule.toCompanion());
+  }
+
+  @override
+  Future<void> deleteRecurringRule(String ruleId) async {
+    await (_db.delete(_db.financeRecurringRules)
+          ..where((t) => t.id.equals(ruleId)))
+        .go();
+  }
+
+  @override
+  Future<void> executeRecurringRule(
+    RecurringRuleEntity rule, {
+    DateTime? occurredAt,
+  }) async {
+    await _db.transaction(() async {
+      await _ensureActiveEndpoint(
+        accountId: rule.sourceAccountId,
+        pocketId: rule.sourcePocketId,
+        ownerLabel: 'esta regla',
+      );
+      await _ensureActiveEndpoint(
+        accountId: rule.destinationAccountId,
+        pocketId: rule.destinationPocketId,
+        ownerLabel: 'esta regla',
+      );
+
+      final execDate = occurredAt ?? DateTime.now();
+      final tx = TransactionEntity(
+        id: _uuid.v4(),
+        type: rule.type,
+        amountCents: rule.amountCents,
+        title: rule.title,
+        sourceAccountId: rule.sourceAccountId,
+        sourcePocketId: rule.sourcePocketId,
+        destinationAccountId: rule.destinationAccountId,
+        destinationPocketId: rule.destinationPocketId,
+        categoryId: rule.categoryId,
+        occurredAt: execDate,
+        createdAt: execDate,
+        updatedAt: execDate,
+      );
+      await _db.into(_db.financeTransactions).insert(tx.toCompanion());
+      await _applier.apply(tx, sign: 1);
+
+      final nextDue = RecurringSchedule.nextDueAfter(
+        rule.nextDueDate,
+        frequency: rule.frequency,
+        anchorDay: rule.anchorDay,
+      );
+      final stillActive =
+          rule.isActive && !RecurringSchedule.isPastEndDate(nextDue, rule.endDate);
+      await (_db.update(_db.financeRecurringRules)
+            ..where((t) => t.id.equals(rule.id)))
+          .write(
+        FinanceRecurringRulesCompanion(
+          nextDueDate: Value(nextDue),
+          isActive: Value(stillActive),
+          lastExecutedAt: Value(execDate),
+          updatedAt: Value(DateTime.now()),
+          syncStatus: const Value('pending'),
+        ),
+      );
+    });
+  }
+
+  @override
+  Future<int> processDueAutoRecurring({DateTime? now}) async {
+    final reference = now ?? DateTime.now();
+    final rows = await (_db.select(_db.financeRecurringRules)
+          ..where((t) => t.isActive.equals(true) & t.autoRegister.equals(true)))
+        .get();
+    var processed = 0;
+
+    for (final row in rows) {
+      var rule = row.toEntity();
+      var guard = 0;
+      while (rule.isDueOn(reference) && guard < 24) {
+        try {
+          await executeRecurringRule(rule, occurredAt: rule.nextDueDate);
+        } on ArchivedEndpointException {
+          break;
+        }
+        processed++;
+        guard++;
+        final refreshed = await (_db.select(_db.financeRecurringRules)
+              ..where((t) => t.id.equals(rule.id)))
+            .getSingleOrNull();
+        if (refreshed == null) break;
+        rule = refreshed.toEntity();
+      }
+    }
+    return processed;
   }
 }

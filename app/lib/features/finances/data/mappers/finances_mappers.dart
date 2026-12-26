@@ -4,6 +4,7 @@ import '../../domain/entities/account_entity.dart';
 import '../../domain/entities/category_entity.dart';
 import '../../domain/entities/pocket_entity.dart';
 import '../../domain/entities/quick_template_entity.dart';
+import '../../domain/entities/recurring_rule_entity.dart';
 import '../../domain/entities/transaction_entity.dart';
 
 extension FinanceAccountMapper on FinanceAccount {
@@ -183,6 +184,55 @@ extension QuickTemplateEntityMapper on QuickTemplateEntity {
         categoryId: Value(categoryId),
         iconKey: Value(iconKey),
         orderIndex: Value(orderIndex),
+        createdAt: Value(createdAt),
+        updatedAt: Value(updatedAt),
+        syncStatus: Value(syncStatus),
+      );
+}
+
+extension FinanceRecurringRuleMapper on FinanceRecurringRule {
+  RecurringRuleEntity toEntity() => RecurringRuleEntity(
+        id: id,
+        title: title,
+        type: TransactionType.fromValue(type),
+        amountCents: amountCents,
+        frequency: RecurringFrequency.fromValue(frequency),
+        anchorDay: anchorDay,
+        sourceAccountId: sourceAccountId,
+        sourcePocketId: sourcePocketId,
+        destinationAccountId: destinationAccountId,
+        destinationPocketId: destinationPocketId,
+        categoryId: categoryId,
+        nextDueDate: nextDueDate,
+        endDate: endDate,
+        autoRegister: autoRegister,
+        isActive: isActive,
+        lastExecutedAt: lastExecutedAt,
+        createdAt: createdAt,
+        updatedAt: updatedAt,
+        syncStatus: syncStatus,
+      );
+}
+
+extension RecurringRuleEntityMapper on RecurringRuleEntity {
+  FinanceRecurringRulesCompanion toCompanion() =>
+      FinanceRecurringRulesCompanion(
+        id: Value(id),
+        title: Value(title),
+        type: Value(type.value),
+        amountCents: Value(amountCents),
+        frequency: Value(frequency.value),
+        anchorDay: Value(anchorDay),
+        sourceAccountId: Value(sourceAccountId),
+        sourcePocketId: Value(sourcePocketId),
+        destinationAccountId: Value(destinationAccountId),
+        destinationPocketId: Value(destinationPocketId),
+        categoryId: Value(categoryId),
+        nextDueDate: Value(nextDueDate),
+        endDate: Value(endDate),
+        autoRegister: Value(autoRegister),
+        isActive: Value(isActive),
+        lastExecutedAt: Value(lastExecutedAt),
         createdAt: Value(createdAt),
         updatedAt: Value(updatedAt),
         syncStatus: Value(syncStatus),

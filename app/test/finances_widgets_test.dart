@@ -2,6 +2,7 @@ import 'package:app/features/finances/domain/entities/account_entity.dart';
 import 'package:app/features/finances/domain/entities/category_breakdown.dart';
 import 'package:app/features/finances/domain/entities/category_entity.dart';
 import 'package:app/features/finances/domain/entities/transaction_entity.dart';
+import 'package:app/features/finances/presentation/widgets/shared/category_picker_row.dart';
 import 'package:app/features/finances/presentation/widgets/shared/grouped_transactions_list.dart';
 import 'package:app/features/finances/presentation/widgets/transactions/category_donut_chart.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -119,5 +120,84 @@ void main() {
     await tester.tapAt(Offset(center.dx, center.dy - 92));
     await tester.pump();
     expect(selected, 'cat_food');
+  });
+
+  testWidgets('CategoryPickerRow promotes selected category outside top 3 first',
+      (tester) async {
+    final now = DateTime(2026, 12, 20);
+    final categories = [
+      CategoryEntity(
+        id: 'c1',
+        name: 'Antojos',
+        type: CategoryType.expense,
+        colorHex: 'E8CE8E',
+        iconKey: 'coffee',
+        createdAt: now,
+        updatedAt: now,
+      ),
+      CategoryEntity(
+        id: 'c2',
+        name: 'Transporte',
+        type: CategoryType.expense,
+        colorHex: '7BBCE8',
+        iconKey: 'bus',
+        createdAt: now,
+        updatedAt: now,
+      ),
+      CategoryEntity(
+        id: 'c3',
+        name: 'Comida',
+        type: CategoryType.expense,
+        colorHex: 'EBB082',
+        iconKey: 'utensils',
+        createdAt: now,
+        updatedAt: now,
+      ),
+      CategoryEntity(
+        id: 'c4',
+        name: 'Suscripciones',
+        type: CategoryType.expense,
+        colorHex: 'B3A4E8',
+        iconKey: 'repeat',
+        createdAt: now,
+        updatedAt: now,
+      ),
+    ];
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: CategoryPickerRow(
+            categories: categories,
+            selectedId: 'c4',
+            onChanged: (_) {},
+            onOpenMore: () {},
+          ),
+        ),
+      ),
+    );
+
+    expect(
+      tester.getTopLeft(find.text('Suscripciones')).dx,
+      lessThan(tester.getTopLeft(find.text('Antojos')).dx),
+    );
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: CategoryPickerRow(
+            categories: categories,
+            selectedId: 'c2',
+            onChanged: (_) {},
+            onOpenMore: () {},
+          ),
+        ),
+      ),
+    );
+
+    expect(
+      tester.getTopLeft(find.text('Antojos')).dx,
+      lessThan(tester.getTopLeft(find.text('Transporte')).dx),
+    );
   });
 }

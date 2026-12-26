@@ -3438,14 +3438,14 @@ class FinanceAccount extends DataClass implements Insertable<FinanceAccount> {
   final String id;
   final String name;
 
-  /// Account kind: 'cash', 'debit', 'prepaid', 'credit'.
+  /// Account kind: 'cash', 'institution', 'debit', 'prepaid', 'credit'.
   final String type;
 
   /// For non-credit accounts: available liquid balance (excluding pockets).
   /// For credit accounts: current used amount / debt owed.
   final int balanceCents;
 
-  /// Optional parent bank account id (used to group credit cards under a bank).
+  /// Optional parent bank account id (used to group cards under a bank).
   final String? parentAccountId;
 
   /// Credit limit in cents (only meaningful when type == 'credit').
@@ -7022,6 +7022,1140 @@ class FinanceQuickTemplatesCompanion
   }
 }
 
+class $FinanceRecurringRulesTable extends FinanceRecurringRules
+    with TableInfo<$FinanceRecurringRulesTable, FinanceRecurringRule> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $FinanceRecurringRulesTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _titleMeta = const VerificationMeta('title');
+  @override
+  late final GeneratedColumn<String> title = GeneratedColumn<String>(
+    'title',
+    aliasedName,
+    false,
+    additionalChecks: GeneratedColumn.checkTextLength(
+      minTextLength: 1,
+      maxTextLength: 80,
+    ),
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _typeMeta = const VerificationMeta('type');
+  @override
+  late final GeneratedColumn<String> type = GeneratedColumn<String>(
+    'type',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _amountCentsMeta = const VerificationMeta(
+    'amountCents',
+  );
+  @override
+  late final GeneratedColumn<int> amountCents = GeneratedColumn<int>(
+    'amount_cents',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _frequencyMeta = const VerificationMeta(
+    'frequency',
+  );
+  @override
+  late final GeneratedColumn<String> frequency = GeneratedColumn<String>(
+    'frequency',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _anchorDayMeta = const VerificationMeta(
+    'anchorDay',
+  );
+  @override
+  late final GeneratedColumn<int> anchorDay = GeneratedColumn<int>(
+    'anchor_day',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _sourceAccountIdMeta = const VerificationMeta(
+    'sourceAccountId',
+  );
+  @override
+  late final GeneratedColumn<String> sourceAccountId = GeneratedColumn<String>(
+    'source_account_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES finance_accounts (id)',
+    ),
+  );
+  static const VerificationMeta _sourcePocketIdMeta = const VerificationMeta(
+    'sourcePocketId',
+  );
+  @override
+  late final GeneratedColumn<String> sourcePocketId = GeneratedColumn<String>(
+    'source_pocket_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES finance_pockets (id)',
+    ),
+  );
+  static const VerificationMeta _destinationAccountIdMeta =
+      const VerificationMeta('destinationAccountId');
+  @override
+  late final GeneratedColumn<String> destinationAccountId =
+      GeneratedColumn<String>(
+        'destination_account_id',
+        aliasedName,
+        true,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+        defaultConstraints: GeneratedColumn.constraintIsAlways(
+          'REFERENCES finance_accounts (id)',
+        ),
+      );
+  static const VerificationMeta _destinationPocketIdMeta =
+      const VerificationMeta('destinationPocketId');
+  @override
+  late final GeneratedColumn<String> destinationPocketId =
+      GeneratedColumn<String>(
+        'destination_pocket_id',
+        aliasedName,
+        true,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+        defaultConstraints: GeneratedColumn.constraintIsAlways(
+          'REFERENCES finance_pockets (id)',
+        ),
+      );
+  static const VerificationMeta _categoryIdMeta = const VerificationMeta(
+    'categoryId',
+  );
+  @override
+  late final GeneratedColumn<String> categoryId = GeneratedColumn<String>(
+    'category_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES finance_categories (id)',
+    ),
+  );
+  static const VerificationMeta _nextDueDateMeta = const VerificationMeta(
+    'nextDueDate',
+  );
+  @override
+  late final GeneratedColumn<DateTime> nextDueDate = GeneratedColumn<DateTime>(
+    'next_due_date',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _endDateMeta = const VerificationMeta(
+    'endDate',
+  );
+  @override
+  late final GeneratedColumn<DateTime> endDate = GeneratedColumn<DateTime>(
+    'end_date',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _autoRegisterMeta = const VerificationMeta(
+    'autoRegister',
+  );
+  @override
+  late final GeneratedColumn<bool> autoRegister = GeneratedColumn<bool>(
+    'auto_register',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("auto_register" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  static const VerificationMeta _isActiveMeta = const VerificationMeta(
+    'isActive',
+  );
+  @override
+  late final GeneratedColumn<bool> isActive = GeneratedColumn<bool>(
+    'is_active',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("is_active" IN (0, 1))',
+    ),
+    defaultValue: const Constant(true),
+  );
+  static const VerificationMeta _lastExecutedAtMeta = const VerificationMeta(
+    'lastExecutedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> lastExecutedAt =
+      GeneratedColumn<DateTime>(
+        'last_executed_at',
+        aliasedName,
+        true,
+        type: DriftSqlType.dateTime,
+        requiredDuringInsert: false,
+      );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+    clientDefault: DateTime.now,
+  );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
+    'updatedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> updatedAt = GeneratedColumn<DateTime>(
+    'updated_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+    clientDefault: DateTime.now,
+  );
+  static const VerificationMeta _syncStatusMeta = const VerificationMeta(
+    'syncStatus',
+  );
+  @override
+  late final GeneratedColumn<String> syncStatus = GeneratedColumn<String>(
+    'sync_status',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('pending'),
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    title,
+    type,
+    amountCents,
+    frequency,
+    anchorDay,
+    sourceAccountId,
+    sourcePocketId,
+    destinationAccountId,
+    destinationPocketId,
+    categoryId,
+    nextDueDate,
+    endDate,
+    autoRegister,
+    isActive,
+    lastExecutedAt,
+    createdAt,
+    updatedAt,
+    syncStatus,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'finance_recurring_rules';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<FinanceRecurringRule> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('title')) {
+      context.handle(
+        _titleMeta,
+        title.isAcceptableOrUnknown(data['title']!, _titleMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_titleMeta);
+    }
+    if (data.containsKey('type')) {
+      context.handle(
+        _typeMeta,
+        type.isAcceptableOrUnknown(data['type']!, _typeMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_typeMeta);
+    }
+    if (data.containsKey('amount_cents')) {
+      context.handle(
+        _amountCentsMeta,
+        amountCents.isAcceptableOrUnknown(
+          data['amount_cents']!,
+          _amountCentsMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_amountCentsMeta);
+    }
+    if (data.containsKey('frequency')) {
+      context.handle(
+        _frequencyMeta,
+        frequency.isAcceptableOrUnknown(data['frequency']!, _frequencyMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_frequencyMeta);
+    }
+    if (data.containsKey('anchor_day')) {
+      context.handle(
+        _anchorDayMeta,
+        anchorDay.isAcceptableOrUnknown(data['anchor_day']!, _anchorDayMeta),
+      );
+    }
+    if (data.containsKey('source_account_id')) {
+      context.handle(
+        _sourceAccountIdMeta,
+        sourceAccountId.isAcceptableOrUnknown(
+          data['source_account_id']!,
+          _sourceAccountIdMeta,
+        ),
+      );
+    }
+    if (data.containsKey('source_pocket_id')) {
+      context.handle(
+        _sourcePocketIdMeta,
+        sourcePocketId.isAcceptableOrUnknown(
+          data['source_pocket_id']!,
+          _sourcePocketIdMeta,
+        ),
+      );
+    }
+    if (data.containsKey('destination_account_id')) {
+      context.handle(
+        _destinationAccountIdMeta,
+        destinationAccountId.isAcceptableOrUnknown(
+          data['destination_account_id']!,
+          _destinationAccountIdMeta,
+        ),
+      );
+    }
+    if (data.containsKey('destination_pocket_id')) {
+      context.handle(
+        _destinationPocketIdMeta,
+        destinationPocketId.isAcceptableOrUnknown(
+          data['destination_pocket_id']!,
+          _destinationPocketIdMeta,
+        ),
+      );
+    }
+    if (data.containsKey('category_id')) {
+      context.handle(
+        _categoryIdMeta,
+        categoryId.isAcceptableOrUnknown(data['category_id']!, _categoryIdMeta),
+      );
+    }
+    if (data.containsKey('next_due_date')) {
+      context.handle(
+        _nextDueDateMeta,
+        nextDueDate.isAcceptableOrUnknown(
+          data['next_due_date']!,
+          _nextDueDateMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_nextDueDateMeta);
+    }
+    if (data.containsKey('end_date')) {
+      context.handle(
+        _endDateMeta,
+        endDate.isAcceptableOrUnknown(data['end_date']!, _endDateMeta),
+      );
+    }
+    if (data.containsKey('auto_register')) {
+      context.handle(
+        _autoRegisterMeta,
+        autoRegister.isAcceptableOrUnknown(
+          data['auto_register']!,
+          _autoRegisterMeta,
+        ),
+      );
+    }
+    if (data.containsKey('is_active')) {
+      context.handle(
+        _isActiveMeta,
+        isActive.isAcceptableOrUnknown(data['is_active']!, _isActiveMeta),
+      );
+    }
+    if (data.containsKey('last_executed_at')) {
+      context.handle(
+        _lastExecutedAtMeta,
+        lastExecutedAt.isAcceptableOrUnknown(
+          data['last_executed_at']!,
+          _lastExecutedAtMeta,
+        ),
+      );
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
+    }
+    if (data.containsKey('updated_at')) {
+      context.handle(
+        _updatedAtMeta,
+        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
+      );
+    }
+    if (data.containsKey('sync_status')) {
+      context.handle(
+        _syncStatusMeta,
+        syncStatus.isAcceptableOrUnknown(data['sync_status']!, _syncStatusMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  FinanceRecurringRule map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return FinanceRecurringRule(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      title: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}title'],
+      )!,
+      type: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}type'],
+      )!,
+      amountCents: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}amount_cents'],
+      )!,
+      frequency: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}frequency'],
+      )!,
+      anchorDay: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}anchor_day'],
+      ),
+      sourceAccountId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}source_account_id'],
+      ),
+      sourcePocketId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}source_pocket_id'],
+      ),
+      destinationAccountId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}destination_account_id'],
+      ),
+      destinationPocketId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}destination_pocket_id'],
+      ),
+      categoryId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}category_id'],
+      ),
+      nextDueDate: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}next_due_date'],
+      )!,
+      endDate: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}end_date'],
+      ),
+      autoRegister: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}auto_register'],
+      )!,
+      isActive: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}is_active'],
+      )!,
+      lastExecutedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}last_executed_at'],
+      ),
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}created_at'],
+      )!,
+      updatedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}updated_at'],
+      )!,
+      syncStatus: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}sync_status'],
+      )!,
+    );
+  }
+
+  @override
+  $FinanceRecurringRulesTable createAlias(String alias) {
+    return $FinanceRecurringRulesTable(attachedDatabase, alias);
+  }
+}
+
+class FinanceRecurringRule extends DataClass
+    implements Insertable<FinanceRecurringRule> {
+  final String id;
+  final String title;
+
+  /// Type: 'expense' (subscription/fixed bill) or 'income' (salary/fixed income).
+  final String type;
+  final int amountCents;
+
+  /// Frequency: 'weekly', 'biweekly', 'semimonthly', 'monthly', 'yearly'.
+  final String frequency;
+
+  /// Anchor day: weekday (1..7) for weekly, or day-of-month (1..31) for monthly/yearly.
+  final int? anchorDay;
+  final String? sourceAccountId;
+  final String? sourcePocketId;
+  final String? destinationAccountId;
+  final String? destinationPocketId;
+  final String? categoryId;
+  final DateTime nextDueDate;
+
+  /// Optional end date for finite plans (e.g. student discount or non-renewing annual plan).
+  final DateTime? endDate;
+  final bool autoRegister;
+  final bool isActive;
+  final DateTime? lastExecutedAt;
+  final DateTime createdAt;
+  final DateTime updatedAt;
+  final String syncStatus;
+  const FinanceRecurringRule({
+    required this.id,
+    required this.title,
+    required this.type,
+    required this.amountCents,
+    required this.frequency,
+    this.anchorDay,
+    this.sourceAccountId,
+    this.sourcePocketId,
+    this.destinationAccountId,
+    this.destinationPocketId,
+    this.categoryId,
+    required this.nextDueDate,
+    this.endDate,
+    required this.autoRegister,
+    required this.isActive,
+    this.lastExecutedAt,
+    required this.createdAt,
+    required this.updatedAt,
+    required this.syncStatus,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['title'] = Variable<String>(title);
+    map['type'] = Variable<String>(type);
+    map['amount_cents'] = Variable<int>(amountCents);
+    map['frequency'] = Variable<String>(frequency);
+    if (!nullToAbsent || anchorDay != null) {
+      map['anchor_day'] = Variable<int>(anchorDay);
+    }
+    if (!nullToAbsent || sourceAccountId != null) {
+      map['source_account_id'] = Variable<String>(sourceAccountId);
+    }
+    if (!nullToAbsent || sourcePocketId != null) {
+      map['source_pocket_id'] = Variable<String>(sourcePocketId);
+    }
+    if (!nullToAbsent || destinationAccountId != null) {
+      map['destination_account_id'] = Variable<String>(destinationAccountId);
+    }
+    if (!nullToAbsent || destinationPocketId != null) {
+      map['destination_pocket_id'] = Variable<String>(destinationPocketId);
+    }
+    if (!nullToAbsent || categoryId != null) {
+      map['category_id'] = Variable<String>(categoryId);
+    }
+    map['next_due_date'] = Variable<DateTime>(nextDueDate);
+    if (!nullToAbsent || endDate != null) {
+      map['end_date'] = Variable<DateTime>(endDate);
+    }
+    map['auto_register'] = Variable<bool>(autoRegister);
+    map['is_active'] = Variable<bool>(isActive);
+    if (!nullToAbsent || lastExecutedAt != null) {
+      map['last_executed_at'] = Variable<DateTime>(lastExecutedAt);
+    }
+    map['created_at'] = Variable<DateTime>(createdAt);
+    map['updated_at'] = Variable<DateTime>(updatedAt);
+    map['sync_status'] = Variable<String>(syncStatus);
+    return map;
+  }
+
+  FinanceRecurringRulesCompanion toCompanion(bool nullToAbsent) {
+    return FinanceRecurringRulesCompanion(
+      id: Value(id),
+      title: Value(title),
+      type: Value(type),
+      amountCents: Value(amountCents),
+      frequency: Value(frequency),
+      anchorDay: anchorDay == null && nullToAbsent
+          ? const Value.absent()
+          : Value(anchorDay),
+      sourceAccountId: sourceAccountId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(sourceAccountId),
+      sourcePocketId: sourcePocketId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(sourcePocketId),
+      destinationAccountId: destinationAccountId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(destinationAccountId),
+      destinationPocketId: destinationPocketId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(destinationPocketId),
+      categoryId: categoryId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(categoryId),
+      nextDueDate: Value(nextDueDate),
+      endDate: endDate == null && nullToAbsent
+          ? const Value.absent()
+          : Value(endDate),
+      autoRegister: Value(autoRegister),
+      isActive: Value(isActive),
+      lastExecutedAt: lastExecutedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(lastExecutedAt),
+      createdAt: Value(createdAt),
+      updatedAt: Value(updatedAt),
+      syncStatus: Value(syncStatus),
+    );
+  }
+
+  factory FinanceRecurringRule.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return FinanceRecurringRule(
+      id: serializer.fromJson<String>(json['id']),
+      title: serializer.fromJson<String>(json['title']),
+      type: serializer.fromJson<String>(json['type']),
+      amountCents: serializer.fromJson<int>(json['amountCents']),
+      frequency: serializer.fromJson<String>(json['frequency']),
+      anchorDay: serializer.fromJson<int?>(json['anchorDay']),
+      sourceAccountId: serializer.fromJson<String?>(json['sourceAccountId']),
+      sourcePocketId: serializer.fromJson<String?>(json['sourcePocketId']),
+      destinationAccountId: serializer.fromJson<String?>(
+        json['destinationAccountId'],
+      ),
+      destinationPocketId: serializer.fromJson<String?>(
+        json['destinationPocketId'],
+      ),
+      categoryId: serializer.fromJson<String?>(json['categoryId']),
+      nextDueDate: serializer.fromJson<DateTime>(json['nextDueDate']),
+      endDate: serializer.fromJson<DateTime?>(json['endDate']),
+      autoRegister: serializer.fromJson<bool>(json['autoRegister']),
+      isActive: serializer.fromJson<bool>(json['isActive']),
+      lastExecutedAt: serializer.fromJson<DateTime?>(json['lastExecutedAt']),
+      createdAt: serializer.fromJson<DateTime>(json['createdAt']),
+      updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
+      syncStatus: serializer.fromJson<String>(json['syncStatus']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'title': serializer.toJson<String>(title),
+      'type': serializer.toJson<String>(type),
+      'amountCents': serializer.toJson<int>(amountCents),
+      'frequency': serializer.toJson<String>(frequency),
+      'anchorDay': serializer.toJson<int?>(anchorDay),
+      'sourceAccountId': serializer.toJson<String?>(sourceAccountId),
+      'sourcePocketId': serializer.toJson<String?>(sourcePocketId),
+      'destinationAccountId': serializer.toJson<String?>(destinationAccountId),
+      'destinationPocketId': serializer.toJson<String?>(destinationPocketId),
+      'categoryId': serializer.toJson<String?>(categoryId),
+      'nextDueDate': serializer.toJson<DateTime>(nextDueDate),
+      'endDate': serializer.toJson<DateTime?>(endDate),
+      'autoRegister': serializer.toJson<bool>(autoRegister),
+      'isActive': serializer.toJson<bool>(isActive),
+      'lastExecutedAt': serializer.toJson<DateTime?>(lastExecutedAt),
+      'createdAt': serializer.toJson<DateTime>(createdAt),
+      'updatedAt': serializer.toJson<DateTime>(updatedAt),
+      'syncStatus': serializer.toJson<String>(syncStatus),
+    };
+  }
+
+  FinanceRecurringRule copyWith({
+    String? id,
+    String? title,
+    String? type,
+    int? amountCents,
+    String? frequency,
+    Value<int?> anchorDay = const Value.absent(),
+    Value<String?> sourceAccountId = const Value.absent(),
+    Value<String?> sourcePocketId = const Value.absent(),
+    Value<String?> destinationAccountId = const Value.absent(),
+    Value<String?> destinationPocketId = const Value.absent(),
+    Value<String?> categoryId = const Value.absent(),
+    DateTime? nextDueDate,
+    Value<DateTime?> endDate = const Value.absent(),
+    bool? autoRegister,
+    bool? isActive,
+    Value<DateTime?> lastExecutedAt = const Value.absent(),
+    DateTime? createdAt,
+    DateTime? updatedAt,
+    String? syncStatus,
+  }) => FinanceRecurringRule(
+    id: id ?? this.id,
+    title: title ?? this.title,
+    type: type ?? this.type,
+    amountCents: amountCents ?? this.amountCents,
+    frequency: frequency ?? this.frequency,
+    anchorDay: anchorDay.present ? anchorDay.value : this.anchorDay,
+    sourceAccountId: sourceAccountId.present
+        ? sourceAccountId.value
+        : this.sourceAccountId,
+    sourcePocketId: sourcePocketId.present
+        ? sourcePocketId.value
+        : this.sourcePocketId,
+    destinationAccountId: destinationAccountId.present
+        ? destinationAccountId.value
+        : this.destinationAccountId,
+    destinationPocketId: destinationPocketId.present
+        ? destinationPocketId.value
+        : this.destinationPocketId,
+    categoryId: categoryId.present ? categoryId.value : this.categoryId,
+    nextDueDate: nextDueDate ?? this.nextDueDate,
+    endDate: endDate.present ? endDate.value : this.endDate,
+    autoRegister: autoRegister ?? this.autoRegister,
+    isActive: isActive ?? this.isActive,
+    lastExecutedAt: lastExecutedAt.present
+        ? lastExecutedAt.value
+        : this.lastExecutedAt,
+    createdAt: createdAt ?? this.createdAt,
+    updatedAt: updatedAt ?? this.updatedAt,
+    syncStatus: syncStatus ?? this.syncStatus,
+  );
+  FinanceRecurringRule copyWithCompanion(FinanceRecurringRulesCompanion data) {
+    return FinanceRecurringRule(
+      id: data.id.present ? data.id.value : this.id,
+      title: data.title.present ? data.title.value : this.title,
+      type: data.type.present ? data.type.value : this.type,
+      amountCents: data.amountCents.present
+          ? data.amountCents.value
+          : this.amountCents,
+      frequency: data.frequency.present ? data.frequency.value : this.frequency,
+      anchorDay: data.anchorDay.present ? data.anchorDay.value : this.anchorDay,
+      sourceAccountId: data.sourceAccountId.present
+          ? data.sourceAccountId.value
+          : this.sourceAccountId,
+      sourcePocketId: data.sourcePocketId.present
+          ? data.sourcePocketId.value
+          : this.sourcePocketId,
+      destinationAccountId: data.destinationAccountId.present
+          ? data.destinationAccountId.value
+          : this.destinationAccountId,
+      destinationPocketId: data.destinationPocketId.present
+          ? data.destinationPocketId.value
+          : this.destinationPocketId,
+      categoryId: data.categoryId.present
+          ? data.categoryId.value
+          : this.categoryId,
+      nextDueDate: data.nextDueDate.present
+          ? data.nextDueDate.value
+          : this.nextDueDate,
+      endDate: data.endDate.present ? data.endDate.value : this.endDate,
+      autoRegister: data.autoRegister.present
+          ? data.autoRegister.value
+          : this.autoRegister,
+      isActive: data.isActive.present ? data.isActive.value : this.isActive,
+      lastExecutedAt: data.lastExecutedAt.present
+          ? data.lastExecutedAt.value
+          : this.lastExecutedAt,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+      syncStatus: data.syncStatus.present
+          ? data.syncStatus.value
+          : this.syncStatus,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('FinanceRecurringRule(')
+          ..write('id: $id, ')
+          ..write('title: $title, ')
+          ..write('type: $type, ')
+          ..write('amountCents: $amountCents, ')
+          ..write('frequency: $frequency, ')
+          ..write('anchorDay: $anchorDay, ')
+          ..write('sourceAccountId: $sourceAccountId, ')
+          ..write('sourcePocketId: $sourcePocketId, ')
+          ..write('destinationAccountId: $destinationAccountId, ')
+          ..write('destinationPocketId: $destinationPocketId, ')
+          ..write('categoryId: $categoryId, ')
+          ..write('nextDueDate: $nextDueDate, ')
+          ..write('endDate: $endDate, ')
+          ..write('autoRegister: $autoRegister, ')
+          ..write('isActive: $isActive, ')
+          ..write('lastExecutedAt: $lastExecutedAt, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('syncStatus: $syncStatus')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    title,
+    type,
+    amountCents,
+    frequency,
+    anchorDay,
+    sourceAccountId,
+    sourcePocketId,
+    destinationAccountId,
+    destinationPocketId,
+    categoryId,
+    nextDueDate,
+    endDate,
+    autoRegister,
+    isActive,
+    lastExecutedAt,
+    createdAt,
+    updatedAt,
+    syncStatus,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is FinanceRecurringRule &&
+          other.id == this.id &&
+          other.title == this.title &&
+          other.type == this.type &&
+          other.amountCents == this.amountCents &&
+          other.frequency == this.frequency &&
+          other.anchorDay == this.anchorDay &&
+          other.sourceAccountId == this.sourceAccountId &&
+          other.sourcePocketId == this.sourcePocketId &&
+          other.destinationAccountId == this.destinationAccountId &&
+          other.destinationPocketId == this.destinationPocketId &&
+          other.categoryId == this.categoryId &&
+          other.nextDueDate == this.nextDueDate &&
+          other.endDate == this.endDate &&
+          other.autoRegister == this.autoRegister &&
+          other.isActive == this.isActive &&
+          other.lastExecutedAt == this.lastExecutedAt &&
+          other.createdAt == this.createdAt &&
+          other.updatedAt == this.updatedAt &&
+          other.syncStatus == this.syncStatus);
+}
+
+class FinanceRecurringRulesCompanion
+    extends UpdateCompanion<FinanceRecurringRule> {
+  final Value<String> id;
+  final Value<String> title;
+  final Value<String> type;
+  final Value<int> amountCents;
+  final Value<String> frequency;
+  final Value<int?> anchorDay;
+  final Value<String?> sourceAccountId;
+  final Value<String?> sourcePocketId;
+  final Value<String?> destinationAccountId;
+  final Value<String?> destinationPocketId;
+  final Value<String?> categoryId;
+  final Value<DateTime> nextDueDate;
+  final Value<DateTime?> endDate;
+  final Value<bool> autoRegister;
+  final Value<bool> isActive;
+  final Value<DateTime?> lastExecutedAt;
+  final Value<DateTime> createdAt;
+  final Value<DateTime> updatedAt;
+  final Value<String> syncStatus;
+  final Value<int> rowid;
+  const FinanceRecurringRulesCompanion({
+    this.id = const Value.absent(),
+    this.title = const Value.absent(),
+    this.type = const Value.absent(),
+    this.amountCents = const Value.absent(),
+    this.frequency = const Value.absent(),
+    this.anchorDay = const Value.absent(),
+    this.sourceAccountId = const Value.absent(),
+    this.sourcePocketId = const Value.absent(),
+    this.destinationAccountId = const Value.absent(),
+    this.destinationPocketId = const Value.absent(),
+    this.categoryId = const Value.absent(),
+    this.nextDueDate = const Value.absent(),
+    this.endDate = const Value.absent(),
+    this.autoRegister = const Value.absent(),
+    this.isActive = const Value.absent(),
+    this.lastExecutedAt = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.syncStatus = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  FinanceRecurringRulesCompanion.insert({
+    required String id,
+    required String title,
+    required String type,
+    required int amountCents,
+    required String frequency,
+    this.anchorDay = const Value.absent(),
+    this.sourceAccountId = const Value.absent(),
+    this.sourcePocketId = const Value.absent(),
+    this.destinationAccountId = const Value.absent(),
+    this.destinationPocketId = const Value.absent(),
+    this.categoryId = const Value.absent(),
+    required DateTime nextDueDate,
+    this.endDate = const Value.absent(),
+    this.autoRegister = const Value.absent(),
+    this.isActive = const Value.absent(),
+    this.lastExecutedAt = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.syncStatus = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       title = Value(title),
+       type = Value(type),
+       amountCents = Value(amountCents),
+       frequency = Value(frequency),
+       nextDueDate = Value(nextDueDate);
+  static Insertable<FinanceRecurringRule> custom({
+    Expression<String>? id,
+    Expression<String>? title,
+    Expression<String>? type,
+    Expression<int>? amountCents,
+    Expression<String>? frequency,
+    Expression<int>? anchorDay,
+    Expression<String>? sourceAccountId,
+    Expression<String>? sourcePocketId,
+    Expression<String>? destinationAccountId,
+    Expression<String>? destinationPocketId,
+    Expression<String>? categoryId,
+    Expression<DateTime>? nextDueDate,
+    Expression<DateTime>? endDate,
+    Expression<bool>? autoRegister,
+    Expression<bool>? isActive,
+    Expression<DateTime>? lastExecutedAt,
+    Expression<DateTime>? createdAt,
+    Expression<DateTime>? updatedAt,
+    Expression<String>? syncStatus,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (title != null) 'title': title,
+      if (type != null) 'type': type,
+      if (amountCents != null) 'amount_cents': amountCents,
+      if (frequency != null) 'frequency': frequency,
+      if (anchorDay != null) 'anchor_day': anchorDay,
+      if (sourceAccountId != null) 'source_account_id': sourceAccountId,
+      if (sourcePocketId != null) 'source_pocket_id': sourcePocketId,
+      if (destinationAccountId != null)
+        'destination_account_id': destinationAccountId,
+      if (destinationPocketId != null)
+        'destination_pocket_id': destinationPocketId,
+      if (categoryId != null) 'category_id': categoryId,
+      if (nextDueDate != null) 'next_due_date': nextDueDate,
+      if (endDate != null) 'end_date': endDate,
+      if (autoRegister != null) 'auto_register': autoRegister,
+      if (isActive != null) 'is_active': isActive,
+      if (lastExecutedAt != null) 'last_executed_at': lastExecutedAt,
+      if (createdAt != null) 'created_at': createdAt,
+      if (updatedAt != null) 'updated_at': updatedAt,
+      if (syncStatus != null) 'sync_status': syncStatus,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  FinanceRecurringRulesCompanion copyWith({
+    Value<String>? id,
+    Value<String>? title,
+    Value<String>? type,
+    Value<int>? amountCents,
+    Value<String>? frequency,
+    Value<int?>? anchorDay,
+    Value<String?>? sourceAccountId,
+    Value<String?>? sourcePocketId,
+    Value<String?>? destinationAccountId,
+    Value<String?>? destinationPocketId,
+    Value<String?>? categoryId,
+    Value<DateTime>? nextDueDate,
+    Value<DateTime?>? endDate,
+    Value<bool>? autoRegister,
+    Value<bool>? isActive,
+    Value<DateTime?>? lastExecutedAt,
+    Value<DateTime>? createdAt,
+    Value<DateTime>? updatedAt,
+    Value<String>? syncStatus,
+    Value<int>? rowid,
+  }) {
+    return FinanceRecurringRulesCompanion(
+      id: id ?? this.id,
+      title: title ?? this.title,
+      type: type ?? this.type,
+      amountCents: amountCents ?? this.amountCents,
+      frequency: frequency ?? this.frequency,
+      anchorDay: anchorDay ?? this.anchorDay,
+      sourceAccountId: sourceAccountId ?? this.sourceAccountId,
+      sourcePocketId: sourcePocketId ?? this.sourcePocketId,
+      destinationAccountId: destinationAccountId ?? this.destinationAccountId,
+      destinationPocketId: destinationPocketId ?? this.destinationPocketId,
+      categoryId: categoryId ?? this.categoryId,
+      nextDueDate: nextDueDate ?? this.nextDueDate,
+      endDate: endDate ?? this.endDate,
+      autoRegister: autoRegister ?? this.autoRegister,
+      isActive: isActive ?? this.isActive,
+      lastExecutedAt: lastExecutedAt ?? this.lastExecutedAt,
+      createdAt: createdAt ?? this.createdAt,
+      updatedAt: updatedAt ?? this.updatedAt,
+      syncStatus: syncStatus ?? this.syncStatus,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (title.present) {
+      map['title'] = Variable<String>(title.value);
+    }
+    if (type.present) {
+      map['type'] = Variable<String>(type.value);
+    }
+    if (amountCents.present) {
+      map['amount_cents'] = Variable<int>(amountCents.value);
+    }
+    if (frequency.present) {
+      map['frequency'] = Variable<String>(frequency.value);
+    }
+    if (anchorDay.present) {
+      map['anchor_day'] = Variable<int>(anchorDay.value);
+    }
+    if (sourceAccountId.present) {
+      map['source_account_id'] = Variable<String>(sourceAccountId.value);
+    }
+    if (sourcePocketId.present) {
+      map['source_pocket_id'] = Variable<String>(sourcePocketId.value);
+    }
+    if (destinationAccountId.present) {
+      map['destination_account_id'] = Variable<String>(
+        destinationAccountId.value,
+      );
+    }
+    if (destinationPocketId.present) {
+      map['destination_pocket_id'] = Variable<String>(
+        destinationPocketId.value,
+      );
+    }
+    if (categoryId.present) {
+      map['category_id'] = Variable<String>(categoryId.value);
+    }
+    if (nextDueDate.present) {
+      map['next_due_date'] = Variable<DateTime>(nextDueDate.value);
+    }
+    if (endDate.present) {
+      map['end_date'] = Variable<DateTime>(endDate.value);
+    }
+    if (autoRegister.present) {
+      map['auto_register'] = Variable<bool>(autoRegister.value);
+    }
+    if (isActive.present) {
+      map['is_active'] = Variable<bool>(isActive.value);
+    }
+    if (lastExecutedAt.present) {
+      map['last_executed_at'] = Variable<DateTime>(lastExecutedAt.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<DateTime>(createdAt.value);
+    }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<DateTime>(updatedAt.value);
+    }
+    if (syncStatus.present) {
+      map['sync_status'] = Variable<String>(syncStatus.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('FinanceRecurringRulesCompanion(')
+          ..write('id: $id, ')
+          ..write('title: $title, ')
+          ..write('type: $type, ')
+          ..write('amountCents: $amountCents, ')
+          ..write('frequency: $frequency, ')
+          ..write('anchorDay: $anchorDay, ')
+          ..write('sourceAccountId: $sourceAccountId, ')
+          ..write('sourcePocketId: $sourcePocketId, ')
+          ..write('destinationAccountId: $destinationAccountId, ')
+          ..write('destinationPocketId: $destinationPocketId, ')
+          ..write('categoryId: $categoryId, ')
+          ..write('nextDueDate: $nextDueDate, ')
+          ..write('endDate: $endDate, ')
+          ..write('autoRegister: $autoRegister, ')
+          ..write('isActive: $isActive, ')
+          ..write('lastExecutedAt: $lastExecutedAt, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('syncStatus: $syncStatus, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
@@ -7043,6 +8177,8 @@ abstract class _$AppDatabase extends GeneratedDatabase {
       $FinanceTransactionsTable(this);
   late final $FinanceQuickTemplatesTable financeQuickTemplates =
       $FinanceQuickTemplatesTable(this);
+  late final $FinanceRecurringRulesTable financeRecurringRules =
+      $FinanceRecurringRulesTable(this);
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
@@ -7057,6 +8193,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     financeCategories,
     financeTransactions,
     financeQuickTemplates,
+    financeRecurringRules,
   ];
 }
 
@@ -10053,6 +11190,32 @@ final class $$FinanceCategoriesTableReferences
       manager.$state.copyWith(prefetchedData: cache),
     );
   }
+
+  static MultiTypedResultKey<
+    $FinanceRecurringRulesTable,
+    List<FinanceRecurringRule>
+  >
+  _financeRecurringRulesRefsTable(_$AppDatabase db) =>
+      MultiTypedResultKey.fromTable(
+        db.financeRecurringRules,
+        aliasName:
+            'finance_categories__id__finance_recurring_rules__category_id',
+      );
+
+  $$FinanceRecurringRulesTableProcessedTableManager
+  get financeRecurringRulesRefs {
+    final manager = $$FinanceRecurringRulesTableTableManager(
+      $_db,
+      $_db.financeRecurringRules,
+    ).filter((f) => f.categoryId.id.sqlEquals($_itemColumn<String>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(
+      _financeRecurringRulesRefsTable($_db),
+    );
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
 }
 
 class $$FinanceCategoriesTableFilterComposer
@@ -10156,6 +11319,32 @@ class $$FinanceCategoriesTableFilterComposer
               }) => $$FinanceQuickTemplatesTableFilterComposer(
                 $db: $db,
                 $table: $db.financeQuickTemplates,
+                $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+                joinBuilder: joinBuilder,
+                $removeJoinBuilderFromRootComposer:
+                    $removeJoinBuilderFromRootComposer,
+              ),
+        );
+    return f(composer);
+  }
+
+  Expression<bool> financeRecurringRulesRefs(
+    Expression<bool> Function($$FinanceRecurringRulesTableFilterComposer f) f,
+  ) {
+    final $$FinanceRecurringRulesTableFilterComposer composer =
+        $composerBuilder(
+          composer: this,
+          getCurrentColumn: (t) => t.id,
+          referencedTable: $db.financeRecurringRules,
+          getReferencedColumn: (t) => t.categoryId,
+          builder:
+              (
+                joinBuilder, {
+                $addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer,
+              }) => $$FinanceRecurringRulesTableFilterComposer(
+                $db: $db,
+                $table: $db.financeRecurringRules,
                 $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
                 joinBuilder: joinBuilder,
                 $removeJoinBuilderFromRootComposer:
@@ -10320,6 +11509,32 @@ class $$FinanceCategoriesTableAnnotationComposer
         );
     return f(composer);
   }
+
+  Expression<T> financeRecurringRulesRefs<T extends Object>(
+    Expression<T> Function($$FinanceRecurringRulesTableAnnotationComposer a) f,
+  ) {
+    final $$FinanceRecurringRulesTableAnnotationComposer composer =
+        $composerBuilder(
+          composer: this,
+          getCurrentColumn: (t) => t.id,
+          referencedTable: $db.financeRecurringRules,
+          getReferencedColumn: (t) => t.categoryId,
+          builder:
+              (
+                joinBuilder, {
+                $addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer,
+              }) => $$FinanceRecurringRulesTableAnnotationComposer(
+                $db: $db,
+                $table: $db.financeRecurringRules,
+                $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+                joinBuilder: joinBuilder,
+                $removeJoinBuilderFromRootComposer:
+                    $removeJoinBuilderFromRootComposer,
+              ),
+        );
+    return f(composer);
+  }
 }
 
 class $$FinanceCategoriesTableTableManager
@@ -10338,6 +11553,7 @@ class $$FinanceCategoriesTableTableManager
           PrefetchHooks Function({
             bool financeTransactionsRefs,
             bool financeQuickTemplatesRefs,
+            bool financeRecurringRulesRefs,
           })
         > {
   $$FinanceCategoriesTableTableManager(
@@ -10420,12 +11636,14 @@ class $$FinanceCategoriesTableTableManager
               ({
                 financeTransactionsRefs = false,
                 financeQuickTemplatesRefs = false,
+                financeRecurringRulesRefs = false,
               }) {
                 return PrefetchHooks(
                   db: db,
                   explicitlyWatchedTables: [
                     if (financeTransactionsRefs) db.financeTransactions,
                     if (financeQuickTemplatesRefs) db.financeQuickTemplates,
+                    if (financeRecurringRulesRefs) db.financeRecurringRules,
                   ],
                   addJoins: null,
                   getPrefetchedDataCallback: (items) async {
@@ -10472,6 +11690,27 @@ class $$FinanceCategoriesTableTableManager
                               ),
                           typedResults: items,
                         ),
+                      if (financeRecurringRulesRefs)
+                        await $_getPrefetchedData<
+                          FinanceCategory,
+                          $FinanceCategoriesTable,
+                          FinanceRecurringRule
+                        >(
+                          currentTable: table,
+                          referencedTable: $$FinanceCategoriesTableReferences
+                              ._financeRecurringRulesRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$FinanceCategoriesTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).financeRecurringRulesRefs,
+                          referencedItemsForCurrentItem:
+                              (item, referencedItems) => referencedItems.where(
+                                (e) => e.categoryId == item.id,
+                              ),
+                          typedResults: items,
+                        ),
                     ];
                   },
                 );
@@ -10495,6 +11734,7 @@ typedef $$FinanceCategoriesTableProcessedTableManager =
       PrefetchHooks Function({
         bool financeTransactionsRefs,
         bool financeQuickTemplatesRefs,
+        bool financeRecurringRulesRefs,
       })
     >;
 typedef $$FinanceTransactionsTableCreateCompanionBuilder =
@@ -12293,6 +13533,1005 @@ typedef $$FinanceQuickTemplatesTableProcessedTableManager =
         bool categoryId,
       })
     >;
+typedef $$FinanceRecurringRulesTableCreateCompanionBuilder =
+    FinanceRecurringRulesCompanion Function({
+      required String id,
+      required String title,
+      required String type,
+      required int amountCents,
+      required String frequency,
+      Value<int?> anchorDay,
+      Value<String?> sourceAccountId,
+      Value<String?> sourcePocketId,
+      Value<String?> destinationAccountId,
+      Value<String?> destinationPocketId,
+      Value<String?> categoryId,
+      required DateTime nextDueDate,
+      Value<DateTime?> endDate,
+      Value<bool> autoRegister,
+      Value<bool> isActive,
+      Value<DateTime?> lastExecutedAt,
+      Value<DateTime> createdAt,
+      Value<DateTime> updatedAt,
+      Value<String> syncStatus,
+      Value<int> rowid,
+    });
+typedef $$FinanceRecurringRulesTableUpdateCompanionBuilder =
+    FinanceRecurringRulesCompanion Function({
+      Value<String> id,
+      Value<String> title,
+      Value<String> type,
+      Value<int> amountCents,
+      Value<String> frequency,
+      Value<int?> anchorDay,
+      Value<String?> sourceAccountId,
+      Value<String?> sourcePocketId,
+      Value<String?> destinationAccountId,
+      Value<String?> destinationPocketId,
+      Value<String?> categoryId,
+      Value<DateTime> nextDueDate,
+      Value<DateTime?> endDate,
+      Value<bool> autoRegister,
+      Value<bool> isActive,
+      Value<DateTime?> lastExecutedAt,
+      Value<DateTime> createdAt,
+      Value<DateTime> updatedAt,
+      Value<String> syncStatus,
+      Value<int> rowid,
+    });
+
+final class $$FinanceRecurringRulesTableReferences
+    extends
+        BaseReferences<
+          _$AppDatabase,
+          $FinanceRecurringRulesTable,
+          FinanceRecurringRule
+        > {
+  $$FinanceRecurringRulesTableReferences(
+    super.$_db,
+    super.$_table,
+    super.$_typedResult,
+  );
+
+  static $FinanceAccountsTable _sourceAccountIdTable(_$AppDatabase db) =>
+      db.financeAccounts.createAlias(
+        'finance_recurring_rules__source_account_id__finance_accounts__id',
+      );
+
+  $$FinanceAccountsTableProcessedTableManager? get sourceAccountId {
+    final $_column = $_itemColumn<String>('source_account_id');
+    if ($_column == null) return null;
+    final manager = $$FinanceAccountsTableTableManager(
+      $_db,
+      $_db.financeAccounts,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_sourceAccountIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+
+  static $FinancePocketsTable _sourcePocketIdTable(_$AppDatabase db) =>
+      db.financePockets.createAlias(
+        'finance_recurring_rules__source_pocket_id__finance_pockets__id',
+      );
+
+  $$FinancePocketsTableProcessedTableManager? get sourcePocketId {
+    final $_column = $_itemColumn<String>('source_pocket_id');
+    if ($_column == null) return null;
+    final manager = $$FinancePocketsTableTableManager(
+      $_db,
+      $_db.financePockets,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_sourcePocketIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+
+  static $FinanceAccountsTable _destinationAccountIdTable(_$AppDatabase db) =>
+      db.financeAccounts.createAlias(
+        'finance_recurring_rules__destination_account_id__finance_accounts__id',
+      );
+
+  $$FinanceAccountsTableProcessedTableManager? get destinationAccountId {
+    final $_column = $_itemColumn<String>('destination_account_id');
+    if ($_column == null) return null;
+    final manager = $$FinanceAccountsTableTableManager(
+      $_db,
+      $_db.financeAccounts,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(
+      _destinationAccountIdTable($_db),
+    );
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+
+  static $FinancePocketsTable _destinationPocketIdTable(_$AppDatabase db) =>
+      db.financePockets.createAlias(
+        'finance_recurring_rules__destination_pocket_id__finance_pockets__id',
+      );
+
+  $$FinancePocketsTableProcessedTableManager? get destinationPocketId {
+    final $_column = $_itemColumn<String>('destination_pocket_id');
+    if ($_column == null) return null;
+    final manager = $$FinancePocketsTableTableManager(
+      $_db,
+      $_db.financePockets,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_destinationPocketIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+
+  static $FinanceCategoriesTable _categoryIdTable(_$AppDatabase db) =>
+      db.financeCategories.createAlias(
+        'finance_recurring_rules__category_id__finance_categories__id',
+      );
+
+  $$FinanceCategoriesTableProcessedTableManager? get categoryId {
+    final $_column = $_itemColumn<String>('category_id');
+    if ($_column == null) return null;
+    final manager = $$FinanceCategoriesTableTableManager(
+      $_db,
+      $_db.financeCategories,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_categoryIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+}
+
+class $$FinanceRecurringRulesTableFilterComposer
+    extends Composer<_$AppDatabase, $FinanceRecurringRulesTable> {
+  $$FinanceRecurringRulesTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get title => $composableBuilder(
+    column: $table.title,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get type => $composableBuilder(
+    column: $table.type,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get amountCents => $composableBuilder(
+    column: $table.amountCents,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get frequency => $composableBuilder(
+    column: $table.frequency,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get anchorDay => $composableBuilder(
+    column: $table.anchorDay,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get nextDueDate => $composableBuilder(
+    column: $table.nextDueDate,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get endDate => $composableBuilder(
+    column: $table.endDate,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get autoRegister => $composableBuilder(
+    column: $table.autoRegister,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get isActive => $composableBuilder(
+    column: $table.isActive,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get lastExecutedAt => $composableBuilder(
+    column: $table.lastExecutedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get syncStatus => $composableBuilder(
+    column: $table.syncStatus,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  $$FinanceAccountsTableFilterComposer get sourceAccountId {
+    final $$FinanceAccountsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.sourceAccountId,
+      referencedTable: $db.financeAccounts,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$FinanceAccountsTableFilterComposer(
+            $db: $db,
+            $table: $db.financeAccounts,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$FinancePocketsTableFilterComposer get sourcePocketId {
+    final $$FinancePocketsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.sourcePocketId,
+      referencedTable: $db.financePockets,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$FinancePocketsTableFilterComposer(
+            $db: $db,
+            $table: $db.financePockets,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$FinanceAccountsTableFilterComposer get destinationAccountId {
+    final $$FinanceAccountsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.destinationAccountId,
+      referencedTable: $db.financeAccounts,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$FinanceAccountsTableFilterComposer(
+            $db: $db,
+            $table: $db.financeAccounts,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$FinancePocketsTableFilterComposer get destinationPocketId {
+    final $$FinancePocketsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.destinationPocketId,
+      referencedTable: $db.financePockets,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$FinancePocketsTableFilterComposer(
+            $db: $db,
+            $table: $db.financePockets,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$FinanceCategoriesTableFilterComposer get categoryId {
+    final $$FinanceCategoriesTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.categoryId,
+      referencedTable: $db.financeCategories,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$FinanceCategoriesTableFilterComposer(
+            $db: $db,
+            $table: $db.financeCategories,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$FinanceRecurringRulesTableOrderingComposer
+    extends Composer<_$AppDatabase, $FinanceRecurringRulesTable> {
+  $$FinanceRecurringRulesTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get title => $composableBuilder(
+    column: $table.title,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get type => $composableBuilder(
+    column: $table.type,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get amountCents => $composableBuilder(
+    column: $table.amountCents,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get frequency => $composableBuilder(
+    column: $table.frequency,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get anchorDay => $composableBuilder(
+    column: $table.anchorDay,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get nextDueDate => $composableBuilder(
+    column: $table.nextDueDate,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get endDate => $composableBuilder(
+    column: $table.endDate,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get autoRegister => $composableBuilder(
+    column: $table.autoRegister,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get isActive => $composableBuilder(
+    column: $table.isActive,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get lastExecutedAt => $composableBuilder(
+    column: $table.lastExecutedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get syncStatus => $composableBuilder(
+    column: $table.syncStatus,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  $$FinanceAccountsTableOrderingComposer get sourceAccountId {
+    final $$FinanceAccountsTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.sourceAccountId,
+      referencedTable: $db.financeAccounts,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$FinanceAccountsTableOrderingComposer(
+            $db: $db,
+            $table: $db.financeAccounts,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$FinancePocketsTableOrderingComposer get sourcePocketId {
+    final $$FinancePocketsTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.sourcePocketId,
+      referencedTable: $db.financePockets,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$FinancePocketsTableOrderingComposer(
+            $db: $db,
+            $table: $db.financePockets,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$FinanceAccountsTableOrderingComposer get destinationAccountId {
+    final $$FinanceAccountsTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.destinationAccountId,
+      referencedTable: $db.financeAccounts,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$FinanceAccountsTableOrderingComposer(
+            $db: $db,
+            $table: $db.financeAccounts,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$FinancePocketsTableOrderingComposer get destinationPocketId {
+    final $$FinancePocketsTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.destinationPocketId,
+      referencedTable: $db.financePockets,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$FinancePocketsTableOrderingComposer(
+            $db: $db,
+            $table: $db.financePockets,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$FinanceCategoriesTableOrderingComposer get categoryId {
+    final $$FinanceCategoriesTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.categoryId,
+      referencedTable: $db.financeCategories,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$FinanceCategoriesTableOrderingComposer(
+            $db: $db,
+            $table: $db.financeCategories,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$FinanceRecurringRulesTableAnnotationComposer
+    extends Composer<_$AppDatabase, $FinanceRecurringRulesTable> {
+  $$FinanceRecurringRulesTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get title =>
+      $composableBuilder(column: $table.title, builder: (column) => column);
+
+  GeneratedColumn<String> get type =>
+      $composableBuilder(column: $table.type, builder: (column) => column);
+
+  GeneratedColumn<int> get amountCents => $composableBuilder(
+    column: $table.amountCents,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get frequency =>
+      $composableBuilder(column: $table.frequency, builder: (column) => column);
+
+  GeneratedColumn<int> get anchorDay =>
+      $composableBuilder(column: $table.anchorDay, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get nextDueDate => $composableBuilder(
+    column: $table.nextDueDate,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<DateTime> get endDate =>
+      $composableBuilder(column: $table.endDate, builder: (column) => column);
+
+  GeneratedColumn<bool> get autoRegister => $composableBuilder(
+    column: $table.autoRegister,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<bool> get isActive =>
+      $composableBuilder(column: $table.isActive, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get lastExecutedAt => $composableBuilder(
+    column: $table.lastExecutedAt,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<DateTime> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+
+  GeneratedColumn<String> get syncStatus => $composableBuilder(
+    column: $table.syncStatus,
+    builder: (column) => column,
+  );
+
+  $$FinanceAccountsTableAnnotationComposer get sourceAccountId {
+    final $$FinanceAccountsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.sourceAccountId,
+      referencedTable: $db.financeAccounts,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$FinanceAccountsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.financeAccounts,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$FinancePocketsTableAnnotationComposer get sourcePocketId {
+    final $$FinancePocketsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.sourcePocketId,
+      referencedTable: $db.financePockets,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$FinancePocketsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.financePockets,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$FinanceAccountsTableAnnotationComposer get destinationAccountId {
+    final $$FinanceAccountsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.destinationAccountId,
+      referencedTable: $db.financeAccounts,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$FinanceAccountsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.financeAccounts,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$FinancePocketsTableAnnotationComposer get destinationPocketId {
+    final $$FinancePocketsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.destinationPocketId,
+      referencedTable: $db.financePockets,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$FinancePocketsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.financePockets,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$FinanceCategoriesTableAnnotationComposer get categoryId {
+    final $$FinanceCategoriesTableAnnotationComposer composer =
+        $composerBuilder(
+          composer: this,
+          getCurrentColumn: (t) => t.categoryId,
+          referencedTable: $db.financeCategories,
+          getReferencedColumn: (t) => t.id,
+          builder:
+              (
+                joinBuilder, {
+                $addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer,
+              }) => $$FinanceCategoriesTableAnnotationComposer(
+                $db: $db,
+                $table: $db.financeCategories,
+                $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+                joinBuilder: joinBuilder,
+                $removeJoinBuilderFromRootComposer:
+                    $removeJoinBuilderFromRootComposer,
+              ),
+        );
+    return composer;
+  }
+}
+
+class $$FinanceRecurringRulesTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $FinanceRecurringRulesTable,
+          FinanceRecurringRule,
+          $$FinanceRecurringRulesTableFilterComposer,
+          $$FinanceRecurringRulesTableOrderingComposer,
+          $$FinanceRecurringRulesTableAnnotationComposer,
+          $$FinanceRecurringRulesTableCreateCompanionBuilder,
+          $$FinanceRecurringRulesTableUpdateCompanionBuilder,
+          (FinanceRecurringRule, $$FinanceRecurringRulesTableReferences),
+          FinanceRecurringRule,
+          PrefetchHooks Function({
+            bool sourceAccountId,
+            bool sourcePocketId,
+            bool destinationAccountId,
+            bool destinationPocketId,
+            bool categoryId,
+          })
+        > {
+  $$FinanceRecurringRulesTableTableManager(
+    _$AppDatabase db,
+    $FinanceRecurringRulesTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$FinanceRecurringRulesTableFilterComposer(
+                $db: db,
+                $table: table,
+              ),
+          createOrderingComposer: () =>
+              $$FinanceRecurringRulesTableOrderingComposer(
+                $db: db,
+                $table: table,
+              ),
+          createComputedFieldComposer: () =>
+              $$FinanceRecurringRulesTableAnnotationComposer(
+                $db: db,
+                $table: table,
+              ),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<String> title = const Value.absent(),
+                Value<String> type = const Value.absent(),
+                Value<int> amountCents = const Value.absent(),
+                Value<String> frequency = const Value.absent(),
+                Value<int?> anchorDay = const Value.absent(),
+                Value<String?> sourceAccountId = const Value.absent(),
+                Value<String?> sourcePocketId = const Value.absent(),
+                Value<String?> destinationAccountId = const Value.absent(),
+                Value<String?> destinationPocketId = const Value.absent(),
+                Value<String?> categoryId = const Value.absent(),
+                Value<DateTime> nextDueDate = const Value.absent(),
+                Value<DateTime?> endDate = const Value.absent(),
+                Value<bool> autoRegister = const Value.absent(),
+                Value<bool> isActive = const Value.absent(),
+                Value<DateTime?> lastExecutedAt = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+                Value<DateTime> updatedAt = const Value.absent(),
+                Value<String> syncStatus = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => FinanceRecurringRulesCompanion(
+                id: id,
+                title: title,
+                type: type,
+                amountCents: amountCents,
+                frequency: frequency,
+                anchorDay: anchorDay,
+                sourceAccountId: sourceAccountId,
+                sourcePocketId: sourcePocketId,
+                destinationAccountId: destinationAccountId,
+                destinationPocketId: destinationPocketId,
+                categoryId: categoryId,
+                nextDueDate: nextDueDate,
+                endDate: endDate,
+                autoRegister: autoRegister,
+                isActive: isActive,
+                lastExecutedAt: lastExecutedAt,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+                syncStatus: syncStatus,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                required String title,
+                required String type,
+                required int amountCents,
+                required String frequency,
+                Value<int?> anchorDay = const Value.absent(),
+                Value<String?> sourceAccountId = const Value.absent(),
+                Value<String?> sourcePocketId = const Value.absent(),
+                Value<String?> destinationAccountId = const Value.absent(),
+                Value<String?> destinationPocketId = const Value.absent(),
+                Value<String?> categoryId = const Value.absent(),
+                required DateTime nextDueDate,
+                Value<DateTime?> endDate = const Value.absent(),
+                Value<bool> autoRegister = const Value.absent(),
+                Value<bool> isActive = const Value.absent(),
+                Value<DateTime?> lastExecutedAt = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+                Value<DateTime> updatedAt = const Value.absent(),
+                Value<String> syncStatus = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => FinanceRecurringRulesCompanion.insert(
+                id: id,
+                title: title,
+                type: type,
+                amountCents: amountCents,
+                frequency: frequency,
+                anchorDay: anchorDay,
+                sourceAccountId: sourceAccountId,
+                sourcePocketId: sourcePocketId,
+                destinationAccountId: destinationAccountId,
+                destinationPocketId: destinationPocketId,
+                categoryId: categoryId,
+                nextDueDate: nextDueDate,
+                endDate: endDate,
+                autoRegister: autoRegister,
+                isActive: isActive,
+                lastExecutedAt: lastExecutedAt,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+                syncStatus: syncStatus,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable(table),
+                  $$FinanceRecurringRulesTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback:
+              ({
+                sourceAccountId = false,
+                sourcePocketId = false,
+                destinationAccountId = false,
+                destinationPocketId = false,
+                categoryId = false,
+              }) {
+                return PrefetchHooks(
+                  db: db,
+                  explicitlyWatchedTables: [],
+                  addJoins:
+                      <
+                        T extends TableManagerState<
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic
+                        >
+                      >(state) {
+                        if (sourceAccountId) {
+                          state =
+                              state.withJoin(
+                                    currentTable: table,
+                                    currentColumn: table.sourceAccountId,
+                                    referencedTable:
+                                        $$FinanceRecurringRulesTableReferences
+                                            ._sourceAccountIdTable(db),
+                                    referencedColumn:
+                                        $$FinanceRecurringRulesTableReferences
+                                            ._sourceAccountIdTable(db)
+                                            .id,
+                                  )
+                                  as T;
+                        }
+                        if (sourcePocketId) {
+                          state =
+                              state.withJoin(
+                                    currentTable: table,
+                                    currentColumn: table.sourcePocketId,
+                                    referencedTable:
+                                        $$FinanceRecurringRulesTableReferences
+                                            ._sourcePocketIdTable(db),
+                                    referencedColumn:
+                                        $$FinanceRecurringRulesTableReferences
+                                            ._sourcePocketIdTable(db)
+                                            .id,
+                                  )
+                                  as T;
+                        }
+                        if (destinationAccountId) {
+                          state =
+                              state.withJoin(
+                                    currentTable: table,
+                                    currentColumn: table.destinationAccountId,
+                                    referencedTable:
+                                        $$FinanceRecurringRulesTableReferences
+                                            ._destinationAccountIdTable(db),
+                                    referencedColumn:
+                                        $$FinanceRecurringRulesTableReferences
+                                            ._destinationAccountIdTable(db)
+                                            .id,
+                                  )
+                                  as T;
+                        }
+                        if (destinationPocketId) {
+                          state =
+                              state.withJoin(
+                                    currentTable: table,
+                                    currentColumn: table.destinationPocketId,
+                                    referencedTable:
+                                        $$FinanceRecurringRulesTableReferences
+                                            ._destinationPocketIdTable(db),
+                                    referencedColumn:
+                                        $$FinanceRecurringRulesTableReferences
+                                            ._destinationPocketIdTable(db)
+                                            .id,
+                                  )
+                                  as T;
+                        }
+                        if (categoryId) {
+                          state =
+                              state.withJoin(
+                                    currentTable: table,
+                                    currentColumn: table.categoryId,
+                                    referencedTable:
+                                        $$FinanceRecurringRulesTableReferences
+                                            ._categoryIdTable(db),
+                                    referencedColumn:
+                                        $$FinanceRecurringRulesTableReferences
+                                            ._categoryIdTable(db)
+                                            .id,
+                                  )
+                                  as T;
+                        }
+
+                        return state;
+                      },
+                  getPrefetchedDataCallback: (items) async {
+                    return [];
+                  },
+                );
+              },
+        ),
+      );
+}
+
+typedef $$FinanceRecurringRulesTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $FinanceRecurringRulesTable,
+      FinanceRecurringRule,
+      $$FinanceRecurringRulesTableFilterComposer,
+      $$FinanceRecurringRulesTableOrderingComposer,
+      $$FinanceRecurringRulesTableAnnotationComposer,
+      $$FinanceRecurringRulesTableCreateCompanionBuilder,
+      $$FinanceRecurringRulesTableUpdateCompanionBuilder,
+      (FinanceRecurringRule, $$FinanceRecurringRulesTableReferences),
+      FinanceRecurringRule,
+      PrefetchHooks Function({
+        bool sourceAccountId,
+        bool sourcePocketId,
+        bool destinationAccountId,
+        bool destinationPocketId,
+        bool categoryId,
+      })
+    >;
 
 class $AppDatabaseManager {
   final _$AppDatabase _db;
@@ -12315,4 +14554,6 @@ class $AppDatabaseManager {
       $$FinanceTransactionsTableTableManager(_db, _db.financeTransactions);
   $$FinanceQuickTemplatesTableTableManager get financeQuickTemplates =>
       $$FinanceQuickTemplatesTableTableManager(_db, _db.financeQuickTemplates);
+  $$FinanceRecurringRulesTableTableManager get financeRecurringRules =>
+      $$FinanceRecurringRulesTableTableManager(_db, _db.financeRecurringRules);
 }

@@ -17,25 +17,27 @@ part 'app_database.g.dart';
     FinanceCategories,
     FinanceTransactions,
     FinanceQuickTemplates,
+    FinanceRecurringRules,
   ],
 )
 class AppDatabase extends _$AppDatabase {
   AppDatabase([QueryExecutor? executor]) : super(executor ?? _openConnection());
 
   @override
-  int get schemaVersion => 5;
+  int get schemaVersion => 6;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
         onCreate: (m) => m.createAll(),
         onUpgrade: (m, from, to) async {
           if (from < 2) {
-            // createTable uses the latest v5 schema with all columns included.
+            // createTable uses the latest v6 schema with all columns included.
             await m.createTable(financeAccounts);
             await m.createTable(financePockets);
             await m.createTable(financeCategories);
             await m.createTable(financeTransactions);
             await m.createTable(financeQuickTemplates);
+            await m.createTable(financeRecurringRules);
           } else {
             if (from < 3) {
               await m.addColumn(
@@ -49,6 +51,9 @@ class AppDatabase extends _$AppDatabase {
             if (from < 5) {
               await m.addColumn(financeAccounts, financeAccounts.statementDay);
               await m.addColumn(financeAccounts, financeAccounts.paymentDueDay);
+            }
+            if (from < 6) {
+              await m.createTable(financeRecurringRules);
             }
           }
         },

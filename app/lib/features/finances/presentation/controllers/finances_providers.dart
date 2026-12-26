@@ -4,12 +4,15 @@ import '../../domain/entities/category_entity.dart';
 import '../../domain/entities/finances_summary_entity.dart';
 import '../../domain/entities/pocket_entity.dart';
 import '../../domain/entities/quick_template_entity.dart';
+import '../../domain/entities/recurring_rule_entity.dart';
 import '../../domain/entities/transaction_entity.dart';
 import '../providers/finances_repository_provider.dart';
 
-/// Seeds default categories and the unique Cash account once on startup.
+/// Seeds defaults and runs any due auto-register recurring rules on startup.
 final financesInitProvider = FutureProvider<void>((ref) async {
-  await ref.read(financesRepositoryProvider).ensureDefaults();
+  final repo = ref.read(financesRepositoryProvider);
+  await repo.ensureDefaults();
+  await repo.processDueAutoRecurring();
 });
 
 final financeAccountsProvider = StreamProvider<List<AccountEntity>>((ref) {
@@ -34,6 +37,12 @@ final financeTransactionsProvider =
 final financeQuickTemplatesProvider =
     StreamProvider<List<QuickTemplateEntity>>((ref) {
   return ref.watch(financesRepositoryProvider).watchQuickTemplates();
+});
+
+final financeRecurringRulesProvider =
+    StreamProvider<List<RecurringRuleEntity>>((ref) {
+  ref.watch(financesInitProvider);
+  return ref.watch(financesRepositoryProvider).watchRecurringRules();
 });
 
 final selectedFinanceMonthProvider = StateProvider<DateTime>((ref) {

@@ -32,8 +32,8 @@ class CategoryPickerRow extends StatelessWidget {
         ? null
         : categories.where((c) => c.id == selectedId).firstOrNull;
     final visible = [
-      ...quick,
       ?selectedOutside,
+      ...quick,
     ];
     final showMore = categories.length > quick.length;
 

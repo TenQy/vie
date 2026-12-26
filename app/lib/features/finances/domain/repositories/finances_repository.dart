@@ -2,6 +2,7 @@ import '../entities/account_entity.dart';
 import '../entities/category_entity.dart';
 import '../entities/pocket_entity.dart';
 import '../entities/quick_template_entity.dart';
+import '../entities/recurring_rule_entity.dart';
 import '../entities/transaction_entity.dart';
 
 /// Thrown when an operation references an account or pocket that no longer exists
@@ -26,6 +27,7 @@ abstract class FinancesRepository {
   Stream<List<CategoryEntity>> watchCategories();
   Stream<List<TransactionEntity>> watchTransactions();
   Stream<List<QuickTemplateEntity>> watchQuickTemplates();
+  Stream<List<RecurringRuleEntity>> watchRecurringRules();
 
   // Accounts
   Future<void> saveAccount(AccountEntity account);
@@ -61,4 +63,16 @@ abstract class FinancesRepository {
   Future<void> saveQuickTemplate(QuickTemplateEntity template);
   Future<void> deleteQuickTemplate(String templateId);
   Future<void> executeQuickTemplate(QuickTemplateEntity template);
+
+  // Recurring rules (subscriptions, fixed bills, salary)
+  Future<void> saveRecurringRule(RecurringRuleEntity rule);
+  Future<void> deleteRecurringRule(String ruleId);
+  /// Records one real transaction snapshot on [occurredAt] and advances the
+  /// rule's nextDueDate without mutating past history.
+  Future<void> executeRecurringRule(
+    RecurringRuleEntity rule, {
+    DateTime? occurredAt,
+  });
+  /// Auto-registers all active `autoRegister` rules whose due date <= [now].
+  Future<int> processDueAutoRecurring({DateTime? now});
 }

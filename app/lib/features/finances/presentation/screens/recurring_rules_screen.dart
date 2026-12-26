@@ -1,0 +1,308 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:material_ui/material_ui.dart';
+import '../../../../core/theme/theme.dart';
+import '../../../../core/utils/date_helpers.dart';
+import '../../../../core/utils/money_formatter.dart';
+import '../../../../core/widgets/app_header.dart';
+import '../../../../core/widgets/ice_background.dart';
+import '../../../../core/widgets/ice_confirm_dialog.dart';
+import '../../../../core/widgets/ice_ghost_button.dart';
+import '../../../../core/widgets/ice_toast.dart';
+import '../../../../core/widgets/money_text.dart';
+import '../../domain/entities/recurring_rule_entity.dart';
+import '../../domain/repositories/finances_repository.dart';
+import '../controllers/finances_providers.dart';
+import '../providers/finances_repository_provider.dart';
+import '../widgets/settings/recurring_rule_form_sheet.dart';
+import '../widgets/settings/recurring_rule_group.dart';
+import '../widgets/shared/hero_glass_surface.dart';
+
+/// Lists and manages recurring fixed expenses or recurring income rules.
+class RecurringRulesScreen extends ConsumerWidget {
+  final bool forIncome;
+
+  const RecurringRulesScreen({super.key, required this.forIncome});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final allRules =
+        ref.watch(financeRecurringRulesProvider).valueOrNull ?? const [];
+    final accounts = ref.watch(financeAccountsProvider).valueOrNull ?? const [];
+    final pockets = ref.watch(financePocketsProvider).valueOrNull ?? const [];
+    final categories =
+        ref.watch(financeCategoriesProvider).valueOrNull ?? const [];
+
+    final rules =
+        allRules.where((r) => forIncome ? r.isIncome : r.isExpense).toList();
+    final active = rules.where((r) => r.isActive).toList()
+      ..sort((a, b) => a.nextDueDate.compareTo(b.nextDueDate));
+    final paused = rules.where((r) => !r.isActive).toList();
+
+    final monthlyEstimate =
+        active.fold(0, (s, r) => s + r.monthlyEquivalentCents);
+    final accent = forIncome ? AppColors.iceEmerald : AppColors.iceLavender;
+    final topPadding = MediaQuery.paddingOf(context).top + 58;
+
+    return IceBackground(
+      child: IceScrollHeaderScaffold(
+        title: forIncome ? 'Ingresos fijos' : 'Gastos fijos',
+        leading: IconButton(
+          tooltip: 'Volver',
+          onPressed: () => Navigator.of(context).pop(),
+          icon: const Icon(
+            LucideIcons.chevronLeft,
+            color: AppColors.iceTextSoft,
+          ),
+        ),
+        actions: [
+          IconButton(
+            tooltip: forIncome ? 'Agregar ingreso' : 'Agregar gasto fijo',
+            onPressed: () => showRecurringRuleFormSheet(
+              context,
+              forIncome: forIncome,
+            ),
+            icon: const Icon(
+              LucideIcons.plus,
+              size: 21,
+              color: AppColors.iceTextSoft,
+            ),
+          ),
+        ],
+        body: ListView(
+          padding: EdgeInsets.fromLTRB(16, topPadding + 8, 16, 40),
+          children: [
+            _RecurringSummaryHero(
+              forIncome: forIncome,
+              monthlyEstimate: monthlyEstimate,
+              activeRules: active,
+              accent: accent,
+            ),
+            const SizedBox(height: 18),
+            if (rules.isEmpty) ...[
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: 20, horizontal: 12),
+                child: Text(
+                  forIncome
+                      ? 'Ej. Sueldo semanal, quincenal o mensual.'
+                      : 'Ej. Spotify, internet, renta o planes anuales.',
+                  textAlign: TextAlign.center,
+                  style: AppTypography.bodyMedium,
+                ),
+              ),
+              Center(
+                child: IceGhostButton(
+                  icon: LucideIcons.plus,
+                  label: forIncome ? 'Agregar ingreso' : 'Agregar gasto fijo',
+                  onTap: () => showRecurringRuleFormSheet(
+                    context,
+                    forIncome: forIncome,
+                  ),
+                ),
+              ),
+            ] else ...[
+              if (active.isNotEmpty)
+                RecurringRuleGroup(
+                  rules: active,
+                  accounts: accounts,
+                  pockets: pockets,
+                  categories: categories,
+                  accent: accent,
+                  onTap: (rule) => showRecurringRuleFormSheet(
+                    context,
+                    forIncome: forIncome,
+                    existing: rule,
+                  ),
+                  onExecuteEarly: (rule) => _executeNow(context, ref, rule),
+                ),
+              if (paused.isNotEmpty) ...[
+                const SizedBox(height: 18),
+                Padding(
+                  padding: const EdgeInsets.only(left: 4, bottom: 8),
+                  child: Text(
+                    'Pausadas',
+                    style: AppTypography.labelSmall.copyWith(
+                      color: AppColors.iceTextMuted,
+                      letterSpacing: 0.5,
+                    ),
+                  ),
+                ),
+                RecurringRuleGroup(
+                  rules: paused,
+                  accounts: accounts,
+                  pockets: pockets,
+                  categories: categories,
+                  accent: accent,
+                  dimmed: true,
+                  onTap: (rule) => showRecurringRuleFormSheet(
+                    context,
+                    forIncome: forIncome,
+                    existing: rule,
+                  ),
+                ),
+              ],
+              const SizedBox(height: 14),
+              Text(
+                'Los cambios solo aplican a futuros registros.',
+                textAlign: TextAlign.center,
+                style: AppTypography.labelSmall.copyWith(
+                  color: AppColors.iceTextMuted.withValues(alpha: 0.8),
+                  fontSize: 10.5,
+                ),
+              ),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+
+  Future<void> _executeNow(
+    BuildContext context,
+    WidgetRef ref,
+    RecurringRuleEntity rule,
+  ) async {
+    final label = rule.isIncome ? 'Registrar adelantado' : 'Registrar ahora';
+    final ok = await showIceConfirmDialog(
+      context,
+      title: label,
+      message:
+          'Se registrará "${rule.title}" con fecha de hoy y su próxima fecha avanzará al siguiente ciclo.',
+      confirmLabel: 'Registrar',
+      icon: rule.isIncome ? LucideIcons.arrowDownLeft : LucideIcons.repeat,
+      isDestructive: false,
+    );
+    if (!ok || !context.mounted) return;
+    try {
+      await ref
+          .read(financesRepositoryProvider)
+          .executeRecurringRule(rule, occurredAt: DateTime.now());
+      if (!context.mounted) return;
+      showIceToast(
+        context,
+        message: 'Registrado: ${rule.title}',
+        icon: LucideIcons.check,
+        accent: rule.isIncome ? AppColors.iceEmerald : AppColors.iceLavender,
+      );
+    } on ArchivedEndpointException catch (error) {
+      if (!context.mounted) return;
+      showIceToast(
+        context,
+        message: error.message,
+        icon: LucideIcons.archive,
+        accent: AppColors.iceDebtAmber,
+      );
+    } catch (_) {
+      if (!context.mounted) return;
+      showIceToast(
+        context,
+        message: 'No se pudo registrar "${rule.title}".',
+        icon: LucideIcons.triangleAlert,
+        accent: AppColors.iceCoral,
+      );
+    }
+  }
+}
+
+class _RecurringSummaryHero extends StatelessWidget {
+  final bool forIncome;
+  final int monthlyEstimate;
+  final List<RecurringRuleEntity> activeRules;
+  final Color accent;
+
+  const _RecurringSummaryHero({
+    required this.forIncome,
+    required this.monthlyEstimate,
+    required this.activeRules,
+    required this.accent,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final nextRule = activeRules.firstOrNull;
+    final annualText = monthlyEstimate > 0
+        ? '${MoneyFormatter.format(monthlyEstimate * 12, compactZeroDecimals: true)}/año'
+        : null;
+
+    return HeroGlassSurface(
+      accent: accent,
+      borderRadius: 24,
+      padding: const EdgeInsets.all(18),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  'Estimado mensual',
+                  style: AppTypography.labelSmall.copyWith(color: accent),
+                ),
+              ),
+              if (annualText != null)
+                Text(
+                  annualText,
+                  style: AppTypography.labelSmall.copyWith(
+                    color: AppColors.iceTextMuted,
+                    fontSize: 11,
+                  ),
+                ),
+            ],
+          ),
+          const SizedBox(height: 4),
+          MoneyText(
+            monthlyEstimate,
+            compactZeroDecimals: true,
+            style: AppTypography.moneyHero.copyWith(
+              fontSize: 30,
+              color: AppColors.iceTextPrimary,
+            ),
+          ),
+          const SizedBox(height: 8),
+          if (nextRule == null)
+            Text(
+              forIncome
+                  ? 'Agrega tus ingresos para ver tu estimado.'
+                  : 'Agrega tus pagos fijos para ver tu estimado.',
+              style: AppTypography.labelSmall.copyWith(
+                color: AppColors.iceTextMuted,
+                fontSize: 11.5,
+              ),
+            )
+          else
+            Row(
+              children: [
+                Icon(
+                  LucideIcons.calendarClock,
+                  size: 13,
+                  color: AppColors.iceTextMuted,
+                ),
+                const SizedBox(width: 6),
+                Expanded(
+                  child: Text(
+                    _nextSummaryText(nextRule),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: AppTypography.labelSmall.copyWith(
+                      color: AppColors.iceTextSoft,
+                      fontSize: 11.5,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+        ],
+      ),
+    );
+  }
+
+  String _nextSummaryText(RecurringRuleEntity next) {
+    final month =
+        DateHelpers.getMonthName(next.nextDueDate.month).substring(0, 3);
+    final base = 'Próximo: ${next.title} · ${next.nextDueDate.day} $month';
+    if (activeRules.length > 1) {
+      return '$base  ·  ${activeRules.length} activos';
+    }
+    return base;
+  }
+}
