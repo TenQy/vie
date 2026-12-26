@@ -3,6 +3,7 @@ import 'package:uuid/uuid.dart';
 import '../../../../core/database/app_database.dart';
 import '../../domain/entities/account_entity.dart';
 import '../../domain/entities/category_entity.dart';
+import '../../domain/entities/finances_backup_summary.dart';
 import '../../domain/entities/pocket_entity.dart';
 import '../../domain/entities/quick_template_entity.dart';
 import '../../domain/entities/recurring_rule_entity.dart';
@@ -11,6 +12,7 @@ import '../../domain/entities/transaction_entity.dart';
 import '../../domain/repositories/finances_repository.dart';
 import '../helpers/balance_adjustment_helper.dart';
 import '../helpers/default_seed_helper.dart';
+import '../helpers/finances_backup_codec.dart';
 import '../helpers/transaction_balance_applier.dart';
 import '../mappers/finances_mappers.dart';
 
@@ -508,5 +510,19 @@ class FinancesRepositoryImpl implements FinancesRepository {
       }
     }
     return processed;
+  }
+
+  @override
+  Future<String> exportBackupJson() => FinancesBackupCodec.exportFrom(_db);
+
+  @override
+  FinancesBackupSummary parseBackupSummary(String jsonContent) =>
+      FinancesBackupCodec.decode(jsonContent).summary;
+
+  @override
+  Future<FinancesBackupSummary> importBackupJson(String jsonContent) async {
+    final decoded = FinancesBackupCodec.decode(jsonContent);
+    await FinancesBackupCodec.restoreInto(_db, decoded);
+    return decoded.summary;
   }
 }

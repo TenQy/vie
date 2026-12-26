@@ -7,6 +7,7 @@ import '../../../../core/widgets/app_header.dart';
 import '../../../../core/widgets/ice_background.dart';
 import '../../domain/entities/category_entity.dart';
 import '../controllers/finances_providers.dart';
+import '../widgets/settings/backup_actions_helper.dart';
 import 'archived_items_screen.dart';
 import 'categories_screen.dart';
 import 'recurring_rules_screen.dart';
@@ -38,6 +39,10 @@ class FinancesSettingsScreen extends ConsumerWidget {
         ref.watch(archivedPocketsProvider).valueOrNull ?? const [];
     final hasArchived =
         archivedAccounts.isNotEmpty || archivedPockets.isNotEmpty;
+    final allAccounts =
+        ref.watch(allAccountsIncludingArchivedProvider).valueOrNull ?? const [];
+    final txCount =
+        (ref.watch(financeTransactionsProvider).valueOrNull ?? const []).length;
 
     final topPadding = MediaQuery.paddingOf(context).top + 58;
 
@@ -115,6 +120,25 @@ class FinancesSettingsScreen extends ConsumerWidget {
                 ),
               ),
             ],
+            const SizedBox(height: 22),
+            const _SectionHeader('Respaldo local'),
+            const SizedBox(height: 8),
+            _SettingsRow(
+              icon: LucideIcons.upload,
+              accent: AppColors.iceBlue,
+              title: 'Exportar respaldo',
+              subtitle:
+                  '${allAccounts.length} ${allAccounts.length == 1 ? 'cuenta' : 'cuentas'} · $txCount ${txCount == 1 ? 'movimiento' : 'movimientos'} (.json)',
+              onTap: () => exportFinancesBackup(context, ref),
+            ),
+            const SizedBox(height: 10),
+            _SettingsRow(
+              icon: LucideIcons.download,
+              accent: AppColors.iceMint,
+              title: 'Importar respaldo',
+              subtitle: 'Restaurar desde un archivo .json',
+              onTap: () => importFinancesBackup(context, ref),
+            ),
           ],
         ),
       ),

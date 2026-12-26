@@ -1,5 +1,6 @@
 import '../entities/account_entity.dart';
 import '../entities/category_entity.dart';
+import '../entities/finances_backup_summary.dart';
 import '../entities/pocket_entity.dart';
 import '../entities/quick_template_entity.dart';
 import '../entities/recurring_rule_entity.dart';
@@ -78,4 +79,9 @@ abstract class FinancesRepository {
   });
   /// Auto-registers all active `autoRegister` rules whose due date <= [now].
   Future<int> processDueAutoRecurring({DateTime? now});
+
+  // Local JSON backup (Finances module only)
+  Future<String> exportBackupJson();
+  FinancesBackupSummary parseBackupSummary(String jsonContent);
+  Future<FinancesBackupSummary> importBackupJson(String jsonContent);
 }
