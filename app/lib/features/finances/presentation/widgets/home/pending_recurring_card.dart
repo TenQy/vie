@@ -39,8 +39,21 @@ class _DueRuleRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final accent =
-        rule.isIncome ? AppColors.iceEmerald : AppColors.iceLavender;
+    final accent = switch (rule) {
+      _ when rule.isIncome => AppColors.iceEmerald,
+      _ when rule.isTransfer => AppColors.iceBlue,
+      _ => AppColors.iceLavender,
+    };
+    final icon = switch (rule) {
+      _ when rule.isIncome => LucideIcons.briefcase,
+      _ when rule.isTransfer => LucideIcons.arrowLeftRight,
+      _ => LucideIcons.repeat,
+    };
+    final prefix = switch (rule) {
+      _ when rule.isIncome => 'Pendiente · +',
+      _ when rule.isTransfer => 'Pendiente · ',
+      _ => 'Pendiente · -',
+    };
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
       decoration: BoxDecoration(
@@ -59,7 +72,7 @@ class _DueRuleRow extends StatelessWidget {
       child: Row(
         children: [
           Icon(
-            rule.isIncome ? LucideIcons.briefcase : LucideIcons.repeat,
+            icon,
             size: 16,
             color: accent,
           ),
@@ -80,7 +93,7 @@ class _DueRuleRow extends StatelessWidget {
                 ),
                 MoneyText(
                   rule.amountCents,
-                  prefix: rule.isIncome ? 'Pendiente · +' : 'Pendiente · -',
+                  prefix: prefix,
                   compactZeroDecimals: true,
                   style: AppTypography.labelSmall.copyWith(
                     fontSize: 11,

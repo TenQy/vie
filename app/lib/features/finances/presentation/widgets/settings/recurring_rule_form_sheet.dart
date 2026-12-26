@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
@@ -6,7 +7,6 @@ import 'package:vie/core/theme/ice_input_decoration.dart';
 import 'package:vie/core/theme/theme.dart';
 import 'package:vie/core/utils/date_helpers.dart';
 import 'package:vie/core/utils/money_formatter.dart';
-import 'package:vie/core/utils/money_input_formatter.dart';
 import 'package:vie/core/widgets/ice_bottom_sheet.dart';
 import 'package:vie/core/widgets/ice_confirm_dialog.dart';
 import 'package:vie/core/widgets/ice_date_picker_panel.dart';
@@ -18,34 +18,64 @@ import 'package:vie/features/finances/domain/entities/recurring_rule_entity.dart
 import 'package:vie/features/finances/domain/entities/transaction_entity.dart';
 import 'package:vie/features/finances/presentation/controllers/finances_providers.dart';
 import 'package:vie/features/finances/presentation/providers/finances_repository_provider.dart';
+import 'package:vie/features/finances/presentation/widgets/settings/recurring_rule_form_parts.dart';
 import 'package:vie/features/finances/presentation/widgets/shared/category_picker_panel.dart';
 import 'package:vie/features/finances/presentation/widgets/shared/endpoint_picker_panel.dart';
 import 'package:vie/features/finances/presentation/widgets/shared/money_endpoint.dart';
 import 'package:vie/features/finances/presentation/widgets/shared/transaction_form_fields.dart';
-import 'package:vie/features/finances/presentation/widgets/settings/recurring_rule_form_parts.dart';
+import 'package:vie/features/finances/presentation/widgets/shared/transaction_form_parts.dart';
 
-enum _RulePicker { none, endpoint, category, nextDate, endDate }
+enum _RulePicker {
+  none,
+  frequency,
+  source,
+  destination,
+  category,
+  nextDate,
+  endDate,
+}
 
-/// Frosted sheet to create or edit a recurring subscription or fixed income rule.
+/// Compact frosted sheet to create or edit a recurring expense, transfer, or income rule.
 Future<void> showRecurringRuleFormSheet(
   BuildContext context, {
-  required bool forIncome,
+  required RecurringRuleMode mode,
   RecurringRuleEntity? existing,
+  String? preselectedTitle,
+  String? preselectedSourceAccountId,
+  String? preselectedDestinationPocketId,
 }) {
+  final initialType = existing?.type ??
+      switch (mode) {
+        RecurringRuleMode.income => TransactionType.income,
+        RecurringRuleMode.transfer => TransactionType.transfer,
+        RecurringRuleMode.expense => TransactionType.expense,
+      };
   return showIceBottomSheet<void>(
     context,
     builder: (_) => _RecurringRuleFormSheet(
-      forIncome: existing?.isIncome ?? forIncome,
+      initialType: initialType,
       existing: existing,
+      preselectedTitle: preselectedTitle,
+      preselectedSourceAccountId: preselectedSourceAccountId,
+      preselectedDestinationPocketId: preselectedDestinationPocketId,
     ),
   );
 }
 
 class _RecurringRuleFormSheet extends ConsumerStatefulWidget {
-  final bool forIncome;
+  final TransactionType initialType;
   final RecurringRuleEntity? existing;
+  final String? preselectedTitle;
+  final String? preselectedSourceAccountId;
+  final String? preselectedDestinationPocketId;
 
-  const _RecurringRuleFormSheet({required this.forIncome, this.existing});
+  const _RecurringRuleFormSheet({
+    required this.initialType,
+    this.existing,
+    this.preselectedTitle,
+    this.preselectedSourceAccountId,
+    this.preselectedDestinationPocketId,
+  });
 
   @override
   ConsumerState<_RecurringRuleFormSheet> createState() =>
@@ -54,38 +84,48 @@ class _RecurringRuleFormSheet extends ConsumerStatefulWidget {
 
 class _RecurringRuleFormSheetState
     extends ConsumerState<_RecurringRuleFormSheet> {
+  late final TransactionType _txType;
   late final TextEditingController _titleCtrl;
   late final TextEditingController _amountCtrl;
   late RecurringFrequency _frequency;
   late DateTime _nextDueDate;
   DateTime? _endDate;
-  MoneyEndpoint? _endpoint;
+  MoneyEndpoint? _source;
+  MoneyEndpoint? _destination;
   String? _categoryId;
   bool _autoRegister = false;
   bool _isActive = true;
   _RulePicker _picker = _RulePicker.none;
   String? _error;
 
-  TransactionType get _txType =>
-      widget.forIncome ? TransactionType.income : TransactionType.expense;
+  bool get _isIncome => _txType == TransactionType.income;
+  bool get _isTransfer => _txType == TransactionType.transfer;
+
+  Color get _accent => switch (_txType) {
+        TransactionType.income => AppColors.iceEmerald,
+        TransactionType.transfer => AppColors.iceBlue,
+        _ => AppColors.iceLavender,
+      };
 
   @override
   void initState() {
     super.initState();
     final e = widget.existing;
-    _titleCtrl = TextEditingController(text: e?.title ?? '');
+    _txType = e?.type ?? widget.initialType;
+    _titleCtrl =
+        TextEditingController(text: e?.title ?? widget.preselectedTitle ?? '');
     _amountCtrl = TextEditingController(
       text: e == null ? '' : MoneyFormatter.toEditableText(e.amountCents),
     );
     _frequency = e?.frequency ??
-        (widget.forIncome
-            ? RecurringFrequency.weekly
-            : RecurringFrequency.monthly);
+        (_isIncome ? RecurringFrequency.weekly : RecurringFrequency.monthly);
     final now = DateTime.now();
     _nextDueDate = e?.nextDueDate ?? DateTime(now.year, now.month, now.day);
     _endDate = e?.endDate;
-    _categoryId =
-        e?.categoryId ?? (widget.forIncome ? null : FinanceIds.catSubscriptions);
+    _categoryId = e?.categoryId ??
+        (_txType == TransactionType.expense
+            ? FinanceIds.catSubscriptions
+            : null);
     _autoRegister = e?.autoRegister ?? false;
     _isActive = e?.isActive ?? true;
   }
@@ -110,24 +150,45 @@ class _RecurringRuleFormSheetState
       pockets: pockets,
       transactions: txs,
     );
-    final endpointOptions =
-        widget.forIncome ? bundle.destination : bundle.source;
-    _hydrateEndpoint(bundle.all);
+    _hydrateEndpoints(bundle.all);
 
     return AnimatedSwitcher(
       duration: const Duration(milliseconds: 220),
       switchInCurve: Curves.easeOutCubic,
       switchOutCurve: Curves.easeInCubic,
       child: switch (_picker) {
-        _RulePicker.endpoint => EndpointPickerPanel(
-            key: const ValueKey('r_ep'),
-            title: widget.forIncome ? 'Cuenta destino' : 'Cuenta de cobro',
-            options: endpointOptions,
-            selectedKey: _endpoint?.key,
-            showCreditAvailable: !widget.forIncome,
-            onSelect: (v) => setState(() {
-              _endpoint = v;
+        _RulePicker.frequency => RecurringFrequencyPanel(
+            key: const ValueKey('r_freq'),
+            selected: _frequency,
+            accent: _accent,
+            onSelect: (freq) => setState(() {
+              _frequency = freq;
               _picker = _RulePicker.none;
+            }),
+            onBack: () => setState(() => _picker = _RulePicker.none),
+          ),
+        _RulePicker.source => EndpointPickerPanel(
+            key: const ValueKey('r_src'),
+            title: _isTransfer ? 'Cuenta origen' : 'Cuenta de cobro',
+            options: bundle.source,
+            selectedKey: _source?.key,
+            showCreditAvailable: true,
+            onSelect: (v) => setState(() {
+              _source = v;
+              _picker = _RulePicker.none;
+              _error = null;
+            }),
+            onBack: () => setState(() => _picker = _RulePicker.none),
+          ),
+        _RulePicker.destination => EndpointPickerPanel(
+            key: const ValueKey('r_dst'),
+            title: 'Cuenta destino',
+            options: bundle.destination,
+            selectedKey: _destination?.key,
+            onSelect: (v) => setState(() {
+              _destination = v;
+              _picker = _RulePicker.none;
+              _error = null;
             }),
             onBack: () => setState(() => _picker = _RulePicker.none),
           ),
@@ -165,8 +226,18 @@ class _RecurringRuleFormSheetState
   }
 
   Widget _buildForm(List<CategoryEntity> allCats) {
-    final accent =
-        widget.forIncome ? AppColors.iceEmerald : AppColors.iceLavender;
+    final titleText = widget.existing == null
+        ? switch (_txType) {
+            TransactionType.income => 'Nuevo ingreso fijo',
+            TransactionType.transfer => 'Nueva transferencia',
+            _ => 'Nuevo gasto fijo',
+          }
+        : switch (_txType) {
+            TransactionType.income => 'Editar ingreso',
+            TransactionType.transfer => 'Editar transferencia',
+            _ => 'Editar gasto fijo',
+          };
+
     return Column(
       key: const ValueKey('r_form'),
       mainAxisSize: MainAxisSize.min,
@@ -176,9 +247,7 @@ class _RecurringRuleFormSheetState
           children: [
             Expanded(
               child: Text(
-                widget.existing == null
-                    ? (widget.forIncome ? 'Nuevo ingreso fijo' : 'Nuevo gasto fijo')
-                    : (widget.forIncome ? 'Editar ingreso fijo' : 'Editar gasto fijo'),
+                titleText,
                 style: AppTypography.titleLarge.copyWith(fontSize: 21),
               ),
             ),
@@ -191,57 +260,104 @@ class _RecurringRuleFormSheetState
           ],
         ),
         const SizedBox(height: 12),
+        HeroAmountField(controller: _amountCtrl, accent: _accent),
+        const SizedBox(height: 12),
         TextField(
           controller: _titleCtrl,
           textCapitalization: TextCapitalization.sentences,
-          textInputAction: TextInputAction.next,
+          textInputAction: TextInputAction.done,
           decoration: iceInputDecoration(
             label: 'Nombre',
-            hint: widget.forIncome
+            hint: _isIncome
                 ? 'Ej. Sueldo'
-                : 'Ej. Spotify, internet, renta',
-          ),
-        ),
-        const SizedBox(height: 10),
-        TextField(
-          controller: _amountCtrl,
-          keyboardType: const TextInputType.numberWithOptions(decimal: true),
-          inputFormatters: const [MoneyInputFormatter()],
-          decoration: iceInputDecoration(
-            label: 'Monto',
-            hint: '0.00',
-            prefix: '\$ ',
+                : (_isTransfer
+                    ? 'Ej. Recarga Urbani, Ahorro'
+                    : 'Ej. Spotify, renta'),
           ),
         ),
         const SizedBox(height: 12),
-        Text('Frecuencia', style: AppTypography.labelSmall),
-        const SizedBox(height: 7),
-        RecurringFrequencyRow(
+        RecurringFrequencyBar(
+          txType: _txType,
           selected: _frequency,
-          accent: accent,
+          accent: _accent,
           onChanged: (freq) => setState(() => _frequency = freq),
-        ),
-        const SizedBox(height: 12),
-        EndpointPickerField(
-          label: widget.forIncome ? 'Recibir en' : 'Cobrar de',
-          value: _endpoint,
-          showCreditAvailable: !widget.forIncome,
-          onTap: () {
-            FocusScope.of(context).unfocus();
-            setState(() => _picker = _RulePicker.endpoint);
-          },
-        ),
-        TransactionCategorySection(
-          type: _txType,
-          allCategories: allCats,
-          selectedId: _categoryId,
-          onChanged: (id) => setState(() => _categoryId = id),
           onOpenMore: () {
             FocusScope.of(context).unfocus();
-            setState(() => _picker = _RulePicker.category);
+            setState(() => _picker = _RulePicker.frequency);
           },
         ),
-        const SizedBox(height: 12),
+        const SizedBox(height: 10),
+        if (_isTransfer)
+          Row(
+            children: [
+              Expanded(
+                child: CompactEndpointBox(
+                  label: 'Origen',
+                  value: _source,
+                  onTap: () {
+                    FocusScope.of(context).unfocus();
+                    setState(() => _picker = _RulePicker.source);
+                  },
+                ),
+              ),
+              GestureDetector(
+                onTap: _source != null && _destination != null
+                    ? () {
+                        HapticFeedback.selectionClick();
+                        setState(() {
+                          final temp = _source;
+                          _source = _destination;
+                          _destination = temp;
+                        });
+                      }
+                    : null,
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 6),
+                  child: Icon(
+                    LucideIcons.arrowLeftRight,
+                    size: 15,
+                    color: _source != null && _destination != null
+                        ? AppColors.iceBlue
+                        : AppColors.iceTextMuted,
+                  ),
+                ),
+              ),
+              Expanded(
+                child: CompactEndpointBox(
+                  label: 'Destino',
+                  value: _destination,
+                  onTap: () {
+                    FocusScope.of(context).unfocus();
+                    setState(() => _picker = _RulePicker.destination);
+                  },
+                ),
+              ),
+            ],
+          )
+        else
+          CompactEndpointBox(
+            label: _isIncome ? 'Recibir en' : 'Cobrar de',
+            value: _isIncome ? _destination : _source,
+            onTap: () {
+              FocusScope.of(context).unfocus();
+              setState(
+                () => _picker =
+                    _isIncome ? _RulePicker.destination : _RulePicker.source,
+              );
+            },
+          ),
+        if (!_isTransfer)
+          TransactionCategorySection(
+            type: _txType,
+            allCategories: allCats,
+            selectedId: _categoryId,
+            onChanged: (id) => setState(() => _categoryId = id),
+            onOpenMore: () {
+              FocusScope.of(context).unfocus();
+              setState(() => _picker = _RulePicker.category);
+            },
+          ),
+        const SizedBox(height: 10),
         Row(
           children: [
             Expanded(
@@ -271,26 +387,26 @@ class _RecurringRuleFormSheetState
           ],
         ),
         const SizedBox(height: 12),
-        RuleSwitchRow(
-          label: 'Auto-registrar en su fecha',
-          value: _autoRegister,
-          onChanged: (v) => setState(() => _autoRegister = v),
-        ),
-        if (widget.existing != null) ...[
-          const SizedBox(height: 8),
-          RuleSwitchRow(
-            label: 'Regla activa',
-            value: _isActive,
-            onChanged: (v) => setState(() => _isActive = v),
-          ),
-        ],
-        const SizedBox(height: 8),
-        Text(
-          'Los cambios solo aplican a futuros registros; tu historial no cambia.',
-          style: AppTypography.labelSmall.copyWith(
-            color: AppColors.iceTextMuted,
-            fontSize: 10.5,
-          ),
+        RuleModeBar(
+          selected: !_isActive
+              ? RuleExecutionMode.paused
+              : (_autoRegister
+                  ? RuleExecutionMode.auto
+                  : RuleExecutionMode.manual),
+          allowPaused: widget.existing != null,
+          accent: _accent,
+          onChanged: (mode) => setState(() {
+            switch (mode) {
+              case RuleExecutionMode.manual:
+                _isActive = true;
+                _autoRegister = false;
+              case RuleExecutionMode.auto:
+                _isActive = true;
+                _autoRegister = true;
+              case RuleExecutionMode.paused:
+                _isActive = false;
+            }
+          }),
         ),
         if (_error != null) ...[
           const SizedBox(height: 8),
@@ -311,13 +427,30 @@ class _RecurringRuleFormSheetState
   String _shortDate(DateTime d) =>
       '${d.day} ${DateHelpers.getMonthName(d.month).substring(0, 3)} ${d.year}';
 
-  void _hydrateEndpoint(List<MoneyEndpoint> all) {
+  void _hydrateEndpoints(List<MoneyEndpoint> all) {
     final e = widget.existing;
-    if (e == null) return;
-    _endpoint ??= MoneyEndpoint.resolveById(
+    if (e == null) {
+      _source ??= MoneyEndpoint.resolveById(
+        options: all,
+        accountId: widget.preselectedSourceAccountId,
+        pocketId: null,
+      );
+      _destination ??= MoneyEndpoint.resolveById(
+        options: all,
+        accountId: null,
+        pocketId: widget.preselectedDestinationPocketId,
+      );
+      return;
+    }
+    _source ??= MoneyEndpoint.resolveById(
       options: all,
-      accountId: widget.forIncome ? e.destinationAccountId : e.sourceAccountId,
-      pocketId: widget.forIncome ? e.destinationPocketId : e.sourcePocketId,
+      accountId: e.sourceAccountId,
+      pocketId: e.sourcePocketId,
+    );
+    _destination ??= MoneyEndpoint.resolveById(
+      options: all,
+      accountId: e.destinationAccountId,
+      pocketId: e.destinationPocketId,
     );
   }
 
@@ -351,8 +484,16 @@ class _RecurringRuleFormSheetState
         () => _error = 'Completa el nombre y un monto mayor a 0.',
       );
     }
-    if (_endpoint == null) {
-      return setState(() => _error = 'Selecciona la cuenta.');
+    if ((_txType.needsSource && _source == null) ||
+        (_txType.needsDestination && _destination == null)) {
+      return setState(
+        () => _error = _isTransfer
+            ? 'Selecciona cuenta origen y destino.'
+            : 'Selecciona la cuenta.',
+      );
+    }
+    if (_isTransfer && _source?.key == _destination?.key) {
+      return setState(() => _error = 'Origen y destino deben ser distintos.');
     }
     if (_endDate != null) {
       final due = DateTime(
@@ -363,14 +504,16 @@ class _RecurringRuleFormSheetState
       final end = DateTime(_endDate!.year, _endDate!.month, _endDate!.day);
       if (end.isBefore(due)) {
         return setState(
-          () => _error = 'La fecha de fin no puede ser anterior al próximo cobro.',
+          () =>
+              _error = 'La fecha de fin no puede ser anterior al próximo cobro.',
         );
       }
     }
-    final validCategoryId =
-        _categoryId != null && allCats.any((c) => c.id == _categoryId)
-            ? _categoryId
-            : null;
+    final validCategoryId = !_isTransfer &&
+            _categoryId != null &&
+            allCats.any((c) => c.id == _categoryId)
+        ? _categoryId
+        : null;
     final anchorDay = switch (_frequency) {
       RecurringFrequency.weekly => _nextDueDate.weekday,
       RecurringFrequency.monthly ||
@@ -386,10 +529,12 @@ class _RecurringRuleFormSheetState
       amountCents: cents,
       frequency: _frequency,
       anchorDay: anchorDay,
-      sourceAccountId: widget.forIncome ? null : _endpoint!.accountId,
-      sourcePocketId: widget.forIncome ? null : _endpoint!.pocketId,
-      destinationAccountId: widget.forIncome ? _endpoint!.accountId : null,
-      destinationPocketId: widget.forIncome ? _endpoint!.pocketId : null,
+      sourceAccountId: _txType.needsSource ? _source?.accountId : null,
+      sourcePocketId: _txType.needsSource ? _source?.pocketId : null,
+      destinationAccountId:
+          _txType.needsDestination ? _destination?.accountId : null,
+      destinationPocketId:
+          _txType.needsDestination ? _destination?.pocketId : null,
       categoryId: validCategoryId,
       nextDueDate: _nextDueDate,
       endDate: _endDate,

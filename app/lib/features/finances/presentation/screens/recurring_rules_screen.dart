@@ -18,11 +18,11 @@ import 'package:vie/features/finances/presentation/widgets/settings/recurring_ru
 import 'package:vie/features/finances/presentation/widgets/settings/recurring_rule_group.dart';
 import 'package:vie/features/finances/presentation/widgets/shared/hero_glass_surface.dart';
 
-/// Lists and manages recurring fixed expenses or recurring income rules.
+/// Lists and manages recurring fixed expenses, transfers, or recurring income.
 class RecurringRulesScreen extends ConsumerWidget {
-  final bool forIncome;
+  final RecurringRuleMode mode;
 
-  const RecurringRulesScreen({super.key, required this.forIncome});
+  const RecurringRulesScreen({super.key, required this.mode});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -33,20 +33,37 @@ class RecurringRulesScreen extends ConsumerWidget {
     final categories =
         ref.watch(financeCategoriesProvider).valueOrNull ?? const [];
 
-    final rules =
-        allRules.where((r) => forIncome ? r.isIncome : r.isExpense).toList();
+    final rules = allRules.where((r) => switch (mode) {
+          RecurringRuleMode.expense => r.isExpense,
+          RecurringRuleMode.income => r.isIncome,
+          RecurringRuleMode.transfer => r.isTransfer,
+        }).toList();
     final active = rules.where((r) => r.isActive).toList()
       ..sort((a, b) => a.nextDueDate.compareTo(b.nextDueDate));
     final paused = rules.where((r) => !r.isActive).toList();
 
     final monthlyEstimate =
         active.fold(0, (s, r) => s + r.monthlyEquivalentCents);
-    final accent = forIncome ? AppColors.iceEmerald : AppColors.iceLavender;
+    final accent = switch (mode) {
+      RecurringRuleMode.income => AppColors.iceEmerald,
+      RecurringRuleMode.transfer => AppColors.iceBlue,
+      RecurringRuleMode.expense => AppColors.iceLavender,
+    };
+    final title = switch (mode) {
+      RecurringRuleMode.income => 'Ingresos fijos',
+      RecurringRuleMode.transfer => 'Transferencias fijas',
+      RecurringRuleMode.expense => 'Gastos fijos',
+    };
+    final addLabel = switch (mode) {
+      RecurringRuleMode.income => 'Agregar ingreso',
+      RecurringRuleMode.transfer => 'Agregar transferencia',
+      RecurringRuleMode.expense => 'Agregar gasto fijo',
+    };
     final topPadding = MediaQuery.paddingOf(context).top + 58;
 
     return IceBackground(
       child: IceScrollHeaderScaffold(
-        title: forIncome ? 'Ingresos fijos' : 'Gastos fijos',
+        title: title,
         leading: IconButton(
           tooltip: 'Volver',
           onPressed: () => Navigator.of(context).pop(),
@@ -57,11 +74,8 @@ class RecurringRulesScreen extends ConsumerWidget {
         ),
         actions: [
           IconButton(
-            tooltip: forIncome ? 'Agregar ingreso' : 'Agregar gasto fijo',
-            onPressed: () => showRecurringRuleFormSheet(
-              context,
-              forIncome: forIncome,
-            ),
+            tooltip: addLabel,
+            onPressed: () => showRecurringRuleFormSheet(context, mode: mode),
             icon: const Icon(
               LucideIcons.plus,
               size: 21,
@@ -73,7 +87,7 @@ class RecurringRulesScreen extends ConsumerWidget {
           padding: EdgeInsets.fromLTRB(16, topPadding + 8, 16, 40),
           children: [
             _RecurringSummaryHero(
-              forIncome: forIncome,
+              mode: mode,
               monthlyEstimate: monthlyEstimate,
               activeRules: active,
               accent: accent,
@@ -81,11 +95,17 @@ class RecurringRulesScreen extends ConsumerWidget {
             const SizedBox(height: 18),
             if (rules.isEmpty) ...[
               Padding(
-                padding: const EdgeInsets.symmetric(vertical: 20, horizontal: 12),
+                padding:
+                    const EdgeInsets.symmetric(vertical: 20, horizontal: 12),
                 child: Text(
-                  forIncome
-                      ? 'Ej. Sueldo semanal, quincenal o mensual.'
-                      : 'Ej. Spotify, internet, renta o planes anuales.',
+                  switch (mode) {
+                    RecurringRuleMode.income =>
+                      'Ej. Sueldo semanal, quincenal o mensual.',
+                    RecurringRuleMode.transfer =>
+                      'Ej. Recarga Urbani semanal o ahorro automático.',
+                    RecurringRuleMode.expense =>
+                      'Ej. Spotify, internet, renta o planes anuales.',
+                  },
                   textAlign: TextAlign.center,
                   style: AppTypography.bodyMedium,
                 ),
@@ -93,11 +113,8 @@ class RecurringRulesScreen extends ConsumerWidget {
               Center(
                 child: IceGhostButton(
                   icon: LucideIcons.plus,
-                  label: forIncome ? 'Agregar ingreso' : 'Agregar gasto fijo',
-                  onTap: () => showRecurringRuleFormSheet(
-                    context,
-                    forIncome: forIncome,
-                  ),
+                  label: addLabel,
+                  onTap: () => showRecurringRuleFormSheet(context, mode: mode),
                 ),
               ),
             ] else ...[
@@ -110,7 +127,7 @@ class RecurringRulesScreen extends ConsumerWidget {
                   accent: accent,
                   onTap: (rule) => showRecurringRuleFormSheet(
                     context,
-                    forIncome: forIncome,
+                    mode: mode,
                     existing: rule,
                   ),
                   onExecuteEarly: (rule) => _executeNow(context, ref, rule),
@@ -136,7 +153,7 @@ class RecurringRulesScreen extends ConsumerWidget {
                   dimmed: true,
                   onTap: (rule) => showRecurringRuleFormSheet(
                     context,
-                    forIncome: forIncome,
+                    mode: mode,
                     existing: rule,
                   ),
                 ),
@@ -169,7 +186,11 @@ class RecurringRulesScreen extends ConsumerWidget {
       message:
           'Se registrará "${rule.title}" con fecha de hoy y su próxima fecha avanzará al siguiente ciclo.',
       confirmLabel: 'Registrar',
-      icon: rule.isIncome ? LucideIcons.arrowDownLeft : LucideIcons.repeat,
+      icon: switch (rule) {
+        _ when rule.isIncome => LucideIcons.arrowDownLeft,
+        _ when rule.isTransfer => LucideIcons.arrowLeftRight,
+        _ => LucideIcons.repeat,
+      },
       isDestructive: false,
     );
     if (!ok || !context.mounted) return;
@@ -182,7 +203,11 @@ class RecurringRulesScreen extends ConsumerWidget {
         context,
         message: 'Registrado: ${rule.title}',
         icon: LucideIcons.check,
-        accent: rule.isIncome ? AppColors.iceEmerald : AppColors.iceLavender,
+        accent: switch (rule) {
+          _ when rule.isIncome => AppColors.iceEmerald,
+          _ when rule.isTransfer => AppColors.iceBlue,
+          _ => AppColors.iceLavender,
+        },
       );
     } on ArchivedEndpointException catch (error) {
       if (!context.mounted) return;
@@ -205,13 +230,13 @@ class RecurringRulesScreen extends ConsumerWidget {
 }
 
 class _RecurringSummaryHero extends StatelessWidget {
-  final bool forIncome;
+  final RecurringRuleMode mode;
   final int monthlyEstimate;
   final List<RecurringRuleEntity> activeRules;
   final Color accent;
 
   const _RecurringSummaryHero({
-    required this.forIncome,
+    required this.mode,
     required this.monthlyEstimate,
     required this.activeRules,
     required this.accent,
@@ -235,7 +260,9 @@ class _RecurringSummaryHero extends StatelessWidget {
             children: [
               Expanded(
                 child: Text(
-                  'Estimado mensual',
+                  mode == RecurringRuleMode.transfer
+                      ? 'Movimiento mensual estimado'
+                      : 'Estimado mensual',
                   style: AppTypography.labelSmall.copyWith(color: accent),
                 ),
               ),
@@ -261,9 +288,14 @@ class _RecurringSummaryHero extends StatelessWidget {
           const SizedBox(height: 8),
           if (nextRule == null)
             Text(
-              forIncome
-                  ? 'Agrega tus ingresos para ver tu estimado.'
-                  : 'Agrega tus pagos fijos para ver tu estimado.',
+              switch (mode) {
+                RecurringRuleMode.income =>
+                  'Agrega tus ingresos para ver tu estimado.',
+                RecurringRuleMode.transfer =>
+                  'No cuentan como gasto ni duplican tus compras.',
+                RecurringRuleMode.expense =>
+                  'Agrega tus pagos fijos para ver tu estimado.',
+              },
               style: AppTypography.labelSmall.copyWith(
                 color: AppColors.iceTextMuted,
                 fontSize: 11.5,
@@ -272,7 +304,7 @@ class _RecurringSummaryHero extends StatelessWidget {
           else
             Row(
               children: [
-                Icon(
+                const Icon(
                   LucideIcons.calendarClock,
                   size: 13,
                   color: AppColors.iceTextMuted,

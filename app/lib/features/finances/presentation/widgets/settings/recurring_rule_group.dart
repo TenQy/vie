@@ -79,7 +79,7 @@ class _RecurringRuleRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final category = rule.categoryId == null
+    final category = rule.isTransfer || rule.categoryId == null
         ? null
         : categories.where((c) => c.id == rule.categoryId).firstOrNull;
     final iconColor = category != null
@@ -87,15 +87,27 @@ class _RecurringRuleRow extends StatelessWidget {
         : accent;
     final iconData = category != null
         ? FinancesVisuals.iconForKey(category.iconKey)
-        : (rule.isIncome ? LucideIcons.briefcase : LucideIcons.repeat);
+        : switch (rule) {
+            _ when rule.isIncome => LucideIcons.briefcase,
+            _ when rule.isTransfer => LucideIcons.arrowLeftRight,
+            _ => LucideIcons.repeat,
+          };
 
-    final accountLabel = MoneyEndpoint.resolveLabel(
-      accountId:
-          rule.isIncome ? rule.destinationAccountId : rule.sourceAccountId,
-      pocketId: rule.isIncome ? rule.destinationPocketId : rule.sourcePocketId,
+    final srcLabel = MoneyEndpoint.resolveLabel(
+      accountId: rule.sourceAccountId,
+      pocketId: rule.sourcePocketId,
       accounts: accounts,
       pockets: pockets,
     );
+    final dstLabel = MoneyEndpoint.resolveLabel(
+      accountId: rule.destinationAccountId,
+      pocketId: rule.destinationPocketId,
+      accounts: accounts,
+      pockets: pockets,
+    );
+    final accountLabel = rule.isTransfer
+        ? '$srcLabel → $dstLabel'
+        : (rule.isIncome ? dstLabel : srcLabel);
     final dueText = _shortDate(rule.nextDueDate);
 
     return GestureDetector(

@@ -9,15 +9,19 @@ import 'package:vie/core/widgets/ice_confirm_dialog.dart';
 import 'package:vie/core/widgets/money_text.dart';
 import 'package:vie/core/widgets/safe_action.dart';
 import 'package:vie/features/finances/domain/entities/pocket_entity.dart';
+import 'package:vie/features/finances/domain/entities/recurring_rule_entity.dart';
 import 'package:vie/features/finances/domain/entities/transaction_entity.dart';
 import 'package:vie/features/finances/presentation/controllers/finances_providers.dart';
 import 'package:vie/features/finances/presentation/providers/finances_repository_provider.dart';
+import 'package:vie/features/finances/presentation/screens/recurring_rules_screen.dart';
 import 'package:vie/features/finances/presentation/utils/finances_visuals.dart';
 import 'package:vie/features/finances/presentation/widgets/accounts/account_detail_actions.dart';
 import 'package:vie/features/finances/presentation/widgets/accounts/account_glass_surface.dart';
 import 'package:vie/features/finances/presentation/widgets/accounts/adjust_balance_sheet.dart';
 import 'package:vie/features/finances/presentation/widgets/accounts/credit_backing_toggle.dart';
+import 'package:vie/features/finances/presentation/widgets/accounts/pocket_auto_save_card.dart';
 import 'package:vie/features/finances/presentation/widgets/accounts/pocket_form_sheet.dart';
+import 'package:vie/features/finances/presentation/widgets/settings/recurring_rule_form_sheet.dart';
 import 'package:vie/features/finances/presentation/widgets/shared/grouped_transactions_list.dart';
 import 'package:vie/features/finances/presentation/widgets/shared/transaction_form_sheet.dart';
 
@@ -34,6 +38,8 @@ class PocketDetailScreen extends ConsumerWidget {
     final allTx = ref.watch(financeTransactionsProvider).valueOrNull ?? const [];
     final categories =
         ref.watch(financeCategoriesProvider).valueOrNull ?? const [];
+    final recurringRules =
+        ref.watch(financeRecurringRulesProvider).valueOrNull ?? const [];
 
     final pocket = pockets.where((p) => p.id == pocketId).firstOrNull;
     if (pocket == null) {
@@ -57,6 +63,9 @@ class PocketDetailScreen extends ConsumerWidget {
             t.sourcePocketId == pocket.id ||
             t.destinationPocketId == pocket.id)
         .take(20)
+        .toList();
+    final pocketSaveRules = recurringRules
+        .where((r) => r.isTransfer && r.destinationPocketId == pocket.id)
         .toList();
 
     final topPadding = MediaQuery.paddingOf(context).top + 58;
@@ -122,6 +131,12 @@ class PocketDetailScreen extends ConsumerWidget {
               onChanged: (next) =>
                   _toggleCreditBacking(context, ref, pocket, next),
             ),
+            const SizedBox(height: 10),
+            PocketAutoSaveCard(
+              pocket: pocket,
+              rules: pocketSaveRules,
+              onTap: () => _openAutoSave(context, pocket, pocketSaveRules),
+            ),
             const SizedBox(height: 22),
             Text(
               'Movimientos',
@@ -156,6 +171,32 @@ class PocketDetailScreen extends ConsumerWidget {
         LucideIcons.chevronLeft,
         color: AppColors.iceTextSoft,
       ),
+    );
+  }
+
+  Future<void> _openAutoSave(
+    BuildContext context,
+    PocketEntity pocket,
+    List<RecurringRuleEntity> rules,
+  ) async {
+    final active = rules.where((r) => r.isActive).toList();
+    if (active.length > 1) {
+      await Navigator.of(context).push(
+        MaterialPageRoute<void>(
+          builder: (_) => const RecurringRulesScreen(
+            mode: RecurringRuleMode.transfer,
+          ),
+        ),
+      );
+      return;
+    }
+    await showRecurringRuleFormSheet(
+      context,
+      mode: RecurringRuleMode.transfer,
+      existing: active.firstOrNull ?? rules.firstOrNull,
+      preselectedTitle: 'Ahorro ${pocket.name}',
+      preselectedSourceAccountId: pocket.accountId,
+      preselectedDestinationPocketId: pocket.id,
     );
   }
 

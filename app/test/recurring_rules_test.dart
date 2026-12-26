@@ -240,5 +240,61 @@ void main() {
       expect(txs, hasLength(2));
       expect(txs.every((t) => t.title == 'Google One'), isTrue);
     });
+
+    test('recurring transfer moves balance without counting as expense', () async {
+      await repo.saveAccount(
+        AccountEntity(
+          id: 'acc-credit',
+          name: 'Crédito',
+          type: AccountType.credit,
+          balanceCents: 0,
+          creditLimitCents: 500000,
+          createdAt: now,
+          updatedAt: now,
+        ),
+      );
+      await repo.saveAccount(
+        AccountEntity(
+          id: 'acc-urbani',
+          name: 'Urbani',
+          type: AccountType.prepaid,
+          balanceCents: 5000,
+          createdAt: now,
+          updatedAt: now,
+        ),
+      );
+
+      final transferRule = RecurringRuleEntity(
+        id: 'r-urbani',
+        title: 'Recarga Urbani',
+        type: TransactionType.transfer,
+        amountCents: 30000,
+        frequency: RecurringFrequency.weekly,
+        anchorDay: DateTime.tuesday,
+        sourceAccountId: 'acc-credit',
+        destinationAccountId: 'acc-urbani',
+        nextDueDate: DateTime(2026, 5, 5),
+        autoRegister: true,
+        createdAt: now,
+        updatedAt: now,
+      );
+      await repo.saveRecurringRule(transferRule);
+      await repo.executeRecurringRule(
+        transferRule,
+        occurredAt: DateTime(2026, 5, 5),
+      );
+
+      final credit = await (db.select(db.financeAccounts)
+            ..where((t) => t.id.equals('acc-credit')))
+          .getSingle();
+      final urbani = await (db.select(db.financeAccounts)
+            ..where((t) => t.id.equals('acc-urbani')))
+          .getSingle();
+      final tx = (await db.select(db.financeTransactions).get()).single;
+
+      expect(tx.type, TransactionType.transfer.value);
+      expect(credit.balanceCents, 30000);
+      expect(urbani.balanceCents, 35000);
+    });
   });
 }

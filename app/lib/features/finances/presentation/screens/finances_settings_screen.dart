@@ -7,6 +7,7 @@ import 'package:vie/core/widgets/app_header.dart';
 import 'package:vie/core/widgets/ice_background.dart';
 import 'package:vie/core/widgets/ice_grouped_list.dart';
 import 'package:vie/features/finances/domain/entities/category_entity.dart';
+import 'package:vie/features/finances/domain/entities/recurring_rule_entity.dart';
 import 'package:vie/features/finances/presentation/controllers/finances_providers.dart';
 import 'package:vie/features/finances/presentation/widgets/settings/backup_actions_helper.dart';
 import 'package:vie/features/finances/presentation/screens/archived_items_screen.dart';
@@ -24,10 +25,14 @@ class FinancesSettingsScreen extends ConsumerWidget {
     final activeExpenses =
         rules.where((r) => r.isExpense && r.isActive).toList();
     final activeIncomes = rules.where((r) => r.isIncome && r.isActive).toList();
+    final activeTransfers =
+        rules.where((r) => r.isTransfer && r.isActive).toList();
     final expenseMonthly =
         activeExpenses.fold(0, (s, r) => s + r.monthlyEquivalentCents);
     final incomeMonthly =
         activeIncomes.fold(0, (s, r) => s + r.monthlyEquivalentCents);
+    final transferMonthly =
+        activeTransfers.fold(0, (s, r) => s + r.monthlyEquivalentCents);
     final categories =
         ref.watch(financeCategoriesProvider).valueOrNull ?? const [];
     final expenseCats =
@@ -72,7 +77,25 @@ class FinancesSettingsScreen extends ConsumerWidget {
                   : '${activeExpenses.length} ${activeExpenses.length == 1 ? 'activo' : 'activos'} · ${MoneyFormatter.format(expenseMonthly, compactZeroDecimals: true)}/mes',
               onTap: () => Navigator.of(context).push(
                 MaterialPageRoute<void>(
-                  builder: (_) => const RecurringRulesScreen(forIncome: false),
+                  builder: (_) => const RecurringRulesScreen(
+                    mode: RecurringRuleMode.expense,
+                  ),
+                ),
+              ),
+            ),
+            const SizedBox(height: 10),
+            _SettingsRow(
+              icon: LucideIcons.arrowLeftRight,
+              accent: AppColors.iceBlue,
+              title: 'Transferencias fijas',
+              subtitle: activeTransfers.isEmpty
+                  ? 'Recargas o ahorro automático'
+                  : '${activeTransfers.length} ${activeTransfers.length == 1 ? 'activa' : 'activas'} · ${MoneyFormatter.format(transferMonthly, compactZeroDecimals: true)}/mes',
+              onTap: () => Navigator.of(context).push(
+                MaterialPageRoute<void>(
+                  builder: (_) => const RecurringRulesScreen(
+                    mode: RecurringRuleMode.transfer,
+                  ),
                 ),
               ),
             ),
@@ -86,7 +109,9 @@ class FinancesSettingsScreen extends ConsumerWidget {
                   : '${activeIncomes.length} ${activeIncomes.length == 1 ? 'activo' : 'activos'} · ${MoneyFormatter.format(incomeMonthly, compactZeroDecimals: true)}/mes',
               onTap: () => Navigator.of(context).push(
                 MaterialPageRoute<void>(
-                  builder: (_) => const RecurringRulesScreen(forIncome: true),
+                  builder: (_) => const RecurringRulesScreen(
+                    mode: RecurringRuleMode.income,
+                  ),
                 ),
               ),
             ),

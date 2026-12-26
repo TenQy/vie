@@ -268,7 +268,11 @@ class FinancesHomeScreen extends ConsumerWidget {
       message:
           '${rule.title} · ${MoneyFormatter.format(rule.amountCents, compactZeroDecimals: true)}',
       icon: LucideIcons.check,
-      accent: rule.isIncome ? AppColors.iceEmerald : AppColors.iceLavender,
+      accent: switch (rule) {
+        _ when rule.isIncome => AppColors.iceEmerald,
+        _ when rule.isTransfer => AppColors.iceBlue,
+        _ => AppColors.iceLavender,
+      },
     );
   }
 }

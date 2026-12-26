@@ -1,5 +1,11 @@
 import 'package:vie/features/finances/domain/entities/transaction_entity.dart';
 
+enum RecurringRuleMode {
+  expense,
+  income,
+  transfer,
+}
+
 enum RecurringFrequency {
   weekly('weekly', 'Semanal'),
   biweekly('biweekly', 'Cada 14 días'),
@@ -72,6 +78,7 @@ class RecurringRuleEntity {
 
   bool get isIncome => type == TransactionType.income;
   bool get isExpense => type == TransactionType.expense;
+  bool get isTransfer => type == TransactionType.transfer;
 
   /// True when the rule is active and its next due date is today or earlier.
   bool isDueOn(DateTime now) {
