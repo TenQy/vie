@@ -5,13 +5,12 @@ import 'package:material_ui/material_ui.dart';
 import 'package:vie/core/theme/theme.dart';
 import 'package:vie/core/widgets/app_header.dart';
 import 'package:vie/core/widgets/ice_background.dart';
-import 'package:vie/core/widgets/ice_grouped_list.dart';
 import 'package:vie/features/finances/domain/entities/category_entity.dart';
 import 'package:vie/features/finances/presentation/controllers/finances_providers.dart';
 import 'package:vie/features/finances/presentation/utils/finances_visuals.dart';
 import 'package:vie/features/finances/presentation/widgets/settings/category_form_sheet.dart';
 
-/// Lists and manages expense & income categories with pastel colors and icons.
+/// Compact 3-column frosted grid to view, customize, and add categories.
 class CategoriesScreen extends ConsumerStatefulWidget {
   const CategoriesScreen({super.key});
 
@@ -25,7 +24,14 @@ class _CategoriesScreenState extends ConsumerState<CategoriesScreen> {
   @override
   Widget build(BuildContext context) {
     final all = ref.watch(financeCategoriesProvider).valueOrNull ?? const [];
+    final transactions =
+        ref.watch(financeTransactionsProvider).valueOrNull ?? const [];
     final items = all.where((c) => c.type == _tab).toList();
+    final counts = <String, int>{};
+    for (final tx in transactions) {
+      final id = tx.categoryId;
+      if (id != null) counts[id] = (counts[id] ?? 0) + 1;
+    }
     final nextOrder = items.isEmpty
         ? 0
         : (items.map((c) => c.orderIndex).reduce((a, b) => a > b ? a : b) + 1);
@@ -42,21 +48,6 @@ class _CategoriesScreenState extends ConsumerState<CategoriesScreen> {
             color: AppColors.iceTextSoft,
           ),
         ),
-        actions: [
-          IconButton(
-            tooltip: 'Nueva categoría',
-            onPressed: () => showCategoryFormSheet(
-              context,
-              initialType: _tab,
-              nextOrderIndex: nextOrder,
-            ),
-            icon: const Icon(
-              LucideIcons.plus,
-              size: 21,
-              color: AppColors.iceTextSoft,
-            ),
-          ),
-        ],
         body: ListView(
           padding: EdgeInsets.fromLTRB(16, topPadding + 10, 16, 40),
           children: [
@@ -65,26 +56,41 @@ class _CategoriesScreenState extends ConsumerState<CategoriesScreen> {
               onChanged: (next) => setState(() => _tab = next),
             ),
             const SizedBox(height: 16),
-            IceGroupedList(
-              children: [
-                for (final category in items)
-                  _CategoryRow(
+            AnimatedSwitcher(
+              duration: const Duration(milliseconds: 190),
+              child: GridView.builder(
+                key: ValueKey(_tab),
+                shrinkWrap: true,
+                physics: const NeverScrollableScrollPhysics(),
+                padding: EdgeInsets.zero,
+                itemCount: items.length + 1,
+                gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                  crossAxisCount: 3,
+                  mainAxisSpacing: 10,
+                  crossAxisSpacing: 10,
+                  childAspectRatio: 0.98,
+                ),
+                itemBuilder: (_, index) {
+                  if (index == items.length) {
+                    return _AddCategoryTile(
+                      onTap: () => showCategoryFormSheet(
+                        context,
+                        initialType: _tab,
+                        nextOrderIndex: nextOrder,
+                      ),
+                    );
+                  }
+                  final category = items[index];
+                  return _CategoryGridTile(
                     category: category,
+                    usageCount: counts[category.id] ?? 0,
                     onTap: () => showCategoryFormSheet(
                       context,
                       initialType: _tab,
                       existing: category,
                     ),
-                  ),
-              ],
-            ),
-            const SizedBox(height: 14),
-            Text(
-              'Las categorías base no se eliminan, pero puedes personalizarlas.',
-              textAlign: TextAlign.center,
-              style: AppTypography.labelSmall.copyWith(
-                color: AppColors.iceTextMuted.withValues(alpha: 0.8),
-                fontSize: 10.5,
+                  );
+                },
               ),
             ),
           ],
@@ -151,61 +157,127 @@ class _CategoryTabBar extends StatelessWidget {
   }
 }
 
-class _CategoryRow extends StatelessWidget {
+class _CategoryGridTile extends StatelessWidget {
   final CategoryEntity category;
+  final int usageCount;
   final VoidCallback onTap;
 
-  const _CategoryRow({required this.category, required this.onTap});
+  const _CategoryGridTile({
+    required this.category,
+    required this.usageCount,
+    required this.onTap,
+  });
 
   @override
   Widget build(BuildContext context) {
     final color = FinancesVisuals.parseColor(category.colorHex);
     return GestureDetector(
-      behavior: HitTestBehavior.opaque,
-      onTap: onTap,
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
-        child: Row(
+      onTap: () {
+        HapticFeedback.selectionClick();
+        onTap();
+      },
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 12),
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(18),
+          gradient: LinearGradient(
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+            colors: [
+              color.withValues(alpha: 0.10),
+              Colors.white.withValues(alpha: 0.025),
+            ],
+          ),
+          border: Border.all(
+            color: color.withValues(alpha: 0.22),
+            width: 0.8,
+          ),
+        ),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
           children: [
             Container(
-              width: 34,
-              height: 34,
+              width: 38,
+              height: 38,
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
-                color: color.withValues(alpha: 0.16),
+                gradient: RadialGradient(
+                  colors: [
+                    color.withValues(alpha: 0.24),
+                    Colors.transparent,
+                  ],
+                ),
               ),
               child: Icon(
                 FinancesVisuals.iconForKey(category.iconKey),
-                size: 16,
+                size: 19,
                 color: color,
               ),
             ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Text(
-                category.name,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: AppTypography.bodyLarge.copyWith(
-                  fontSize: 14.5,
-                  color: AppColors.iceTextPrimary,
-                ),
+            const SizedBox(height: 8),
+            Text(
+              category.name,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              textAlign: TextAlign.center,
+              style: AppTypography.bodyLarge.copyWith(
+                fontSize: 12,
+                fontWeight: FontWeight.w600,
+                color: AppColors.iceTextPrimary,
               ),
             ),
-            if (category.isSystem) ...[
-              Text(
-                'Base',
-                style: AppTypography.labelSmall.copyWith(
-                  fontSize: 10.5,
-                  color: AppColors.iceTextMuted.withValues(alpha: 0.72),
-                ),
+            const SizedBox(height: 2),
+            Text(
+              usageCount == 0 ? 'Sin uso' : '$usageCount mov.',
+              style: AppTypography.labelSmall.copyWith(
+                fontSize: 10,
+                color: AppColors.iceTextMuted.withValues(alpha: 0.85),
               ),
-              const SizedBox(width: 6),
-            ],
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _AddCategoryTile extends StatelessWidget {
+  final VoidCallback onTap;
+
+  const _AddCategoryTile({required this.onTap});
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      onTap: () {
+        HapticFeedback.selectionClick();
+        onTap();
+      },
+      child: Container(
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(18),
+          color: Colors.white.withValues(alpha: 0.025),
+          border: Border.all(
+            color: AppColors.frostMist.withValues(alpha: 0.14),
+            width: 0.8,
+          ),
+        ),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
             const Icon(
-              LucideIcons.chevronRight,
-              size: 16,
-              color: AppColors.iceTextMuted,
+              LucideIcons.plus,
+              size: 20,
+              color: AppColors.iceBlue,
+            ),
+            const SizedBox(height: 6),
+            Text(
+              'Nueva',
+              style: AppTypography.labelSmall.copyWith(
+                fontSize: 12,
+                fontWeight: FontWeight.w600,
+                color: AppColors.iceTextSoft,
+              ),
             ),
           ],
         ),
