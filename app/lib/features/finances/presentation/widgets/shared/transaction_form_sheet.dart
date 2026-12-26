@@ -10,9 +10,11 @@ import 'package:vie/core/widgets/ice_bottom_sheet.dart';
 import 'package:vie/core/widgets/ice_confirm_dialog.dart';
 import 'package:vie/core/widgets/ice_date_picker_panel.dart';
 import 'package:vie/core/widgets/ice_primary_button.dart';
+import 'package:vie/core/widgets/ice_toast.dart';
 import 'package:vie/core/widgets/safe_action.dart';
 import 'package:vie/features/finances/domain/entities/balance_check.dart';
 import 'package:vie/features/finances/domain/entities/category_entity.dart';
+import 'package:vie/features/finances/domain/entities/quick_template_entity.dart';
 import 'package:vie/features/finances/domain/entities/transaction_entity.dart';
 import 'package:vie/features/finances/presentation/controllers/finances_providers.dart';
 import 'package:vie/features/finances/presentation/providers/finances_repository_provider.dart';
@@ -23,6 +25,7 @@ import 'package:vie/features/finances/presentation/widgets/shared/endpoint_picke
 import 'package:vie/features/finances/presentation/widgets/shared/money_endpoint.dart';
 import 'package:vie/features/finances/presentation/widgets/shared/transaction_form_fields.dart';
 import 'package:vie/features/finances/presentation/widgets/shared/transaction_form_parts.dart';
+import 'package:vie/features/finances/presentation/widgets/shared/transaction_form_suggestions.dart';
 import 'package:vie/features/finances/presentation/widgets/shared/transaction_type_selector.dart';
 
 enum _PickerMode { none, source, destination, date, category }
@@ -72,6 +75,7 @@ class _TransactionFormSheetState extends ConsumerState<_TransactionFormSheet> {
   late final TextEditingController _amountCtrl;
   late final TextEditingController _titleCtrl;
   late final TextEditingController _notesCtrl;
+  late final FocusNode _titleFocus;
   MoneyEndpoint? _source;
   MoneyEndpoint? _destination;
   String? _categoryId;
@@ -90,6 +94,8 @@ class _TransactionFormSheetState extends ConsumerState<_TransactionFormSheet> {
     );
     _amountCtrl.addListener(_onAmountChanged);
     _titleCtrl = TextEditingController(text: e?.title ?? '');
+    _titleCtrl.addListener(_onTitleChanged);
+    _titleFocus = FocusNode()..addListener(_onTitleChanged);
     _notesCtrl = TextEditingController(text: e?.notes ?? '');
     _showNotes = (e?.notes?.trim().isNotEmpty ?? false);
     _categoryId = e?.categoryId;
@@ -97,12 +103,16 @@ class _TransactionFormSheetState extends ConsumerState<_TransactionFormSheet> {
   }
 
   void _onAmountChanged() => setState(() => _error = null);
+  void _onTitleChanged() => setState(() {});
 
   @override
   void dispose() {
     _amountCtrl.removeListener(_onAmountChanged);
     _amountCtrl.dispose();
+    _titleCtrl.removeListener(_onTitleChanged);
     _titleCtrl.dispose();
+    _titleFocus.removeListener(_onTitleChanged);
+    _titleFocus.dispose();
     _notesCtrl.dispose();
     super.dispose();
   }
@@ -187,14 +197,36 @@ class _TransactionFormSheetState extends ConsumerState<_TransactionFormSheet> {
             }),
             onBack: () => setState(() => _pickerMode = _PickerMode.none),
           ),
-        _PickerMode.none => _buildForm(allCats, canSwap: canSwap),
+        _PickerMode.none => _buildForm(
+            allCats,
+            allTx: transactions,
+            allEndpoints: all,
+            canSwap: canSwap,
+          ),
       },
     );
   }
 
-  Widget _buildForm(List<CategoryEntity> allCats, {required bool canSwap}) {
+  Widget _buildForm(
+    List<CategoryEntity> allCats, {
+    required List<TransactionEntity> allTx,
+    required List<MoneyEndpoint> allEndpoints,
+    required bool canSwap,
+  }) {
     final accent = FinancesVisuals.colorForTransactionType(_type);
     final balanceWarning = _evaluateBalance();
+    final amountCents = MoneyFormatter.parseToCents(_amountCtrl.text) ?? 0;
+    final showSuggestions = widget.existing == null &&
+        (_titleFocus.hasFocus || _titleCtrl.text.trim().isNotEmpty);
+    final suggestions = showSuggestions
+        ? buildTitleSuggestions(
+            transactions: allTx,
+            type: _type,
+            query: _titleCtrl.text,
+          )
+        : const <TitleSuggestion>[];
+    final canSaveTemplate =
+        widget.existing != null && _type != TransactionType.adjustment;
     return Column(
       key: const ValueKey('tx_form'),
       mainAxisSize: MainAxisSize.min,
@@ -237,13 +269,19 @@ class _TransactionFormSheetState extends ConsumerState<_TransactionFormSheet> {
             result: balanceWarning,
             sourceLabel: _source?.label ?? 'esta cuenta',
           ),
-        ],
+        ] else if (_type.needsSource && _source != null && amountCents > 0)
+          ProjectedBalanceLine(
+            source: _source!,
+            amountCents: amountCents,
+            refundedPreviousCents: _refundedPreviousCents(),
+          ),
         const SizedBox(height: 12),
         Row(
           children: [
             Expanded(
               child: TextField(
                 controller: _titleCtrl,
+                focusNode: _titleFocus,
                 textCapitalization: TextCapitalization.sentences,
                 textInputAction: TextInputAction.done,
                 decoration: iceInputDecoration(
@@ -258,6 +296,14 @@ class _TransactionFormSheetState extends ConsumerState<_TransactionFormSheet> {
             TransactionDatePill(date: _occurredAt, onTap: _pickDate),
           ],
         ),
+        if (suggestions.isNotEmpty) ...[
+          const SizedBox(height: 8),
+          TitleSuggestionsStrip(
+            suggestions: suggestions,
+            onSelect: (suggestion) =>
+                _applySuggestion(suggestion, allEndpoints),
+          ),
+        ],
         TransactionEndpointFields(
           type: _type,
           source: _source,
@@ -330,7 +376,38 @@ class _TransactionFormSheetState extends ConsumerState<_TransactionFormSheet> {
             style: AppTypography.bodyMedium.copyWith(color: AppColors.iceCoral),
           ),
         ],
-        const SizedBox(height: 18),
+        if (canSaveTemplate) ...[
+          const SizedBox(height: 12),
+          Center(
+            child: GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              onTap: _saveAsQuickTemplate,
+              child: const Padding(
+                padding: EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(
+                      LucideIcons.zap,
+                      size: 13.5,
+                      color: AppColors.iceBlue,
+                    ),
+                    SizedBox(width: 5),
+                    Text(
+                      'Guardar como acceso rápido',
+                      style: TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w600,
+                        color: AppColors.iceBlue,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ],
+        const SizedBox(height: 14),
         IcePrimaryButton(
           label:
               widget.existing == null ? 'Guardar movimiento' : 'Actualizar',
@@ -437,23 +514,98 @@ class _TransactionFormSheetState extends ConsumerState<_TransactionFormSheet> {
     if (saved && mounted) Navigator.of(context).pop();
   }
 
+  int _refundedPreviousCents() {
+    final e = widget.existing;
+    if (e == null || !e.type.needsSource || _source == null) return 0;
+    final existingSourceKey = e.sourcePocketId != null
+        ? 'pkt:${e.sourcePocketId}'
+        : (e.sourceAccountId != null ? 'acc:${e.sourceAccountId}' : null);
+    return existingSourceKey == _source!.key ? e.amountCents : 0;
+  }
+
+  void _applySuggestion(
+    TitleSuggestion suggestion,
+    List<MoneyEndpoint> allEndpoints,
+  ) {
+    setState(() {
+      _titleCtrl.text = suggestion.title;
+      _titleCtrl.selection = TextSelection.collapsed(
+        offset: suggestion.title.length,
+      );
+      _categoryId = suggestion.categoryId ?? _categoryId;
+      if (_type.needsSource) {
+        _source = MoneyEndpoint.resolveById(
+              options: allEndpoints,
+              accountId: suggestion.sourceAccountId,
+              pocketId: suggestion.sourcePocketId,
+            ) ??
+            _source;
+      }
+      if (_type.needsDestination) {
+        _destination = MoneyEndpoint.resolveById(
+              options: allEndpoints,
+              accountId: suggestion.destinationAccountId,
+              pocketId: suggestion.destinationPocketId,
+            ) ??
+            _destination;
+      }
+      _error = null;
+    });
+    _titleFocus.unfocus();
+  }
+
+  Future<void> _saveAsQuickTemplate() async {
+    final cents = MoneyFormatter.parseToCents(_amountCtrl.text);
+    final title = _titleCtrl.text.trim();
+    if (cents == null || cents <= 0 || title.isEmpty) {
+      return setState(
+        () => _error = 'Completa el concepto y un monto mayor a 0.',
+      );
+    }
+    if ((_type.needsSource && _source == null) ||
+        (_type.needsDestination && _destination == null)) {
+      return setState(() => _error = 'Selecciona cuenta origen y destino.');
+    }
+    final now = DateTime.now();
+    final template = QuickTemplateEntity(
+      id: const Uuid().v4(),
+      title: title,
+      type: _type,
+      amountCents: cents,
+      sourceAccountId: _type.needsSource ? _source?.accountId : null,
+      sourcePocketId: _type.needsSource ? _source?.pocketId : null,
+      destinationAccountId:
+          _type.needsDestination ? _destination?.accountId : null,
+      destinationPocketId:
+          _type.needsDestination ? _destination?.pocketId : null,
+      categoryId: _categoryId,
+      createdAt: now,
+      updatedAt: now,
+    );
+    final saved = await runSafeAction(
+      context,
+      () => ref.read(financesRepositoryProvider).saveQuickTemplate(template),
+      fallbackMessage: 'No se pudo crear el acceso rápido.',
+    );
+    if (!saved || !mounted) return;
+    showIceToast(
+      context,
+      message: 'Acceso rápido creado: $title',
+      icon: LucideIcons.zap,
+      accent: AppColors.iceBlue,
+    );
+  }
+
   BalanceCheckResult? _evaluateBalance() {
     if (!_type.needsSource || _source == null) return null;
     final cents = MoneyFormatter.parseToCents(_amountCtrl.text);
     if (cents == null || cents <= 0) return null;
-    final e = widget.existing;
-    final existingSourceKey = e == null || !e.type.needsSource
-        ? null
-        : (e.sourcePocketId != null
-            ? 'pkt:${e.sourcePocketId}'
-            : (e.sourceAccountId != null ? 'acc:${e.sourceAccountId}' : null));
-    final refunded = existingSourceKey == _source!.key ? e!.amountCents : 0;
     return checkOutgoingBalance(
       amountCents: cents,
       balanceCents: _source!.balanceCents,
       creditLimitCents: _source!.creditLimitCents,
       isCredit: _source!.isCredit,
-      refundedPreviousCents: refunded,
+      refundedPreviousCents: _refundedPreviousCents(),
     );
   }
 
