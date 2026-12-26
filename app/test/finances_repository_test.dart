@@ -442,4 +442,28 @@ void main() {
     expect(after.iconKey, 'coffee');
     expect(after.colorHex, '9BC7E8');
   });
+
+  test('updating adjustment title or note preserves account link and balance',
+      () async {
+    await repo.adjustAccountBalance(
+      accountId: 'mp',
+      targetBalanceCents: 120000,
+    );
+    final original = (await repo.watchTransactions().first).single;
+    expect(original.destinationAccountId, 'mp');
+
+    await repo.updateTransaction(
+      original.copyWith(
+        title: 'Corrección real',
+        notes: 'Faltó registrar depósito',
+        updatedAt: now,
+      ),
+    );
+
+    final updated = (await repo.watchTransactions().first).single;
+    expect(updated.title, 'Corrección real');
+    expect(updated.notes, 'Faltó registrar depósito');
+    expect(updated.destinationAccountId, 'mp');
+    expect((await getAccounts())['mp']!.balanceCents, 120000);
+  });
 }

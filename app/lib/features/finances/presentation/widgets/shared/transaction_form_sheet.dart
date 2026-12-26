@@ -400,21 +400,30 @@ class _TransactionFormSheetState extends ConsumerState<_TransactionFormSheet> {
       if (!proceed || !mounted) return;
     }
     final now = DateTime.now();
+    final existing = widget.existing;
+    final isAdjustment = _type == TransactionType.adjustment;
     final tx = TransactionEntity(
-      id: widget.existing?.id ?? const Uuid().v4(),
+      id: existing?.id ?? const Uuid().v4(),
       type: _type,
       amountCents: cents,
       title: title,
       notes: _notesCtrl.text.trim().isEmpty ? null : _notesCtrl.text.trim(),
-      sourceAccountId: _type.needsSource ? _source?.accountId : null,
-      sourcePocketId: _type.needsSource ? _source?.pocketId : null,
-      destinationAccountId:
-          _type.needsDestination ? _destination?.accountId : null,
-      destinationPocketId:
-          _type.needsDestination ? _destination?.pocketId : null,
+      // Adjustments hide endpoint pickers, so preserve their original target IDs.
+      sourceAccountId: isAdjustment
+          ? existing?.sourceAccountId
+          : (_type.needsSource ? _source?.accountId : null),
+      sourcePocketId: isAdjustment
+          ? existing?.sourcePocketId
+          : (_type.needsSource ? _source?.pocketId : null),
+      destinationAccountId: isAdjustment
+          ? existing?.destinationAccountId
+          : (_type.needsDestination ? _destination?.accountId : null),
+      destinationPocketId: isAdjustment
+          ? existing?.destinationPocketId
+          : (_type.needsDestination ? _destination?.pocketId : null),
       categoryId: _categoryId,
       occurredAt: _occurredAt,
-      createdAt: widget.existing?.createdAt ?? now,
+      createdAt: existing?.createdAt ?? now,
       updatedAt: now,
     );
     final repo = ref.read(financesRepositoryProvider);
