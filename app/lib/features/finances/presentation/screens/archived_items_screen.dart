@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../../core/theme/theme.dart';
 import '../../../../core/widgets/app_header.dart';
 import '../../../../core/widgets/ice_background.dart';
+import '../../../../core/widgets/ice_grouped_list.dart';
 import '../../../../core/widgets/ice_toast.dart';
 import '../../../../core/widgets/money_text.dart';
 import '../../domain/entities/account_entity.dart';
@@ -55,9 +56,9 @@ class ArchivedItemsScreen extends ConsumerWidget {
                 ]
               : [
                   if (archivedAccounts.isNotEmpty) ...[
-                    const _SectionLabel('Cuentas y tarjetas'),
+                    const IceSectionLabel('Cuentas y tarjetas'),
                     const SizedBox(height: 8),
-                    _GlassGroup(
+                    IceGroupedList(
                       children: [
                         for (final account in archivedAccounts)
                           _ArchivedRow(
@@ -79,9 +80,9 @@ class ArchivedItemsScreen extends ConsumerWidget {
                     const SizedBox(height: 18),
                   ],
                   if (archivedPockets.isNotEmpty) ...[
-                    const _SectionLabel('Apartados'),
+                    const IceSectionLabel('Apartados'),
                     const SizedBox(height: 8),
-                    _GlassGroup(
+                    IceGroupedList(
                       children: [
                         for (final pocket in archivedPockets)
                           _ArchivedRow(
@@ -162,60 +163,6 @@ class ArchivedItemsScreen extends ConsumerWidget {
         accent: AppColors.iceCoral,
       );
     }
-  }
-}
-
-class _SectionLabel extends StatelessWidget {
-  final String text;
-  const _SectionLabel(this.text);
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.only(left: 4),
-      child: Text(
-        text,
-        style: AppTypography.labelSmall.copyWith(
-          color: AppColors.iceTextMuted,
-          letterSpacing: 0.5,
-        ),
-      ),
-    );
-  }
-}
-
-class _GlassGroup extends StatelessWidget {
-  final List<Widget> children;
-  const _GlassGroup({required this.children});
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(20),
-        color: Colors.white.withValues(alpha: 0.035),
-        border: Border.all(
-          color: AppColors.frostMist.withValues(alpha: 0.09),
-          width: 0.8,
-        ),
-      ),
-      clipBehavior: Clip.antiAlias,
-      child: Column(
-        children: [
-          for (var i = 0; i < children.length; i++) ...[
-            if (i > 0)
-              Divider(
-                height: 0.6,
-                thickness: 0.6,
-                indent: 60,
-                endIndent: 14,
-                color: AppColors.frostMist.withValues(alpha: 0.08),
-              ),
-            children[i],
-          ],
-        ],
-      ),
-    );
   }
 }
 

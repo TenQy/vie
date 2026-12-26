@@ -1,4 +1,3 @@
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
@@ -22,6 +21,7 @@ import '../shared/category_picker_panel.dart';
 import '../shared/endpoint_picker_panel.dart';
 import '../shared/money_endpoint.dart';
 import '../shared/transaction_form_fields.dart';
+import 'recurring_rule_form_parts.dart';
 
 enum _RulePicker { none, endpoint, category, nextDate, endDate }
 
@@ -214,52 +214,10 @@ class _RecurringRuleFormSheetState
         const SizedBox(height: 12),
         Text('Frecuencia', style: AppTypography.labelSmall),
         const SizedBox(height: 7),
-        SingleChildScrollView(
-          scrollDirection: Axis.horizontal,
-          child: Row(
-            children: [
-              for (final freq in RecurringFrequency.values) ...[
-                GestureDetector(
-                  onTap: () {
-                    HapticFeedback.selectionClick();
-                    setState(() => _frequency = freq);
-                  },
-                  child: AnimatedContainer(
-                    duration: const Duration(milliseconds: 160),
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 11,
-                      vertical: 6.5,
-                    ),
-                    decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(999),
-                      color: _frequency == freq
-                          ? accent.withValues(alpha: 0.22)
-                          : Colors.white.withValues(alpha: 0.035),
-                      border: Border.all(
-                        color: _frequency == freq
-                            ? accent.withValues(alpha: 0.55)
-                            : AppColors.frostMist.withValues(alpha: 0.08),
-                        width: 0.8,
-                      ),
-                    ),
-                    child: Text(
-                      freq.label,
-                      style: AppTypography.labelSmall.copyWith(
-                        fontSize: 11.5,
-                        color: _frequency == freq
-                            ? AppColors.iceTextPrimary
-                            : AppColors.iceTextMuted,
-                        fontWeight: _frequency == freq
-                            ? FontWeight.w600
-                            : FontWeight.w500,
-                      ),
-                    ),
-                  ),
-                ),
-                const SizedBox(width: 7),
-              ],
-            ],
-          ),
+        RecurringFrequencyRow(
+          selected: _frequency,
+          accent: accent,
+          onChanged: (freq) => setState(() => _frequency = freq),
         ),
         const SizedBox(height: 12),
         EndpointPickerField(
@@ -285,7 +243,7 @@ class _RecurringRuleFormSheetState
         Row(
           children: [
             Expanded(
-              child: _DateOptionButton(
+              child: RuleDateOptionButton(
                 label: 'Próximo',
                 value: _shortDate(_nextDueDate),
                 onTap: () {
@@ -296,7 +254,7 @@ class _RecurringRuleFormSheetState
             ),
             const SizedBox(width: 8),
             Expanded(
-              child: _DateOptionButton(
+              child: RuleDateOptionButton(
                 label: 'Fin (opcional)',
                 value: _endDate == null ? 'Sin fin' : _shortDate(_endDate!),
                 onTap: () {
@@ -311,14 +269,14 @@ class _RecurringRuleFormSheetState
           ],
         ),
         const SizedBox(height: 12),
-        _MiniSwitchRow(
+        RuleSwitchRow(
           label: 'Auto-registrar en su fecha',
           value: _autoRegister,
           onChanged: (v) => setState(() => _autoRegister = v),
         ),
         if (widget.existing != null) ...[
           const SizedBox(height: 8),
-          _MiniSwitchRow(
+          RuleSwitchRow(
             label: 'Regla activa',
             value: _isActive,
             onChanged: (v) => setState(() => _isActive = v),
@@ -394,6 +352,19 @@ class _RecurringRuleFormSheetState
     if (_endpoint == null) {
       return setState(() => _error = 'Selecciona la cuenta.');
     }
+    if (_endDate != null) {
+      final due = DateTime(
+        _nextDueDate.year,
+        _nextDueDate.month,
+        _nextDueDate.day,
+      );
+      final end = DateTime(_endDate!.year, _endDate!.month, _endDate!.day);
+      if (end.isBefore(due)) {
+        return setState(
+          () => _error = 'La fecha de fin no puede ser anterior al próximo cobro.',
+        );
+      }
+    }
     final validCategoryId =
         _categoryId != null && allCats.any((c) => c.id == _categoryId)
             ? _categoryId
@@ -432,158 +403,5 @@ class _RecurringRuleFormSheetState
       fallbackMessage: 'No se pudo guardar la regla.',
     );
     if (saved && mounted) Navigator.of(context).pop();
-  }
-}
-
-class _DateOptionButton extends StatelessWidget {
-  final String label;
-  final String value;
-  final VoidCallback onTap;
-  final VoidCallback? onClear;
-
-  const _DateOptionButton({
-    required this.label,
-    required this.value,
-    required this.onTap,
-    this.onClear,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: onTap,
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(14),
-          color: Colors.white.withValues(alpha: 0.04),
-          border: Border.all(
-            color: AppColors.frostMist.withValues(alpha: 0.10),
-            width: 0.8,
-          ),
-        ),
-        child: Row(
-          children: [
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    label,
-                    style: AppTypography.labelSmall.copyWith(
-                      fontSize: 10,
-                      color: AppColors.iceTextMuted,
-                    ),
-                  ),
-                  const SizedBox(height: 2),
-                  Text(
-                    value,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: AppTypography.bodyMedium.copyWith(
-                      fontSize: 12.5,
-                      color: AppColors.iceTextPrimary,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            if (onClear != null)
-              GestureDetector(
-                onTap: onClear,
-                child: const Icon(
-                  LucideIcons.x,
-                  size: 14,
-                  color: AppColors.iceTextMuted,
-                ),
-              ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class _MiniSwitchRow extends StatelessWidget {
-  final String label;
-  final bool value;
-  final ValueChanged<bool> onChanged;
-
-  const _MiniSwitchRow({
-    required this.label,
-    required this.value,
-    required this.onChanged,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return GestureDetector(
-      behavior: HitTestBehavior.opaque,
-      onTap: () {
-        HapticFeedback.selectionClick();
-        onChanged(!value);
-      },
-      child: Row(
-        children: [
-          Expanded(
-            child: Text(
-              label,
-              style: AppTypography.bodyMedium.copyWith(
-                fontSize: 13.5,
-                color: AppColors.iceTextSoft,
-              ),
-            ),
-          ),
-          SizedBox(
-            width: 40,
-            height: 23,
-            child: Stack(
-              children: [
-                Container(
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(999),
-                    color: Colors.white.withValues(alpha: 0.08),
-                    border: Border.all(
-                      color: AppColors.frostMist.withValues(alpha: 0.14),
-                      width: 0.7,
-                    ),
-                  ),
-                ),
-                AnimatedOpacity(
-                  opacity: value ? 1.0 : 0.0,
-                  duration: const Duration(milliseconds: 200),
-                  child: Container(
-                    decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(999),
-                      gradient: const LinearGradient(
-                        colors: [AppColors.iceLight, AppColors.iceDeep],
-                      ),
-                    ),
-                  ),
-                ),
-                Padding(
-                  padding: const EdgeInsets.all(2.5),
-                  child: AnimatedAlign(
-                    duration: const Duration(milliseconds: 200),
-                    curve: Curves.easeOutCubic,
-                    alignment:
-                        value ? Alignment.centerRight : Alignment.centerLeft,
-                    child: Container(
-                      width: 18,
-                      height: 18,
-                      decoration: const BoxDecoration(
-                        shape: BoxShape.circle,
-                        color: Colors.white,
-                      ),
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ],
-      ),
-    );
   }
 }

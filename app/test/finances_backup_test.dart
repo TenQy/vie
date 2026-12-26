@@ -197,4 +197,36 @@ void main() {
     final accounts = await repo.watchAccounts().first;
     expect(accounts.single.id, 'keep_me');
   });
+
+  test('rejects backup containing dangling foreign key references', () async {
+    const dangling = '''
+    {
+      "app": "vie",
+      "module": "finances",
+      "backupVersion": 1,
+      "categories": [],
+      "accounts": [],
+      "pockets": [],
+      "transactions": [
+        {
+          "id": "tx_orphan",
+          "type": "expense",
+          "amountCents": 1000,
+          "title": "Sin cuenta",
+          "sourceAccountId": "missing_acc",
+          "occurredAt": "2026-12-25T10:00:00.000",
+          "createdAt": "2026-12-25T10:00:00.000",
+          "updatedAt": "2026-12-25T10:00:00.000"
+        }
+      ],
+      "quickTemplates": [],
+      "recurringRules": []
+    }
+    ''';
+
+    await expectLater(
+      repo.importBackupJson(dangling),
+      throwsA(isA<InvalidBackupException>()),
+    );
+  });
 }

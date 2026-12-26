@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../../core/theme/theme.dart';
 import '../../../../core/widgets/app_header.dart';
 import '../../../../core/widgets/ice_background.dart';
+import '../../../../core/widgets/ice_grouped_list.dart';
 import '../../domain/entities/category_entity.dart';
 import '../controllers/finances_providers.dart';
 import '../utils/finances_visuals.dart';
@@ -64,38 +65,18 @@ class _CategoriesScreenState extends ConsumerState<CategoriesScreen> {
               onChanged: (next) => setState(() => _tab = next),
             ),
             const SizedBox(height: 16),
-            Container(
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(20),
-                color: Colors.white.withValues(alpha: 0.035),
-                border: Border.all(
-                  color: AppColors.frostMist.withValues(alpha: 0.09),
-                  width: 0.8,
-                ),
-              ),
-              clipBehavior: Clip.antiAlias,
-              child: Column(
-                children: [
-                  for (var i = 0; i < items.length; i++) ...[
-                    if (i > 0)
-                      Divider(
-                        height: 0.6,
-                        thickness: 0.6,
-                        indent: 60,
-                        endIndent: 14,
-                        color: AppColors.frostMist.withValues(alpha: 0.08),
-                      ),
-                    _CategoryRow(
-                      category: items[i],
-                      onTap: () => showCategoryFormSheet(
-                        context,
-                        initialType: _tab,
-                        existing: items[i],
-                      ),
+            IceGroupedList(
+              children: [
+                for (final category in items)
+                  _CategoryRow(
+                    category: category,
+                    onTap: () => showCategoryFormSheet(
+                      context,
+                      initialType: _tab,
+                      existing: category,
                     ),
-                  ],
-                ],
-              ),
+                  ),
+              ],
             ),
             const SizedBox(height: 14),
             Text(

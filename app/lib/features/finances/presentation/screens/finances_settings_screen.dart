@@ -5,6 +5,7 @@ import '../../../../core/theme/theme.dart';
 import '../../../../core/utils/money_formatter.dart';
 import '../../../../core/widgets/app_header.dart';
 import '../../../../core/widgets/ice_background.dart';
+import '../../../../core/widgets/ice_grouped_list.dart';
 import '../../domain/entities/category_entity.dart';
 import '../controllers/finances_providers.dart';
 import '../widgets/settings/backup_actions_helper.dart';
@@ -60,7 +61,7 @@ class FinancesSettingsScreen extends ConsumerWidget {
         body: ListView(
           padding: EdgeInsets.fromLTRB(16, topPadding + 10, 16, 40),
           children: [
-            const _SectionHeader('Fijos y recurrentes'),
+            const IceSectionLabel('Fijos y recurrentes'),
             const SizedBox(height: 8),
             _SettingsRow(
               icon: LucideIcons.repeat,
@@ -90,7 +91,7 @@ class FinancesSettingsScreen extends ConsumerWidget {
               ),
             ),
             const SizedBox(height: 22),
-            const _SectionHeader('Organización'),
+            const IceSectionLabel('Organización'),
             const SizedBox(height: 8),
             _SettingsRow(
               icon: LucideIcons.tags,
@@ -121,7 +122,7 @@ class FinancesSettingsScreen extends ConsumerWidget {
               ),
             ],
             const SizedBox(height: 22),
-            const _SectionHeader('Respaldo local'),
+            const IceSectionLabel('Respaldo local'),
             const SizedBox(height: 8),
             _SettingsRow(
               icon: LucideIcons.upload,
@@ -151,25 +152,6 @@ class FinancesSettingsScreen extends ConsumerWidget {
       if (pockets > 0) '$pockets ${pockets == 1 ? 'apartado' : 'apartados'}',
     ];
     return parts.join(' · ');
-  }
-}
-
-class _SectionHeader extends StatelessWidget {
-  final String text;
-  const _SectionHeader(this.text);
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.only(left: 4),
-      child: Text(
-        text,
-        style: AppTypography.labelSmall.copyWith(
-          color: AppColors.iceTextMuted,
-          letterSpacing: 0.6,
-        ),
-      ),
-    );
   }
 }
 

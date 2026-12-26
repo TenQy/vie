@@ -3,6 +3,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 import '../../../../../core/theme/theme.dart';
 import '../../../../../core/utils/date_helpers.dart';
+import '../../../../../core/widgets/ice_grouped_list.dart';
 import '../../../../../core/widgets/money_text.dart';
 import '../../../domain/entities/account_entity.dart';
 import '../../../domain/entities/category_entity.dart';
@@ -36,45 +37,23 @@ class RecurringRuleGroup extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return AnimatedOpacity(
-      duration: const Duration(milliseconds: 160),
-      opacity: dimmed ? 0.56 : 1.0,
-      child: Container(
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(20),
-          color: Colors.white.withValues(alpha: 0.035),
-          border: Border.all(
-            color: AppColors.frostMist.withValues(alpha: 0.09),
-            width: 0.8,
+    return IceGroupedList(
+      dividerIndent: 62,
+      dimmed: dimmed,
+      children: [
+        for (final rule in rules)
+          _RecurringRuleRow(
+            rule: rule,
+            accounts: accounts,
+            pockets: pockets,
+            categories: categories,
+            accent: accent,
+            onTap: () => onTap(rule),
+            onExecuteEarly: onExecuteEarly != null && rule.isActive
+                ? () => onExecuteEarly!(rule)
+                : null,
           ),
-        ),
-        clipBehavior: Clip.antiAlias,
-        child: Column(
-          children: [
-            for (var i = 0; i < rules.length; i++) ...[
-              if (i > 0)
-                Divider(
-                  height: 0.6,
-                  thickness: 0.6,
-                  indent: 62,
-                  endIndent: 14,
-                  color: AppColors.frostMist.withValues(alpha: 0.08),
-                ),
-              _RecurringRuleRow(
-                rule: rules[i],
-                accounts: accounts,
-                pockets: pockets,
-                categories: categories,
-                accent: accent,
-                onTap: () => onTap(rules[i]),
-                onExecuteEarly: onExecuteEarly != null && rules[i].isActive
-                    ? () => onExecuteEarly!(rules[i])
-                    : null,
-              ),
-            ],
-          ],
-        ),
-      ),
+      ],
     );
   }
 }

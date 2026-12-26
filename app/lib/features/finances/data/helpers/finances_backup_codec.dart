@@ -103,6 +103,15 @@ abstract final class FinancesBackupCodec {
           .map(_recurringFromJson)
           .toList();
 
+      _validateReferences(
+        categories: categories,
+        accounts: accounts,
+        pockets: pockets,
+        transactions: transactions,
+        templates: templates,
+        recurringRules: recurringRules,
+      );
+
       return DecodedFinancesBackup(
         summary: FinancesBackupSummary(
           backupVersion: version,
@@ -167,6 +176,55 @@ abstract final class FinancesBackupCodec {
         await db.into(db.financeRecurringRules).insert(r.toCompanion());
       }
     });
+  }
+
+  static void _validateReferences({
+    required List<CategoryEntity> categories,
+    required List<AccountEntity> accounts,
+    required List<PocketEntity> pockets,
+    required List<TransactionEntity> transactions,
+    required List<QuickTemplateEntity> templates,
+    required List<RecurringRuleEntity> recurringRules,
+  }) {
+    final categoryIds = categories.map((c) => c.id).toSet();
+    final accountIds = accounts.map((a) => a.id).toSet();
+    final pocketIds = pockets.map((p) => p.id).toSet();
+
+    void ensure(String? id, Set<String> valid, String kind) {
+      if (id != null && !valid.contains(id)) {
+        throw InvalidBackupException(
+          'El respaldo tiene una referencia inválida ($kind).',
+        );
+      }
+    }
+
+    for (final a in accounts) {
+      ensure(a.parentAccountId, accountIds, 'cuenta padre');
+    }
+    for (final p in pockets) {
+      ensure(p.accountId, accountIds, 'cuenta de apartado');
+    }
+    for (final t in transactions) {
+      ensure(t.sourceAccountId, accountIds, 'origen');
+      ensure(t.destinationAccountId, accountIds, 'destino');
+      ensure(t.sourcePocketId, pocketIds, 'apartado origen');
+      ensure(t.destinationPocketId, pocketIds, 'apartado destino');
+      ensure(t.categoryId, categoryIds, 'categoría');
+    }
+    for (final tpl in templates) {
+      ensure(tpl.sourceAccountId, accountIds, 'acceso rápido');
+      ensure(tpl.destinationAccountId, accountIds, 'acceso rápido');
+      ensure(tpl.sourcePocketId, pocketIds, 'acceso rápido');
+      ensure(tpl.destinationPocketId, pocketIds, 'acceso rápido');
+      ensure(tpl.categoryId, categoryIds, 'categoría');
+    }
+    for (final r in recurringRules) {
+      ensure(r.sourceAccountId, accountIds, 'regla recurrente');
+      ensure(r.destinationAccountId, accountIds, 'regla recurrente');
+      ensure(r.sourcePocketId, pocketIds, 'regla recurrente');
+      ensure(r.destinationPocketId, pocketIds, 'regla recurrente');
+      ensure(r.categoryId, categoryIds, 'categoría');
+    }
   }
 
   static List<Map<String, dynamic>> _readList(Object? raw) {

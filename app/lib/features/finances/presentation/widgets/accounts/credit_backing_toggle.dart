@@ -1,6 +1,7 @@
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 import '../../../../../core/theme/theme.dart';
+import '../../../../../core/widgets/ice_toggle_switch.dart';
 
 /// Frosted toggle card for marking a pocket as credit card debt backing.
 class CreditBackingCard extends StatelessWidget {
@@ -92,78 +93,9 @@ class CreditBackingCard extends StatelessWidget {
               ),
             ),
             const SizedBox(width: 10),
-            _IceToggleSwitch(value: value),
+            IceToggleSwitch(value: value),
           ],
         ),
-      ),
-    );
-  }
-}
-
-class _IceToggleSwitch extends StatelessWidget {
-  final bool value;
-  const _IceToggleSwitch({required this.value});
-
-  @override
-  Widget build(BuildContext context) {
-    return SizedBox(
-      width: 44,
-      height: 25,
-      child: Stack(
-        children: [
-          Container(
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(999),
-              color: Colors.white.withValues(alpha: 0.08),
-              border: Border.all(
-                color: AppColors.frostMist.withValues(alpha: 0.14),
-                width: 0.7,
-              ),
-            ),
-          ),
-          AnimatedOpacity(
-            opacity: value ? 1.0 : 0.0,
-            duration: const Duration(milliseconds: 220),
-            curve: Curves.easeOutCubic,
-            child: Container(
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(999),
-                gradient: const LinearGradient(
-                  colors: [AppColors.iceLight, AppColors.iceDeep],
-                ),
-                border: Border.all(
-                  color: Colors.white.withValues(alpha: 0.4),
-                  width: 0.7,
-                ),
-              ),
-            ),
-          ),
-          Padding(
-            padding: const EdgeInsets.all(3),
-            child: AnimatedAlign(
-              duration: const Duration(milliseconds: 220),
-              curve: Curves.easeOutCubic,
-              alignment: value ? Alignment.centerRight : Alignment.centerLeft,
-              child: Container(
-                width: 19,
-                height: 19,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  color: Colors.white,
-                  boxShadow: [
-                    BoxShadow(
-                      color: value
-                          ? AppColors.iceInk.withValues(alpha: 0.22)
-                          : Colors.black.withValues(alpha: 0.18),
-                      blurRadius: 4,
-                      offset: const Offset(0, 1),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          ),
-        ],
       ),
     );
   }
