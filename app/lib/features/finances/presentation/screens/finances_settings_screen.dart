@@ -1,17 +1,17 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
-import '../../../../core/theme/theme.dart';
-import '../../../../core/utils/money_formatter.dart';
-import '../../../../core/widgets/app_header.dart';
-import '../../../../core/widgets/ice_background.dart';
-import '../../../../core/widgets/ice_grouped_list.dart';
-import '../../domain/entities/category_entity.dart';
-import '../controllers/finances_providers.dart';
-import '../widgets/settings/backup_actions_helper.dart';
-import 'archived_items_screen.dart';
-import 'categories_screen.dart';
-import 'recurring_rules_screen.dart';
+import 'package:vie/core/theme/theme.dart';
+import 'package:vie/core/utils/money_formatter.dart';
+import 'package:vie/core/widgets/app_header.dart';
+import 'package:vie/core/widgets/ice_background.dart';
+import 'package:vie/core/widgets/ice_grouped_list.dart';
+import 'package:vie/features/finances/domain/entities/category_entity.dart';
+import 'package:vie/features/finances/presentation/controllers/finances_providers.dart';
+import 'package:vie/features/finances/presentation/widgets/settings/backup_actions_helper.dart';
+import 'package:vie/features/finances/presentation/screens/archived_items_screen.dart';
+import 'package:vie/features/finances/presentation/screens/categories_screen.dart';
+import 'package:vie/features/finances/presentation/screens/recurring_rules_screen.dart';
 
 /// Hub screen for real, working Finances automation & configuration.
 class FinancesSettingsScreen extends ConsumerWidget {

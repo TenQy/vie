@@ -1,7 +1,7 @@
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
-import '../../../../../core/theme/theme.dart';
-import '../../../../../core/widgets/ice_toggle_switch.dart';
+import 'package:vie/core/theme/theme.dart';
+import 'package:vie/core/widgets/ice_toggle_switch.dart';
 
 /// Frosted toggle card for marking a pocket as credit card debt backing.
 class CreditBackingCard extends StatelessWidget {

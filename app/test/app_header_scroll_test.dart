@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:app/core/widgets/app_header.dart';
+import 'package:vie/core/widgets/app_header.dart';
 
 void main() {
   testWidgets('IceScrollHeaderScaffold shows non-zero BackdropFilter on scroll',

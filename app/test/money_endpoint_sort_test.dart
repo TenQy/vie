@@ -1,5 +1,5 @@
-import 'package:app/features/finances/domain/entities/transaction_entity.dart';
-import 'package:app/features/finances/presentation/widgets/shared/money_endpoint.dart';
+import 'package:vie/features/finances/domain/entities/transaction_entity.dart';
+import 'package:vie/features/finances/presentation/widgets/shared/money_endpoint.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

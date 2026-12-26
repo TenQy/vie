@@ -1,7 +1,8 @@
+import 'package:flutter/foundation.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
-import '../theme/theme.dart';
-import 'ice_toast.dart';
+import 'package:vie/core/theme/theme.dart';
+import 'package:vie/core/widgets/ice_toast.dart';
 
 /// Runs an async persistence action and shows a frosted error toast on failure.
 /// Returns `true` when [action] completed successfully.
@@ -13,7 +14,10 @@ Future<bool> runSafeAction(
   try {
     await action();
     return true;
-  } catch (error) {
+  } catch (error, stackTrace) {
+    if (kDebugMode) {
+      debugPrint('runSafeAction failed: $error\n$stackTrace');
+    }
     if (context.mounted) {
       showIceToast(
         context,

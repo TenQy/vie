@@ -1,21 +1,21 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
-import '../../../../core/theme/theme.dart';
-import '../../../../core/widgets/app_header.dart';
-import '../../../../core/widgets/ice_background.dart';
-import '../../domain/entities/account_entity.dart';
-import '../../domain/entities/transaction_entity.dart';
-import '../controllers/finances_providers.dart';
-import '../utils/finances_visuals.dart';
-import '../widgets/accounts/account_detail_actions.dart';
-import '../widgets/accounts/account_detail_hero.dart';
-import '../widgets/accounts/account_detail_sections.dart';
-import '../widgets/accounts/account_detail_tabs.dart';
-import '../widgets/accounts/account_form_sheet.dart';
-import '../widgets/accounts/adjust_balance_sheet.dart';
-import '../widgets/accounts/card_form_sheet.dart';
-import '../widgets/shared/transaction_form_sheet.dart';
+import 'package:vie/core/theme/theme.dart';
+import 'package:vie/core/widgets/app_header.dart';
+import 'package:vie/core/widgets/ice_background.dart';
+import 'package:vie/features/finances/domain/entities/account_entity.dart';
+import 'package:vie/features/finances/domain/entities/transaction_entity.dart';
+import 'package:vie/features/finances/presentation/controllers/finances_providers.dart';
+import 'package:vie/features/finances/presentation/utils/finances_visuals.dart';
+import 'package:vie/features/finances/presentation/widgets/accounts/account_detail_actions.dart';
+import 'package:vie/features/finances/presentation/widgets/accounts/account_detail_hero.dart';
+import 'package:vie/features/finances/presentation/widgets/accounts/account_detail_sections.dart';
+import 'package:vie/features/finances/presentation/widgets/accounts/account_detail_tabs.dart';
+import 'package:vie/features/finances/presentation/widgets/accounts/account_form_sheet.dart';
+import 'package:vie/features/finances/presentation/widgets/accounts/adjust_balance_sheet.dart';
+import 'package:vie/features/finances/presentation/widgets/accounts/card_form_sheet.dart';
+import 'package:vie/features/finances/presentation/widgets/shared/transaction_form_sheet.dart';
 
 class AccountDetailScreen extends ConsumerWidget {
   final String accountId;

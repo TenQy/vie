@@ -1,5 +1,5 @@
 import 'package:material_ui/material_ui.dart';
-import '../../../../../core/utils/date_helpers.dart';
+import 'package:vie/core/utils/date_helpers.dart';
 
 class RoutineDetailsForm extends StatelessWidget {
   final TextEditingController nameController;

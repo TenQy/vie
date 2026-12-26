@@ -1,8 +1,8 @@
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
-import '../../../../../core/theme/theme.dart';
-import '../../../../../core/widgets/ice_panel_header.dart';
-import '../../utils/finances_visuals.dart';
+import 'package:vie/core/theme/theme.dart';
+import 'package:vie/core/widgets/ice_panel_header.dart';
+import 'package:vie/features/finances/presentation/utils/finances_visuals.dart';
 
 /// In-sheet categorized pocket icon picker mirroring [ColorPalettePanel].
 class PocketIconPalettePanel extends StatelessWidget {

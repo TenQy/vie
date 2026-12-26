@@ -2,8 +2,8 @@ import 'dart:ui';
 import 'package:flutter/services.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
-import '../theme/app_colors.dart';
-import 'ice_nav_chrome.dart';
+import 'package:vie/core/theme/app_colors.dart';
+import 'package:vie/core/widgets/ice_nav_chrome.dart';
 
 class AppNavItem {
   final IconData icon;

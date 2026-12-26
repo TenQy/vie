@@ -2,9 +2,9 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:uuid/uuid.dart';
-import '../../../../../core/theme/theme.dart';
-import '../../../../../core/widgets/number_counter.dart';
-import '../../../domain/entities/exercise_entity.dart';
+import 'package:vie/core/theme/theme.dart';
+import 'package:vie/core/widgets/number_counter.dart';
+import 'package:vie/features/exercise/domain/entities/exercise_entity.dart';
 
 class AddExerciseSheet extends StatefulWidget {
   final ExerciseEntity? initialExercise;

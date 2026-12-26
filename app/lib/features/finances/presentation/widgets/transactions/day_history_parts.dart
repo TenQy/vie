@@ -1,8 +1,8 @@
 import 'package:material_ui/material_ui.dart';
-import '../../../../../core/theme/theme.dart';
-import '../../../../../core/utils/date_helpers.dart';
-import '../../../../../core/widgets/money_text.dart';
-import '../../../domain/entities/transaction_entity.dart';
+import 'package:vie/core/theme/theme.dart';
+import 'package:vie/core/utils/date_helpers.dart';
+import 'package:vie/core/widgets/money_text.dart';
+import 'package:vie/features/finances/domain/entities/transaction_entity.dart';
 
 /// Horizontal scrollable date chip strip synced to [DayHistoryScreen]'s PageView.
 class DayHistoryStrip extends StatelessWidget {

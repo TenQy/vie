@@ -1,6 +1,6 @@
 import 'dart:ui';
 import 'package:material_ui/material_ui.dart';
-import '../theme/theme.dart';
+import 'package:vie/core/theme/theme.dart';
 
 class AppHeader extends StatelessWidget implements PreferredSizeWidget {
   final String title;

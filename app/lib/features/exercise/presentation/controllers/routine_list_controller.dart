@@ -1,9 +1,9 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:uuid/uuid.dart';
-import '../../domain/entities/exercise_entity.dart';
-import '../../domain/entities/routine_entity.dart';
-import '../../domain/repositories/workout_repository.dart';
-import '../providers/workout_repository_provider.dart';
+import 'package:vie/features/exercise/domain/entities/exercise_entity.dart';
+import 'package:vie/features/exercise/domain/entities/routine_entity.dart';
+import 'package:vie/features/exercise/domain/repositories/workout_repository.dart';
+import 'package:vie/features/exercise/presentation/providers/workout_repository_provider.dart';
 
 final routinesStreamProvider = StreamProvider<List<RoutineEntity>>((ref) {
   final repo = ref.watch(workoutRepositoryProvider);

@@ -1,9 +1,9 @@
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
-import '../../../../../core/theme/theme.dart';
-import '../../../../../core/widgets/money_text.dart';
-import '../../../domain/entities/finances_summary_entity.dart';
-import '../accounts/account_glass_surface.dart';
+import 'package:vie/core/theme/theme.dart';
+import 'package:vie/core/widgets/money_text.dart';
+import 'package:vie/features/finances/domain/entities/finances_summary_entity.dart';
+import 'package:vie/features/finances/presentation/widgets/accounts/account_glass_surface.dart';
 
 /// Frosted credit-backing status card comparing reserved pockets against TDC debt.
 class CreditCoverageCard extends StatelessWidget {

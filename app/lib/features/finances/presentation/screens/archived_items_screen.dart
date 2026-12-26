@@ -2,17 +2,17 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
-import '../../../../core/theme/theme.dart';
-import '../../../../core/widgets/app_header.dart';
-import '../../../../core/widgets/ice_background.dart';
-import '../../../../core/widgets/ice_grouped_list.dart';
-import '../../../../core/widgets/ice_toast.dart';
-import '../../../../core/widgets/money_text.dart';
-import '../../domain/entities/account_entity.dart';
-import '../../domain/entities/pocket_entity.dart';
-import '../controllers/finances_providers.dart';
-import '../providers/finances_repository_provider.dart';
-import '../utils/finances_visuals.dart';
+import 'package:vie/core/theme/theme.dart';
+import 'package:vie/core/widgets/app_header.dart';
+import 'package:vie/core/widgets/ice_background.dart';
+import 'package:vie/core/widgets/ice_grouped_list.dart';
+import 'package:vie/core/widgets/ice_toast.dart';
+import 'package:vie/core/widgets/money_text.dart';
+import 'package:vie/features/finances/domain/entities/account_entity.dart';
+import 'package:vie/features/finances/domain/entities/pocket_entity.dart';
+import 'package:vie/features/finances/presentation/controllers/finances_providers.dart';
+import 'package:vie/features/finances/presentation/providers/finances_repository_provider.dart';
+import 'package:vie/features/finances/presentation/utils/finances_visuals.dart';
 
 /// Displays archived accounts/cards and pockets with 1-tap restore.
 class ArchivedItemsScreen extends ConsumerWidget {

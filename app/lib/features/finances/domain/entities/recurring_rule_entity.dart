@@ -1,4 +1,4 @@
-import 'transaction_entity.dart';
+import 'package:vie/features/finances/domain/entities/transaction_entity.dart';
 
 enum RecurringFrequency {
   weekly('weekly', 'Semanal'),

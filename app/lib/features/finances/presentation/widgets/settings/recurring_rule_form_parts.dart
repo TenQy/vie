@@ -1,9 +1,9 @@
 import 'package:flutter/services.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
-import '../../../../../core/theme/theme.dart';
-import '../../../../../core/widgets/ice_toggle_switch.dart';
-import '../../../domain/entities/recurring_rule_entity.dart';
+import 'package:vie/core/theme/theme.dart';
+import 'package:vie/core/widgets/ice_toggle_switch.dart';
+import 'package:vie/features/finances/domain/entities/recurring_rule_entity.dart';
 
 /// Horizontal frequency pill selector for recurring rules.
 class RecurringFrequencyRow extends StatelessWidget {

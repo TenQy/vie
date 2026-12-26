@@ -1,10 +1,10 @@
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
-import '../../../../../core/theme/theme.dart';
-import '../../../../../core/utils/date_helpers.dart';
-import '../../../../../core/utils/money_formatter.dart';
-import '../../../../../core/utils/money_input_formatter.dart';
-import '../../../domain/entities/balance_check.dart';
+import 'package:vie/core/theme/theme.dart';
+import 'package:vie/core/utils/date_helpers.dart';
+import 'package:vie/core/utils/money_formatter.dart';
+import 'package:vie/core/utils/money_input_formatter.dart';
+import 'package:vie/features/finances/domain/entities/balance_check.dart';
 
 /// Large centered frosted amount input tinted by the transaction type's accent.
 class HeroAmountField extends StatelessWidget {

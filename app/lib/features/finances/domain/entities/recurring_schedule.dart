@@ -1,4 +1,4 @@
-import 'recurring_rule_entity.dart';
+import 'package:vie/features/finances/domain/entities/recurring_rule_entity.dart';
 
 /// Pure date-math helper for advancing recurring schedules without calendar drift.
 abstract final class RecurringSchedule {

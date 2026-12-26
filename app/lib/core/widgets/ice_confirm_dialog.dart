@@ -2,7 +2,7 @@ import 'dart:ui';
 import 'package:flutter/services.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
-import '../theme/theme.dart';
+import 'package:vie/core/theme/theme.dart';
 
 /// Frosted-ice confirmation dialog replacing Material's default AlertDialog.
 Future<bool> showIceConfirmDialog(

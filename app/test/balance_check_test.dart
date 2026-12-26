@@ -1,4 +1,4 @@
-import 'package:app/features/finances/domain/entities/balance_check.dart';
+import 'package:vie/features/finances/domain/entities/balance_check.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

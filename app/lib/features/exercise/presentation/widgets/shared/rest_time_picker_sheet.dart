@@ -2,8 +2,8 @@ import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
-import '../../../../../core/theme/theme.dart';
-import '../../../../../core/utils/date_helpers.dart';
+import 'package:vie/core/theme/theme.dart';
+import 'package:vie/core/utils/date_helpers.dart';
 
 class RestTimePickerSheet extends StatefulWidget {
   final int currentSeconds;

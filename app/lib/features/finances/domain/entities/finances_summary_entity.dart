@@ -1,6 +1,6 @@
-import 'account_entity.dart';
-import 'pocket_entity.dart';
-import 'transaction_entity.dart';
+import 'package:vie/features/finances/domain/entities/account_entity.dart';
+import 'package:vie/features/finances/domain/entities/pocket_entity.dart';
+import 'package:vie/features/finances/domain/entities/transaction_entity.dart';
 
 class FinancesSummaryEntity {
   /// Liquid balance across cash, debit, and prepaid accounts (excludes pockets).

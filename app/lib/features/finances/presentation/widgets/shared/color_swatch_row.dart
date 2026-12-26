@@ -1,9 +1,9 @@
 import 'package:flutter/services.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
-import '../../../../../core/theme/theme.dart';
-import '../../../../../core/widgets/ice_more_trigger.dart';
-import '../../utils/finances_visuals.dart';
+import 'package:vie/core/theme/theme.dart';
+import 'package:vie/core/widgets/ice_more_trigger.dart';
+import 'package:vie/features/finances/presentation/utils/finances_visuals.dart';
 
 /// Compact color row: 5 base swatches, up to 2 recent custom picks, and a "Más" trigger.
 class ColorSwatchRow extends StatelessWidget {

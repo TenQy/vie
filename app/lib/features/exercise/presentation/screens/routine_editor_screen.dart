@@ -2,13 +2,13 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:uuid/uuid.dart';
-import '../../../../core/theme/theme.dart';
-import '../../../../core/widgets/app_header.dart';
-import '../../domain/entities/exercise_entity.dart';
-import '../../domain/entities/routine_entity.dart';
-import '../controllers/routine_list_controller.dart';
-import '../widgets/home/exercise_card.dart';
-import '../widgets/routine_editor/routine_editor.dart';
+import 'package:vie/core/theme/theme.dart';
+import 'package:vie/core/widgets/app_header.dart';
+import 'package:vie/features/exercise/domain/entities/exercise_entity.dart';
+import 'package:vie/features/exercise/domain/entities/routine_entity.dart';
+import 'package:vie/features/exercise/presentation/controllers/routine_list_controller.dart';
+import 'package:vie/features/exercise/presentation/widgets/home/exercise_card.dart';
+import 'package:vie/features/exercise/presentation/widgets/routine_editor/routine_editor.dart';
 
 class RoutineEditorScreen extends ConsumerStatefulWidget {
   final RoutineEntity? initialRoutine;

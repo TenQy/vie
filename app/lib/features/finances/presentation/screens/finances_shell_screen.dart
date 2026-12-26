@@ -1,13 +1,13 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
-import '../../../../core/widgets/app_bottom_nav_bar.dart';
-import '../../../../core/widgets/ice_background.dart';
-import '../controllers/finances_providers.dart';
-import '../widgets/shared/transaction_form_sheet.dart';
-import 'accounts_screen.dart';
-import 'finances_home_screen.dart';
-import 'transactions_screen.dart';
+import 'package:vie/core/widgets/app_bottom_nav_bar.dart';
+import 'package:vie/core/widgets/ice_background.dart';
+import 'package:vie/features/finances/presentation/controllers/finances_providers.dart';
+import 'package:vie/features/finances/presentation/widgets/shared/transaction_form_sheet.dart';
+import 'package:vie/features/finances/presentation/screens/accounts_screen.dart';
+import 'package:vie/features/finances/presentation/screens/finances_home_screen.dart';
+import 'package:vie/features/finances/presentation/screens/transactions_screen.dart';
 
 class FinancesShellScreen extends ConsumerStatefulWidget {
   const FinancesShellScreen({super.key});

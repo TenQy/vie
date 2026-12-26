@@ -1,9 +1,9 @@
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
-import '../../../../../core/theme/theme.dart';
-import '../../../../../core/widgets/ice_panel_header.dart';
-import '../../../domain/entities/category_entity.dart';
-import '../../utils/finances_visuals.dart';
+import 'package:vie/core/theme/theme.dart';
+import 'package:vie/core/widgets/ice_panel_header.dart';
+import 'package:vie/features/finances/domain/entities/category_entity.dart';
+import 'package:vie/features/finances/presentation/utils/finances_visuals.dart';
 
 /// In-sheet 3-column frosted category picker panel.
 class CategoryPickerPanel extends StatelessWidget {

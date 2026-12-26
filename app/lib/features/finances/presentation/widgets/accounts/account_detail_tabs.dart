@@ -1,11 +1,11 @@
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
-import '../../../../../core/theme/theme.dart';
-import '../../../domain/entities/account_entity.dart';
-import '../../../domain/entities/category_entity.dart';
-import '../../../domain/entities/pocket_entity.dart';
-import '../../../domain/entities/transaction_entity.dart';
-import '../shared/grouped_transactions_list.dart';
+import 'package:vie/core/theme/theme.dart';
+import 'package:vie/features/finances/domain/entities/account_entity.dart';
+import 'package:vie/features/finances/domain/entities/category_entity.dart';
+import 'package:vie/features/finances/domain/entities/pocket_entity.dart';
+import 'package:vie/features/finances/domain/entities/transaction_entity.dart';
+import 'package:vie/features/finances/presentation/widgets/shared/grouped_transactions_list.dart';
 
 /// Frosted segmented pill switcher synced smoothly to a 2-tab [TabController].
 class AccountDetailSectionBar extends StatelessWidget {

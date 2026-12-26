@@ -1,7 +1,7 @@
 import 'dart:math' as math;
 import 'package:material_ui/material_ui.dart';
-import '../../../../../core/theme/theme.dart';
-import '../../../../../core/utils/date_helpers.dart';
+import 'package:vie/core/theme/theme.dart';
+import 'package:vie/core/utils/date_helpers.dart';
 
 class GlowingTimerRing extends StatefulWidget {
   final int remainingSeconds;

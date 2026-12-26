@@ -1,8 +1,8 @@
 import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:app/features/exercise/presentation/controllers/rest_timer_controller.dart';
-import 'package:app/features/exercise/presentation/widgets/widgets.dart';
+import 'package:vie/features/exercise/presentation/controllers/rest_timer_controller.dart';
+import 'package:vie/features/exercise/presentation/widgets/widgets.dart';
 
 void main() {
   group('RestTimePickerSheet', () {

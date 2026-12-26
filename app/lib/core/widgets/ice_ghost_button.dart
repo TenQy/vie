@@ -1,6 +1,6 @@
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
-import '../theme/theme.dart';
+import 'package:vie/core/theme/theme.dart';
 
 /// Borderless etched-frost action button blending a soft halo with minimal text.
 class IceGhostButton extends StatefulWidget {

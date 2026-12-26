@@ -1,12 +1,12 @@
-import 'package:app/core/database/app_database.dart';
-import 'package:app/features/finances/data/repositories/finances_repository_impl.dart';
-import 'package:app/features/finances/domain/entities/account_entity.dart';
-import 'package:app/features/finances/domain/entities/category_entity.dart';
-import 'package:app/features/finances/domain/entities/finances_backup_summary.dart';
-import 'package:app/features/finances/domain/entities/pocket_entity.dart';
-import 'package:app/features/finances/domain/entities/quick_template_entity.dart';
-import 'package:app/features/finances/domain/entities/recurring_rule_entity.dart';
-import 'package:app/features/finances/domain/entities/transaction_entity.dart';
+import 'package:vie/core/database/app_database.dart';
+import 'package:vie/features/finances/data/repositories/finances_repository_impl.dart';
+import 'package:vie/features/finances/domain/entities/account_entity.dart';
+import 'package:vie/features/finances/domain/entities/category_entity.dart';
+import 'package:vie/features/finances/domain/entities/finances_backup_summary.dart';
+import 'package:vie/features/finances/domain/entities/pocket_entity.dart';
+import 'package:vie/features/finances/domain/entities/quick_template_entity.dart';
+import 'package:vie/features/finances/domain/entities/recurring_rule_entity.dart';
+import 'package:vie/features/finances/domain/entities/transaction_entity.dart';
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 

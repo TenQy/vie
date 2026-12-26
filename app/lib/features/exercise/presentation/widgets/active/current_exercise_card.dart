@@ -1,8 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
-import '../../../../../core/theme/theme.dart';
-import '../../../../../core/widgets/metric_stepper_input.dart';
-import '../../../domain/entities/set_record_entity.dart';
+import 'package:vie/core/theme/theme.dart';
+import 'package:vie/core/widgets/metric_stepper_input.dart';
+import 'package:vie/features/exercise/domain/entities/set_record_entity.dart';
 
 class CurrentExerciseCard extends StatefulWidget {
   final SetRecordEntity currentSet;

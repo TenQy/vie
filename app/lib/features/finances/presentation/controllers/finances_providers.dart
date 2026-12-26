@@ -1,12 +1,12 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import '../../domain/entities/account_entity.dart';
-import '../../domain/entities/category_entity.dart';
-import '../../domain/entities/finances_summary_entity.dart';
-import '../../domain/entities/pocket_entity.dart';
-import '../../domain/entities/quick_template_entity.dart';
-import '../../domain/entities/recurring_rule_entity.dart';
-import '../../domain/entities/transaction_entity.dart';
-import '../providers/finances_repository_provider.dart';
+import 'package:vie/features/finances/domain/entities/account_entity.dart';
+import 'package:vie/features/finances/domain/entities/category_entity.dart';
+import 'package:vie/features/finances/domain/entities/finances_summary_entity.dart';
+import 'package:vie/features/finances/domain/entities/pocket_entity.dart';
+import 'package:vie/features/finances/domain/entities/quick_template_entity.dart';
+import 'package:vie/features/finances/domain/entities/recurring_rule_entity.dart';
+import 'package:vie/features/finances/domain/entities/transaction_entity.dart';
+import 'package:vie/features/finances/presentation/providers/finances_repository_provider.dart';
 
 /// Seeds defaults and runs any due auto-register recurring rules on startup.
 final financesInitProvider = FutureProvider<void>((ref) async {

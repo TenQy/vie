@@ -3,19 +3,19 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:uuid/uuid.dart';
-import '../../../../../core/theme/ice_input_decoration.dart';
-import '../../../../../core/theme/theme.dart';
-import '../../../../../core/widgets/ice_bottom_sheet.dart';
-import '../../../../../core/widgets/ice_confirm_dialog.dart';
-import '../../../../../core/widgets/ice_primary_button.dart';
-import '../../../../../core/widgets/safe_action.dart';
-import '../../../domain/entities/category_entity.dart';
-import '../../controllers/finances_providers.dart';
-import '../../providers/finances_repository_provider.dart';
-import '../../utils/finances_visuals.dart';
-import '../accounts/pocket_icon_picker.dart';
-import '../shared/color_palette_sheet.dart';
-import '../shared/color_swatch_row.dart';
+import 'package:vie/core/theme/ice_input_decoration.dart';
+import 'package:vie/core/theme/theme.dart';
+import 'package:vie/core/widgets/ice_bottom_sheet.dart';
+import 'package:vie/core/widgets/ice_confirm_dialog.dart';
+import 'package:vie/core/widgets/ice_primary_button.dart';
+import 'package:vie/core/widgets/safe_action.dart';
+import 'package:vie/features/finances/domain/entities/category_entity.dart';
+import 'package:vie/features/finances/presentation/controllers/finances_providers.dart';
+import 'package:vie/features/finances/presentation/providers/finances_repository_provider.dart';
+import 'package:vie/features/finances/presentation/utils/finances_visuals.dart';
+import 'package:vie/features/finances/presentation/widgets/accounts/pocket_icon_picker.dart';
+import 'package:vie/features/finances/presentation/widgets/shared/color_palette_sheet.dart';
+import 'package:vie/features/finances/presentation/widgets/shared/color_swatch_row.dart';
 
 enum _CategoryPicker { none, icon, color }
 

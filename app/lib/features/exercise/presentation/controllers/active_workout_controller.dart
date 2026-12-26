@@ -1,10 +1,10 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:uuid/uuid.dart';
-import '../../domain/entities/routine_entity.dart';
-import '../../domain/entities/set_record_entity.dart';
-import '../../domain/entities/workout_session_entity.dart';
-import '../../domain/repositories/workout_repository.dart';
-import '../providers/workout_repository_provider.dart';
+import 'package:vie/features/exercise/domain/entities/routine_entity.dart';
+import 'package:vie/features/exercise/domain/entities/set_record_entity.dart';
+import 'package:vie/features/exercise/domain/entities/workout_session_entity.dart';
+import 'package:vie/features/exercise/domain/repositories/workout_repository.dart';
+import 'package:vie/features/exercise/presentation/providers/workout_repository_provider.dart';
 
 final activeSessionStreamProvider = StreamProvider<WorkoutSessionEntity?>((ref) {
   final repo = ref.watch(workoutRepositoryProvider);

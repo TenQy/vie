@@ -1,6 +1,6 @@
-import 'package:app/features/finances/domain/entities/category_breakdown.dart';
-import 'package:app/features/finances/domain/entities/category_entity.dart';
-import 'package:app/features/finances/domain/entities/transaction_entity.dart';
+import 'package:vie/features/finances/domain/entities/category_breakdown.dart';
+import 'package:vie/features/finances/domain/entities/category_entity.dart';
+import 'package:vie/features/finances/domain/entities/transaction_entity.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

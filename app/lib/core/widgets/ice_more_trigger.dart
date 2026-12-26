@@ -1,6 +1,6 @@
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
-import '../theme/theme.dart';
+import 'package:vie/core/theme/theme.dart';
 
 /// Compact frosted pill trigger used for inline "Más" panels (colors, icons).
 class IceMoreTrigger extends StatelessWidget {

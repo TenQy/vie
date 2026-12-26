@@ -1,5 +1,5 @@
-export 'active/active.dart';
-export 'home/home.dart';
-export 'routine_editor/routine_editor.dart';
-export 'settings/settings.dart';
-export 'shared/shared.dart';
+export 'package:vie/features/exercise/presentation/widgets/active/active.dart';
+export 'package:vie/features/exercise/presentation/widgets/home/home.dart';
+export 'package:vie/features/exercise/presentation/widgets/routine_editor/routine_editor.dart';
+export 'package:vie/features/exercise/presentation/widgets/settings/settings.dart';
+export 'package:vie/features/exercise/presentation/widgets/shared/shared.dart';

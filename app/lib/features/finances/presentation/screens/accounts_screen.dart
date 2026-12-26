@@ -1,18 +1,18 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
-import '../../../../core/theme/theme.dart';
-import '../../../../core/widgets/app_header.dart';
-import '../../../../core/widgets/empty_state.dart';
-import '../../domain/entities/account_entity.dart';
-import '../../domain/entities/pocket_entity.dart';
-import '../../domain/entities/transaction_entity.dart';
-import '../controllers/finances_providers.dart';
-import '../widgets/accounts/account_card.dart';
-import '../widgets/accounts/account_form_sheet.dart';
-import '../widgets/accounts/credit_card_tile.dart';
-import '../widgets/shared/transaction_form_sheet.dart';
-import 'account_detail_screen.dart';
+import 'package:vie/core/theme/theme.dart';
+import 'package:vie/core/widgets/app_header.dart';
+import 'package:vie/core/widgets/empty_state.dart';
+import 'package:vie/features/finances/domain/entities/account_entity.dart';
+import 'package:vie/features/finances/domain/entities/pocket_entity.dart';
+import 'package:vie/features/finances/domain/entities/transaction_entity.dart';
+import 'package:vie/features/finances/presentation/controllers/finances_providers.dart';
+import 'package:vie/features/finances/presentation/widgets/accounts/account_card.dart';
+import 'package:vie/features/finances/presentation/widgets/accounts/account_form_sheet.dart';
+import 'package:vie/features/finances/presentation/widgets/accounts/credit_card_tile.dart';
+import 'package:vie/features/finances/presentation/widgets/shared/transaction_form_sheet.dart';
+import 'package:vie/features/finances/presentation/screens/account_detail_screen.dart';
 
 class AccountsScreen extends ConsumerWidget {
   const AccountsScreen({super.key});

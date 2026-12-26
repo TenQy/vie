@@ -1,5 +1,5 @@
 import 'package:material_ui/material_ui.dart';
-import 'app_colors.dart';
+import 'package:vie/core/theme/app_colors.dart';
 
 /// Frosted-ice input styling shared across modal forms.
 InputDecoration iceInputDecoration({

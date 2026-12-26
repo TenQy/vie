@@ -2,14 +2,14 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
-import '../../../../core/theme/theme.dart';
-import '../../../../core/widgets/app_header.dart';
-import '../../../../core/widgets/ice_background.dart';
-import '../../../../core/widgets/ice_grouped_list.dart';
-import '../../domain/entities/category_entity.dart';
-import '../controllers/finances_providers.dart';
-import '../utils/finances_visuals.dart';
-import '../widgets/settings/category_form_sheet.dart';
+import 'package:vie/core/theme/theme.dart';
+import 'package:vie/core/widgets/app_header.dart';
+import 'package:vie/core/widgets/ice_background.dart';
+import 'package:vie/core/widgets/ice_grouped_list.dart';
+import 'package:vie/features/finances/domain/entities/category_entity.dart';
+import 'package:vie/features/finances/presentation/controllers/finances_providers.dart';
+import 'package:vie/features/finances/presentation/utils/finances_visuals.dart';
+import 'package:vie/features/finances/presentation/widgets/settings/category_form_sheet.dart';
 
 /// Lists and manages expense & income categories with pastel colors and icons.
 class CategoriesScreen extends ConsumerStatefulWidget {

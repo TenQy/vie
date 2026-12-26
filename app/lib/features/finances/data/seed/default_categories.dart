@@ -1,10 +1,11 @@
-import '../../domain/entities/category_entity.dart';
+import 'package:vie/features/finances/domain/constants/finance_ids.dart';
+import 'package:vie/features/finances/domain/entities/category_entity.dart';
 
 /// Base categories seeded once and kept aligned with pastel ice design tokens.
 List<CategoryEntity> buildDefaultCategories(DateTime now) {
   return [
     CategoryEntity(
-      id: 'cat_snacks',
+      id: FinanceIds.catSnacks,
       name: 'Antojos',
       type: CategoryType.expense,
       iconKey: 'coffee',
@@ -15,7 +16,7 @@ List<CategoryEntity> buildDefaultCategories(DateTime now) {
       updatedAt: now,
     ),
     CategoryEntity(
-      id: 'cat_transport',
+      id: FinanceIds.catTransport,
       name: 'Transporte',
       type: CategoryType.expense,
       iconKey: 'bus',
@@ -26,7 +27,7 @@ List<CategoryEntity> buildDefaultCategories(DateTime now) {
       updatedAt: now,
     ),
     CategoryEntity(
-      id: 'cat_food',
+      id: FinanceIds.catFood,
       name: 'Comida',
       type: CategoryType.expense,
       iconKey: 'utensils',
@@ -37,7 +38,7 @@ List<CategoryEntity> buildDefaultCategories(DateTime now) {
       updatedAt: now,
     ),
     CategoryEntity(
-      id: 'cat_groceries',
+      id: FinanceIds.catGroceries,
       name: 'Despensa',
       type: CategoryType.expense,
       iconKey: 'shopping_bag',
@@ -48,7 +49,7 @@ List<CategoryEntity> buildDefaultCategories(DateTime now) {
       updatedAt: now,
     ),
     CategoryEntity(
-      id: 'cat_leisure',
+      id: FinanceIds.catLeisure,
       name: 'Salidas y ocio',
       type: CategoryType.expense,
       iconKey: 'sparkles',
@@ -59,7 +60,7 @@ List<CategoryEntity> buildDefaultCategories(DateTime now) {
       updatedAt: now,
     ),
     CategoryEntity(
-      id: 'cat_tech',
+      id: FinanceIds.catGames,
       name: 'Juegos',
       type: CategoryType.expense,
       iconKey: 'gamepad',
@@ -70,7 +71,7 @@ List<CategoryEntity> buildDefaultCategories(DateTime now) {
       updatedAt: now,
     ),
     CategoryEntity(
-      id: 'cat_subscriptions',
+      id: FinanceIds.catSubscriptions,
       name: 'Suscripciones',
       type: CategoryType.expense,
       iconKey: 'repeat',
@@ -81,7 +82,7 @@ List<CategoryEntity> buildDefaultCategories(DateTime now) {
       updatedAt: now,
     ),
     CategoryEntity(
-      id: 'cat_gifts',
+      id: FinanceIds.catGifts,
       name: 'Regalos',
       type: CategoryType.expense,
       iconKey: 'gift',
@@ -92,7 +93,7 @@ List<CategoryEntity> buildDefaultCategories(DateTime now) {
       updatedAt: now,
     ),
     CategoryEntity(
-      id: 'cat_gadgets',
+      id: FinanceIds.catGadgets,
       name: 'Tech',
       type: CategoryType.expense,
       iconKey: 'laptop',
@@ -103,7 +104,7 @@ List<CategoryEntity> buildDefaultCategories(DateTime now) {
       updatedAt: now,
     ),
     CategoryEntity(
-      id: 'cat_clothing',
+      id: FinanceIds.catClothing,
       name: 'Ropa',
       type: CategoryType.expense,
       iconKey: 'shirt',
@@ -114,7 +115,7 @@ List<CategoryEntity> buildDefaultCategories(DateTime now) {
       updatedAt: now,
     ),
     CategoryEntity(
-      id: 'cat_health',
+      id: FinanceIds.catHealth,
       name: 'Salud',
       type: CategoryType.expense,
       iconKey: 'heart',
@@ -125,7 +126,7 @@ List<CategoryEntity> buildDefaultCategories(DateTime now) {
       updatedAt: now,
     ),
     CategoryEntity(
-      id: 'cat_home',
+      id: FinanceIds.catHome,
       name: 'Hogar y servicios',
       type: CategoryType.expense,
       iconKey: 'home',
@@ -136,7 +137,7 @@ List<CategoryEntity> buildDefaultCategories(DateTime now) {
       updatedAt: now,
     ),
     CategoryEntity(
-      id: 'cat_other_expense',
+      id: FinanceIds.catOtherExpense,
       name: 'Otros',
       type: CategoryType.expense,
       iconKey: 'tag',
@@ -147,7 +148,7 @@ List<CategoryEntity> buildDefaultCategories(DateTime now) {
       updatedAt: now,
     ),
     CategoryEntity(
-      id: 'cat_salary',
+      id: FinanceIds.catSalary,
       name: 'Sueldo',
       type: CategoryType.income,
       iconKey: 'briefcase',
@@ -158,7 +159,7 @@ List<CategoryEntity> buildDefaultCategories(DateTime now) {
       updatedAt: now,
     ),
     CategoryEntity(
-      id: 'cat_repayment',
+      id: FinanceIds.catRepayment,
       name: 'Préstamo cobrado',
       type: CategoryType.income,
       iconKey: 'hand_coins',
@@ -169,7 +170,7 @@ List<CategoryEntity> buildDefaultCategories(DateTime now) {
       updatedAt: now,
     ),
     CategoryEntity(
-      id: 'cat_extra_income',
+      id: FinanceIds.catExtraIncome,
       name: 'Extra / venta',
       type: CategoryType.income,
       iconKey: 'sparkles',
@@ -180,7 +181,7 @@ List<CategoryEntity> buildDefaultCategories(DateTime now) {
       updatedAt: now,
     ),
     CategoryEntity(
-      id: 'cat_other_income',
+      id: FinanceIds.catOtherIncome,
       name: 'Otro ingreso',
       type: CategoryType.income,
       iconKey: 'plus_circle',

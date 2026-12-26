@@ -2,15 +2,15 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_foreground_task/flutter_foreground_task.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
-import '../../../../core/services/workout_foreground_service.dart';
-import '../../../../core/theme/theme.dart';
-import '../../../../core/widgets/app_header.dart';
-import '../../domain/entities/set_record_entity.dart';
-import '../../domain/entities/workout_session_entity.dart';
-import '../controllers/active_workout_controller.dart';
-import '../controllers/rest_timer_controller.dart';
-import '../widgets/active/active.dart';
-import '../widgets/shared/shared.dart';
+import 'package:vie/core/services/workout_foreground_service.dart';
+import 'package:vie/core/theme/theme.dart';
+import 'package:vie/core/widgets/app_header.dart';
+import 'package:vie/features/exercise/domain/entities/set_record_entity.dart';
+import 'package:vie/features/exercise/domain/entities/workout_session_entity.dart';
+import 'package:vie/features/exercise/presentation/controllers/active_workout_controller.dart';
+import 'package:vie/features/exercise/presentation/controllers/rest_timer_controller.dart';
+import 'package:vie/features/exercise/presentation/widgets/active/active.dart';
+import 'package:vie/features/exercise/presentation/widgets/shared/shared.dart';
 
 class ActiveWorkoutScreen extends ConsumerStatefulWidget {
   final WorkoutSessionEntity session;

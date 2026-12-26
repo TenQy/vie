@@ -1,6 +1,6 @@
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
-import '../../../../../core/theme/theme.dart';
+import 'package:vie/core/theme/theme.dart';
 
 class DetailActionItem {
   final IconData icon;

@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
-import '../../../../../core/theme/theme.dart';
-import '../../../domain/entities/workout_session_entity.dart';
+import 'package:vie/core/theme/theme.dart';
+import 'package:vie/features/exercise/domain/entities/workout_session_entity.dart';
 
 class ActiveSessionBanner extends StatelessWidget {
   final WorkoutSessionEntity session;

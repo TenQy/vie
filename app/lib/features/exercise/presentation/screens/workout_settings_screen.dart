@@ -1,13 +1,13 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
-import '../../../../core/theme/theme.dart';
-import '../../../../core/widgets/app_header.dart';
-import '../../../../core/widgets/empty_state.dart';
-import '../../domain/entities/routine_entity.dart';
-import '../controllers/routine_list_controller.dart';
-import '../widgets/settings/settings.dart';
-import 'routine_editor_screen.dart';
+import 'package:vie/core/theme/theme.dart';
+import 'package:vie/core/widgets/app_header.dart';
+import 'package:vie/core/widgets/empty_state.dart';
+import 'package:vie/features/exercise/domain/entities/routine_entity.dart';
+import 'package:vie/features/exercise/presentation/controllers/routine_list_controller.dart';
+import 'package:vie/features/exercise/presentation/widgets/settings/settings.dart';
+import 'package:vie/features/exercise/presentation/screens/routine_editor_screen.dart';
 
 class WorkoutSettingsScreen extends ConsumerWidget {
   const WorkoutSettingsScreen({super.key});

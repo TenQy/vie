@@ -1,10 +1,10 @@
 import 'package:material_ui/material_ui.dart';
-import '../../../../../core/theme/theme.dart';
-import '../../../../../core/widgets/money_text.dart';
-import '../../../domain/entities/account_entity.dart';
-import '../../../domain/entities/pocket_entity.dart';
-import '../../utils/finances_visuals.dart';
-import '../accounts/account_glass_surface.dart';
+import 'package:vie/core/theme/theme.dart';
+import 'package:vie/core/widgets/money_text.dart';
+import 'package:vie/features/finances/domain/entities/account_entity.dart';
+import 'package:vie/features/finances/domain/entities/pocket_entity.dart';
+import 'package:vie/features/finances/presentation/utils/finances_visuals.dart';
+import 'package:vie/features/finances/presentation/widgets/accounts/account_glass_surface.dart';
 
 /// Horizontal strip of compact glass pocket tiles with real icon watermarks.
 class PocketsStrip extends StatelessWidget {

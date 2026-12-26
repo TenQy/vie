@@ -1,6 +1,6 @@
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
-import '../theme/theme.dart';
+import 'package:vie/core/theme/theme.dart';
 
 /// Full-width pastel glacier gradient button with subtle haptic press feedback.
 class IcePrimaryButton extends StatefulWidget {

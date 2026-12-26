@@ -2,26 +2,27 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:uuid/uuid.dart';
-import '../../../../../core/theme/ice_input_decoration.dart';
-import '../../../../../core/theme/theme.dart';
-import '../../../../../core/utils/date_helpers.dart';
-import '../../../../../core/utils/money_formatter.dart';
-import '../../../../../core/utils/money_input_formatter.dart';
-import '../../../../../core/widgets/ice_bottom_sheet.dart';
-import '../../../../../core/widgets/ice_confirm_dialog.dart';
-import '../../../../../core/widgets/ice_date_picker_panel.dart';
-import '../../../../../core/widgets/ice_primary_button.dart';
-import '../../../../../core/widgets/safe_action.dart';
-import '../../../domain/entities/category_entity.dart';
-import '../../../domain/entities/recurring_rule_entity.dart';
-import '../../../domain/entities/transaction_entity.dart';
-import '../../controllers/finances_providers.dart';
-import '../../providers/finances_repository_provider.dart';
-import '../shared/category_picker_panel.dart';
-import '../shared/endpoint_picker_panel.dart';
-import '../shared/money_endpoint.dart';
-import '../shared/transaction_form_fields.dart';
-import 'recurring_rule_form_parts.dart';
+import 'package:vie/core/theme/ice_input_decoration.dart';
+import 'package:vie/core/theme/theme.dart';
+import 'package:vie/core/utils/date_helpers.dart';
+import 'package:vie/core/utils/money_formatter.dart';
+import 'package:vie/core/utils/money_input_formatter.dart';
+import 'package:vie/core/widgets/ice_bottom_sheet.dart';
+import 'package:vie/core/widgets/ice_confirm_dialog.dart';
+import 'package:vie/core/widgets/ice_date_picker_panel.dart';
+import 'package:vie/core/widgets/ice_primary_button.dart';
+import 'package:vie/core/widgets/safe_action.dart';
+import 'package:vie/features/finances/domain/constants/finance_ids.dart';
+import 'package:vie/features/finances/domain/entities/category_entity.dart';
+import 'package:vie/features/finances/domain/entities/recurring_rule_entity.dart';
+import 'package:vie/features/finances/domain/entities/transaction_entity.dart';
+import 'package:vie/features/finances/presentation/controllers/finances_providers.dart';
+import 'package:vie/features/finances/presentation/providers/finances_repository_provider.dart';
+import 'package:vie/features/finances/presentation/widgets/shared/category_picker_panel.dart';
+import 'package:vie/features/finances/presentation/widgets/shared/endpoint_picker_panel.dart';
+import 'package:vie/features/finances/presentation/widgets/shared/money_endpoint.dart';
+import 'package:vie/features/finances/presentation/widgets/shared/transaction_form_fields.dart';
+import 'package:vie/features/finances/presentation/widgets/settings/recurring_rule_form_parts.dart';
 
 enum _RulePicker { none, endpoint, category, nextDate, endDate }
 
@@ -83,7 +84,8 @@ class _RecurringRuleFormSheetState
     final now = DateTime.now();
     _nextDueDate = e?.nextDueDate ?? DateTime(now.year, now.month, now.day);
     _endDate = e?.endDate;
-    _categoryId = e?.categoryId ?? (widget.forIncome ? null : 'cat_subscriptions');
+    _categoryId =
+        e?.categoryId ?? (widget.forIncome ? null : FinanceIds.catSubscriptions);
     _autoRegister = e?.autoRegister ?? false;
     _isActive = e?.isActive ?? true;
   }

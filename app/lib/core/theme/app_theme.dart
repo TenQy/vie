@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
-import 'app_colors.dart';
-import 'app_typography.dart';
+import 'package:vie/core/theme/app_colors.dart';
+import 'package:vie/core/theme/app_typography.dart';
 
 abstract final class AppTheme {
   static ThemeData get darkTheme {

@@ -1,20 +1,20 @@
 import 'package:drift/drift.dart';
 import 'package:uuid/uuid.dart';
-import '../../../../core/database/app_database.dart';
-import '../../domain/entities/account_entity.dart';
-import '../../domain/entities/category_entity.dart';
-import '../../domain/entities/finances_backup_summary.dart';
-import '../../domain/entities/pocket_entity.dart';
-import '../../domain/entities/quick_template_entity.dart';
-import '../../domain/entities/recurring_rule_entity.dart';
-import '../../domain/entities/recurring_schedule.dart';
-import '../../domain/entities/transaction_entity.dart';
-import '../../domain/repositories/finances_repository.dart';
-import '../helpers/balance_adjustment_helper.dart';
-import '../helpers/default_seed_helper.dart';
-import '../helpers/finances_backup_codec.dart';
-import '../helpers/transaction_balance_applier.dart';
-import '../mappers/finances_mappers.dart';
+import 'package:vie/core/database/app_database.dart';
+import 'package:vie/features/finances/domain/entities/account_entity.dart';
+import 'package:vie/features/finances/domain/entities/category_entity.dart';
+import 'package:vie/features/finances/domain/entities/finances_backup_summary.dart';
+import 'package:vie/features/finances/domain/entities/pocket_entity.dart';
+import 'package:vie/features/finances/domain/entities/quick_template_entity.dart';
+import 'package:vie/features/finances/domain/entities/recurring_rule_entity.dart';
+import 'package:vie/features/finances/domain/entities/recurring_schedule.dart';
+import 'package:vie/features/finances/domain/entities/transaction_entity.dart';
+import 'package:vie/features/finances/domain/repositories/finances_repository.dart';
+import 'package:vie/features/finances/data/helpers/balance_adjustment_helper.dart';
+import 'package:vie/features/finances/data/helpers/default_seed_helper.dart';
+import 'package:vie/features/finances/data/helpers/finances_backup_codec.dart';
+import 'package:vie/features/finances/data/helpers/transaction_balance_applier.dart';
+import 'package:vie/features/finances/data/mappers/finances_mappers.dart';
 
 class FinancesRepositoryImpl implements FinancesRepository {
   final AppDatabase _db;

@@ -1,5 +1,5 @@
 import 'package:material_ui/material_ui.dart';
-import '../theme/theme.dart';
+import 'package:vie/core/theme/theme.dart';
 
 /// Shared frosted glass group container with subtle inset dividers between rows.
 class IceGroupedList extends StatelessWidget {

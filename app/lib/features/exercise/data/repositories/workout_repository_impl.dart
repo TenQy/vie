@@ -1,11 +1,11 @@
 import 'package:drift/drift.dart';
-import '../../../../core/database/app_database.dart';
-import '../../domain/entities/exercise_entity.dart';
-import '../../domain/entities/routine_entity.dart';
-import '../../domain/entities/set_record_entity.dart';
-import '../../domain/entities/workout_session_entity.dart';
-import '../../domain/repositories/workout_repository.dart';
-import '../mappers/workout_mappers.dart';
+import 'package:vie/core/database/app_database.dart';
+import 'package:vie/features/exercise/domain/entities/exercise_entity.dart';
+import 'package:vie/features/exercise/domain/entities/routine_entity.dart';
+import 'package:vie/features/exercise/domain/entities/set_record_entity.dart';
+import 'package:vie/features/exercise/domain/entities/workout_session_entity.dart';
+import 'package:vie/features/exercise/domain/repositories/workout_repository.dart';
+import 'package:vie/features/exercise/data/mappers/workout_mappers.dart';
 
 class WorkoutRepositoryImpl implements WorkoutRepository {
   final AppDatabase _db;

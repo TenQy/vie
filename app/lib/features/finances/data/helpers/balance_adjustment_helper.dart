@@ -1,9 +1,9 @@
 import 'package:uuid/uuid.dart';
-import '../../../../core/database/app_database.dart';
-import '../../domain/entities/account_entity.dart';
-import '../../domain/entities/transaction_entity.dart';
-import '../mappers/finances_mappers.dart';
-import 'transaction_balance_applier.dart';
+import 'package:vie/core/database/app_database.dart';
+import 'package:vie/features/finances/domain/entities/account_entity.dart';
+import 'package:vie/features/finances/domain/entities/transaction_entity.dart';
+import 'package:vie/features/finances/data/mappers/finances_mappers.dart';
+import 'package:vie/features/finances/data/helpers/transaction_balance_applier.dart';
 
 /// Creates adjustment transactions that reconcile accounts or pockets to exact targets.
 class BalanceAdjustmentHelper {

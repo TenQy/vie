@@ -1,8 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
-import '../../../../../core/theme/theme.dart';
-import '../../../../../core/utils/date_helpers.dart';
-import '../../../domain/entities/routine_entity.dart';
+import 'package:vie/core/theme/theme.dart';
+import 'package:vie/core/utils/date_helpers.dart';
+import 'package:vie/features/exercise/domain/entities/routine_entity.dart';
 
 class RoutineManagementCard extends StatelessWidget {
   final RoutineEntity routine;

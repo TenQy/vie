@@ -2,17 +2,17 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
-import '../../../../core/theme/theme.dart';
-import '../../../../core/utils/date_helpers.dart';
-import '../../../../core/widgets/app_header.dart';
-import '../../../../core/widgets/ice_background.dart';
-import '../../../../core/widgets/ice_bottom_sheet.dart';
-import '../../../../core/widgets/ice_date_picker_panel.dart';
-import '../../domain/entities/transaction_entity.dart';
-import '../controllers/finances_providers.dart';
-import '../widgets/shared/transaction_form_sheet.dart';
-import '../widgets/shared/transaction_tile.dart';
-import '../widgets/transactions/day_history_parts.dart';
+import 'package:vie/core/theme/theme.dart';
+import 'package:vie/core/utils/date_helpers.dart';
+import 'package:vie/core/widgets/app_header.dart';
+import 'package:vie/core/widgets/ice_background.dart';
+import 'package:vie/core/widgets/ice_bottom_sheet.dart';
+import 'package:vie/core/widgets/ice_date_picker_panel.dart';
+import 'package:vie/features/finances/domain/entities/transaction_entity.dart';
+import 'package:vie/features/finances/presentation/controllers/finances_providers.dart';
+import 'package:vie/features/finances/presentation/widgets/shared/transaction_form_sheet.dart';
+import 'package:vie/features/finances/presentation/widgets/shared/transaction_tile.dart';
+import 'package:vie/features/finances/presentation/widgets/transactions/day_history_parts.dart';
 
 /// Full-screen horizontal swipeable view browsing movements day by day.
 class DayHistoryScreen extends ConsumerStatefulWidget {
@@ -193,7 +193,8 @@ class _DayHistoryScreenState extends ConsumerState<DayHistoryScreen> {
   }
 
   Future<void> _openDateJump(List<DateTime> days) async {
-    HapticFeedback.selectionClick();
+    await HapticFeedback.selectionClick();
+    if (!mounted) return;
     final picked = await showIceBottomSheet<DateTime>(
       context,
       includeHandle: false,

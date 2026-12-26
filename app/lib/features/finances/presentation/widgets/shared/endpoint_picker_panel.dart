@@ -1,12 +1,12 @@
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
-import '../../../../../core/theme/theme.dart';
-import '../../../../../core/widgets/ice_panel_header.dart';
-import '../../utils/finances_visuals.dart';
-import 'endpoint_picker_field.dart';
-import 'money_endpoint.dart';
+import 'package:vie/core/theme/theme.dart';
+import 'package:vie/core/widgets/ice_panel_header.dart';
+import 'package:vie/features/finances/presentation/utils/finances_visuals.dart';
+import 'package:vie/features/finances/presentation/widgets/shared/endpoint_picker_field.dart';
+import 'package:vie/features/finances/presentation/widgets/shared/money_endpoint.dart';
 
-export 'endpoint_picker_field.dart';
+export 'package:vie/features/finances/presentation/widgets/shared/endpoint_picker_field.dart';
 
 /// In-sheet frosted selector split into `Cuentas` and `Apartados` tabs so the
 /// list stays compact even as accounts and pockets grow.

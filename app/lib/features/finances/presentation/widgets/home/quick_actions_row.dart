@@ -1,10 +1,10 @@
 import 'package:flutter/services.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
-import '../../../../../core/theme/theme.dart';
-import '../../../../../core/widgets/money_text.dart';
-import '../../../domain/entities/quick_template_entity.dart';
-import '../../utils/finances_visuals.dart';
+import 'package:vie/core/theme/theme.dart';
+import 'package:vie/core/widgets/money_text.dart';
+import 'package:vie/features/finances/domain/entities/quick_template_entity.dart';
+import 'package:vie/features/finances/presentation/utils/finances_visuals.dart';
 
 /// Horizontal strip of frosted 1-tap quick actions for frequent movements.
 class QuickActionsRow extends StatelessWidget {

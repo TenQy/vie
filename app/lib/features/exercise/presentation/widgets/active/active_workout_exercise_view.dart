@@ -1,9 +1,9 @@
 import 'package:material_ui/material_ui.dart';
-import '../../../domain/entities/set_record_entity.dart';
-import '../../../domain/entities/workout_session_entity.dart';
-import 'active_workout_progress_bar.dart';
-import 'current_exercise_card.dart';
-import 'workout_next_preview.dart';
+import 'package:vie/features/exercise/domain/entities/set_record_entity.dart';
+import 'package:vie/features/exercise/domain/entities/workout_session_entity.dart';
+import 'package:vie/features/exercise/presentation/widgets/active/active_workout_progress_bar.dart';
+import 'package:vie/features/exercise/presentation/widgets/active/current_exercise_card.dart';
+import 'package:vie/features/exercise/presentation/widgets/active/workout_next_preview.dart';
 
 class ActiveWorkoutExerciseView extends StatelessWidget {
   final WorkoutSessionEntity session;

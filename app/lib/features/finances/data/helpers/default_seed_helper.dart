@@ -1,8 +1,9 @@
 import 'package:drift/drift.dart';
-import '../../../../core/database/app_database.dart';
-import '../../domain/entities/account_entity.dart';
-import '../mappers/finances_mappers.dart';
-import '../seed/default_categories.dart';
+import 'package:vie/core/database/app_database.dart';
+import 'package:vie/features/finances/data/mappers/finances_mappers.dart';
+import 'package:vie/features/finances/data/seed/default_categories.dart';
+import 'package:vie/features/finances/domain/constants/finance_ids.dart';
+import 'package:vie/features/finances/domain/entities/account_entity.dart';
 
 /// Seeds default categories and the unique Cash account idempotently.
 class DefaultSeedHelper {
@@ -18,28 +19,11 @@ class DefaultSeedHelper {
 
     await _db.batch((batch) {
       for (final category in defaults) {
-        final current = existingById[category.id];
-        if (current == null) {
+        if (!existingById.containsKey(category.id)) {
           batch.insert(
             _db.financeCategories,
             category.toCompanion(),
             mode: InsertMode.insertOrIgnore,
-          );
-        } else if (current.isSystem &&
-            (current.name != category.name ||
-                current.iconKey != category.iconKey ||
-                current.colorHex != category.colorHex ||
-                current.orderIndex != category.orderIndex)) {
-          batch.update(
-            _db.financeCategories,
-            FinanceCategoriesCompanion(
-              name: Value(category.name),
-              iconKey: Value(category.iconKey),
-              colorHex: Value(category.colorHex),
-              orderIndex: Value(category.orderIndex),
-              updatedAt: Value(now),
-            ),
-            where: (t) => t.id.equals(category.id),
           );
         }
       }
@@ -56,7 +40,7 @@ class DefaultSeedHelper {
     final now = DateTime.now();
     await _db.into(_db.financeAccounts).insert(
           AccountEntity(
-            id: 'acc_cash_default',
+            id: FinanceIds.defaultCashAccount,
             name: 'Efectivo',
             type: AccountType.cash,
             balanceCents: 0,

@@ -1,7 +1,7 @@
 import 'dart:async';
 import 'package:flutter/services.dart';
 import 'package:flutter_foreground_task/flutter_foreground_task.dart';
-import '../utils/date_helpers.dart';
+import 'package:vie/core/utils/date_helpers.dart';
 
 @pragma('vm:entry-point')
 void startForegroundCallback() {

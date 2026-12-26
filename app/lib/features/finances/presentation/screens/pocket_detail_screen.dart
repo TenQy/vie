@@ -2,24 +2,24 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
-import '../../../../core/theme/theme.dart';
-import '../../../../core/widgets/app_header.dart';
-import '../../../../core/widgets/ice_background.dart';
-import '../../../../core/widgets/ice_confirm_dialog.dart';
-import '../../../../core/widgets/money_text.dart';
-import '../../../../core/widgets/safe_action.dart';
-import '../../domain/entities/pocket_entity.dart';
-import '../../domain/entities/transaction_entity.dart';
-import '../controllers/finances_providers.dart';
-import '../providers/finances_repository_provider.dart';
-import '../utils/finances_visuals.dart';
-import '../widgets/accounts/account_detail_actions.dart';
-import '../widgets/accounts/account_glass_surface.dart';
-import '../widgets/accounts/adjust_balance_sheet.dart';
-import '../widgets/accounts/credit_backing_toggle.dart';
-import '../widgets/accounts/pocket_form_sheet.dart';
-import '../widgets/shared/grouped_transactions_list.dart';
-import '../widgets/shared/transaction_form_sheet.dart';
+import 'package:vie/core/theme/theme.dart';
+import 'package:vie/core/widgets/app_header.dart';
+import 'package:vie/core/widgets/ice_background.dart';
+import 'package:vie/core/widgets/ice_confirm_dialog.dart';
+import 'package:vie/core/widgets/money_text.dart';
+import 'package:vie/core/widgets/safe_action.dart';
+import 'package:vie/features/finances/domain/entities/pocket_entity.dart';
+import 'package:vie/features/finances/domain/entities/transaction_entity.dart';
+import 'package:vie/features/finances/presentation/controllers/finances_providers.dart';
+import 'package:vie/features/finances/presentation/providers/finances_repository_provider.dart';
+import 'package:vie/features/finances/presentation/utils/finances_visuals.dart';
+import 'package:vie/features/finances/presentation/widgets/accounts/account_detail_actions.dart';
+import 'package:vie/features/finances/presentation/widgets/accounts/account_glass_surface.dart';
+import 'package:vie/features/finances/presentation/widgets/accounts/adjust_balance_sheet.dart';
+import 'package:vie/features/finances/presentation/widgets/accounts/credit_backing_toggle.dart';
+import 'package:vie/features/finances/presentation/widgets/accounts/pocket_form_sheet.dart';
+import 'package:vie/features/finances/presentation/widgets/shared/grouped_transactions_list.dart';
+import 'package:vie/features/finances/presentation/widgets/shared/transaction_form_sheet.dart';
 
 /// Dedicated screen to view and manage a single pocket without stacked sheets.
 class PocketDetailScreen extends ConsumerWidget {
@@ -165,7 +165,8 @@ class PocketDetailScreen extends ConsumerWidget {
     PocketEntity pocket,
     bool next,
   ) async {
-    HapticFeedback.selectionClick();
+    await HapticFeedback.selectionClick();
+    if (!context.mounted) return;
     await runSafeAction(
       context,
       () => ref.read(financesRepositoryProvider).savePocket(

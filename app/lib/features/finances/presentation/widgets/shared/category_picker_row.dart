@@ -1,12 +1,12 @@
 import 'package:flutter/services.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
-import '../../../../../core/theme/theme.dart';
-import '../../../../../core/widgets/ice_more_trigger.dart';
-import '../../../domain/entities/category_entity.dart';
-import '../../utils/finances_visuals.dart';
+import 'package:vie/core/theme/theme.dart';
+import 'package:vie/core/widgets/ice_more_trigger.dart';
+import 'package:vie/features/finances/domain/entities/category_entity.dart';
+import 'package:vie/features/finances/presentation/utils/finances_visuals.dart';
 
-export 'category_picker_panel.dart';
+export 'package:vie/features/finances/presentation/widgets/shared/category_picker_panel.dart';
 
 /// Compact category row showing top quick categories plus an inline "Más" trigger.
 class CategoryPickerRow extends StatelessWidget {

@@ -1,10 +1,10 @@
 import 'package:flutter/services.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
-import '../../../../../core/theme/theme.dart';
-import '../../../../../core/widgets/money_text.dart';
-import '../../utils/finances_visuals.dart';
-import 'money_endpoint.dart';
+import 'package:vie/core/theme/theme.dart';
+import 'package:vie/core/widgets/money_text.dart';
+import 'package:vie/features/finances/presentation/utils/finances_visuals.dart';
+import 'package:vie/features/finances/presentation/widgets/shared/money_endpoint.dart';
 
 /// Frosted tap-target field displaying the selected account or pocket.
 class EndpointPickerField extends StatelessWidget {

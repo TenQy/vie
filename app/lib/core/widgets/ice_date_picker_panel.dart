@@ -1,9 +1,9 @@
 import 'package:flutter/services.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
-import '../theme/theme.dart';
-import '../utils/date_helpers.dart';
-import 'ice_panel_header.dart';
+import 'package:vie/core/theme/theme.dart';
+import 'package:vie/core/utils/date_helpers.dart';
+import 'package:vie/core/widgets/ice_panel_header.dart';
 
 /// In-sheet frosted date picker with quick shortcuts and a compact monthly grid.
 class IceDatePickerPanel extends StatefulWidget {

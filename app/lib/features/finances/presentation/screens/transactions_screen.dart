@@ -1,18 +1,18 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
-import '../../../../core/theme/theme.dart';
-import '../../../../core/utils/date_helpers.dart';
-import '../../../../core/widgets/app_header.dart';
-import '../../../../core/widgets/empty_state.dart';
-import '../../domain/entities/transaction_entity.dart';
-import '../controllers/finances_providers.dart';
-import '../widgets/shared/transaction_form_sheet.dart';
-import '../widgets/shared/transaction_tile.dart';
-import '../widgets/transactions/month_summary_banner.dart';
-import '../widgets/transactions/transaction_filter_bar.dart';
-import 'day_history_screen.dart';
-import 'month_breakdown_screen.dart';
+import 'package:vie/core/theme/theme.dart';
+import 'package:vie/core/utils/date_helpers.dart';
+import 'package:vie/core/widgets/app_header.dart';
+import 'package:vie/core/widgets/empty_state.dart';
+import 'package:vie/features/finances/domain/entities/transaction_entity.dart';
+import 'package:vie/features/finances/presentation/controllers/finances_providers.dart';
+import 'package:vie/features/finances/presentation/widgets/shared/transaction_form_sheet.dart';
+import 'package:vie/features/finances/presentation/widgets/shared/transaction_tile.dart';
+import 'package:vie/features/finances/presentation/widgets/transactions/month_summary_banner.dart';
+import 'package:vie/features/finances/presentation/widgets/transactions/transaction_filter_bar.dart';
+import 'package:vie/features/finances/presentation/screens/day_history_screen.dart';
+import 'package:vie/features/finances/presentation/screens/month_breakdown_screen.dart';
 
 class TransactionsScreen extends ConsumerStatefulWidget {
   const TransactionsScreen({super.key});

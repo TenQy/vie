@@ -1,7 +1,7 @@
-import 'package:app/features/finances/domain/entities/account_entity.dart';
-import 'package:app/features/finances/domain/entities/finances_summary_entity.dart';
-import 'package:app/features/finances/domain/entities/pocket_entity.dart';
-import 'package:app/features/finances/domain/entities/transaction_entity.dart';
+import 'package:vie/features/finances/domain/entities/account_entity.dart';
+import 'package:vie/features/finances/domain/entities/finances_summary_entity.dart';
+import 'package:vie/features/finances/domain/entities/pocket_entity.dart';
+import 'package:vie/features/finances/domain/entities/transaction_entity.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

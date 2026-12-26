@@ -6,11 +6,11 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';
-import '../../../../../core/theme/theme.dart';
-import '../../../../../core/widgets/ice_confirm_dialog.dart';
-import '../../../../../core/widgets/ice_toast.dart';
-import '../../../domain/entities/finances_backup_summary.dart';
-import '../../providers/finances_repository_provider.dart';
+import 'package:vie/core/theme/theme.dart';
+import 'package:vie/core/widgets/ice_confirm_dialog.dart';
+import 'package:vie/core/widgets/ice_toast.dart';
+import 'package:vie/features/finances/domain/entities/finances_backup_summary.dart';
+import 'package:vie/features/finances/presentation/providers/finances_repository_provider.dart';
 
 /// Exports all Finances data as a versioned `.json` file via the native share sheet.
 Future<void> exportFinancesBackup(BuildContext context, WidgetRef ref) async {

@@ -1,4 +1,4 @@
-import 'exercise_entity.dart';
+import 'package:vie/features/exercise/domain/entities/exercise_entity.dart';
 
 class RoutineEntity {
   final String id;

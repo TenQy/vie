@@ -1,8 +1,8 @@
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
-import '../../../../../core/utils/money_formatter.dart';
-import '../../../../../core/widgets/ice_confirm_dialog.dart';
-import '../../../domain/entities/balance_check.dart';
+import 'package:vie/core/utils/money_formatter.dart';
+import 'package:vie/core/widgets/ice_confirm_dialog.dart';
+import 'package:vie/features/finances/domain/entities/balance_check.dart';
 
 /// Shows a frosted confirmation when an outgoing movement exceeds available funds.
 Future<bool> confirmOutgoingBalance(

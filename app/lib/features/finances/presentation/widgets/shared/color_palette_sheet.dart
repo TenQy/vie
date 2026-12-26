@@ -1,9 +1,9 @@
 import 'package:flutter/services.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
-import '../../../../../core/theme/theme.dart';
-import '../../../../../core/widgets/ice_panel_header.dart';
-import '../../utils/finances_visuals.dart';
+import 'package:vie/core/theme/theme.dart';
+import 'package:vie/core/widgets/ice_panel_header.dart';
+import 'package:vie/features/finances/presentation/utils/finances_visuals.dart';
 
 /// Reusable in-sheet curated 20-color palette organized in 4 harmonious families.
 class ColorPalettePanel extends StatelessWidget {

@@ -1,12 +1,12 @@
 import 'package:flutter/services.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
-import '../../../../../core/theme/theme.dart';
-import '../../../domain/entities/category_entity.dart';
-import '../../../domain/entities/transaction_entity.dart';
-import 'category_picker_row.dart';
-import 'endpoint_picker_panel.dart';
-import 'money_endpoint.dart';
+import 'package:vie/core/theme/theme.dart';
+import 'package:vie/features/finances/domain/entities/category_entity.dart';
+import 'package:vie/features/finances/domain/entities/transaction_entity.dart';
+import 'package:vie/features/finances/presentation/widgets/shared/category_picker_row.dart';
+import 'package:vie/features/finances/presentation/widgets/shared/endpoint_picker_panel.dart';
+import 'package:vie/features/finances/presentation/widgets/shared/money_endpoint.dart';
 
 class TransactionEndpointFields extends StatelessWidget {
   final TransactionType type;

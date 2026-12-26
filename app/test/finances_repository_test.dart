@@ -1,12 +1,13 @@
-import 'package:app/core/database/app_database.dart';
-import 'package:app/features/finances/data/repositories/finances_repository_impl.dart';
-import 'package:app/features/finances/domain/entities/account_entity.dart';
-import 'package:app/features/finances/domain/entities/category_entity.dart';
-import 'package:app/features/finances/domain/entities/pocket_entity.dart';
-import 'package:app/features/finances/domain/entities/quick_template_entity.dart';
-import 'package:app/features/finances/domain/entities/recurring_rule_entity.dart';
-import 'package:app/features/finances/domain/entities/transaction_entity.dart';
-import 'package:app/features/finances/domain/repositories/finances_repository.dart';
+import 'package:vie/core/database/app_database.dart';
+import 'package:vie/features/finances/data/repositories/finances_repository_impl.dart';
+import 'package:vie/features/finances/domain/constants/finance_ids.dart';
+import 'package:vie/features/finances/domain/entities/account_entity.dart';
+import 'package:vie/features/finances/domain/entities/category_entity.dart';
+import 'package:vie/features/finances/domain/entities/pocket_entity.dart';
+import 'package:vie/features/finances/domain/entities/quick_template_entity.dart';
+import 'package:vie/features/finances/domain/entities/recurring_rule_entity.dart';
+import 'package:vie/features/finances/domain/entities/transaction_entity.dart';
+import 'package:vie/features/finances/domain/repositories/finances_repository.dart';
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -411,5 +412,34 @@ void main() {
     expect((await getAccounts()).containsKey('bank_x'), isTrue);
     expect((await getAccounts()).containsKey('bank_x_d'), isTrue);
     expect((await getPockets()).containsKey('p_x'), isTrue);
+  });
+
+  test('ensureDefaults preserves user customizations on system categories',
+      () async {
+    await repo.ensureDefaults();
+    final original = (await repo.watchCategories().first)
+        .firstWhere((c) => c.id == FinanceIds.catFood);
+
+    await repo.saveCategory(
+      CategoryEntity(
+        id: original.id,
+        name: 'Comida favorita',
+        type: original.type,
+        iconKey: 'coffee',
+        colorHex: '9BC7E8',
+        isSystem: true,
+        orderIndex: original.orderIndex,
+        createdAt: original.createdAt,
+        updatedAt: now,
+      ),
+    );
+
+    await repo.ensureDefaults();
+
+    final after = (await repo.watchCategories().first)
+        .firstWhere((c) => c.id == FinanceIds.catFood);
+    expect(after.name, 'Comida favorita');
+    expect(after.iconKey, 'coffee');
+    expect(after.colorHex, '9BC7E8');
   });
 }

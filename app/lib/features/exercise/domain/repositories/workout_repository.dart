@@ -1,7 +1,7 @@
-import '../entities/exercise_entity.dart';
-import '../entities/routine_entity.dart';
-import '../entities/set_record_entity.dart';
-import '../entities/workout_session_entity.dart';
+import 'package:vie/features/exercise/domain/entities/exercise_entity.dart';
+import 'package:vie/features/exercise/domain/entities/routine_entity.dart';
+import 'package:vie/features/exercise/domain/entities/set_record_entity.dart';
+import 'package:vie/features/exercise/domain/entities/workout_session_entity.dart';
 
 abstract interface class WorkoutRepository {
   // Routine management

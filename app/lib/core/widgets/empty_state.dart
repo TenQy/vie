@@ -1,9 +1,9 @@
 import 'dart:math' as math;
 import 'package:material_ui/material_ui.dart';
-import '../theme/theme.dart';
-import 'ice_ghost_button.dart';
+import 'package:vie/core/theme/theme.dart';
+import 'package:vie/core/widgets/ice_ghost_button.dart';
 
-export 'ice_ghost_button.dart';
+export 'package:vie/core/widgets/ice_ghost_button.dart';
 
 /// Minimal empty state with an etched frosted-ice icon and optional ghost CTA.
 class EmptyState extends StatelessWidget {

@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
-import '../../../../../core/theme/theme.dart';
-import '../../../domain/entities/exercise_entity.dart';
+import 'package:vie/core/theme/theme.dart';
+import 'package:vie/features/exercise/domain/entities/exercise_entity.dart';
 
 class ExerciseCard extends StatelessWidget {
   final ExerciseEntity exercise;

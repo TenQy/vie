@@ -1,8 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
-import 'package:app/features/exercise/domain/entities/set_record_entity.dart';
-import 'package:app/features/exercise/presentation/widgets/widgets.dart';
+import 'package:vie/features/exercise/domain/entities/set_record_entity.dart';
+import 'package:vie/features/exercise/presentation/widgets/widgets.dart';
 
 void main() {
   group('ActiveWorkoutProgressBar', () {

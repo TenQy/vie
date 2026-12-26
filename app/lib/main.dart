@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'core/theme/theme.dart';
-import 'features/finances/presentation/screens/finances_shell_screen.dart';
+import 'package:vie/core/theme/theme.dart';
+import 'package:vie/features/finances/presentation/screens/finances_shell_screen.dart';
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();

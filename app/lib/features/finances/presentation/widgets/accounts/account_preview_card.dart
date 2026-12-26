@@ -1,9 +1,9 @@
 import 'package:material_ui/material_ui.dart';
-import '../../../../../core/theme/theme.dart';
-import '../../../../../core/widgets/money_text.dart';
-import '../../../domain/entities/account_entity.dart';
-import '../../utils/finances_visuals.dart';
-import 'account_glass_surface.dart';
+import 'package:vie/core/theme/theme.dart';
+import 'package:vie/core/widgets/money_text.dart';
+import 'package:vie/features/finances/domain/entities/account_entity.dart';
+import 'package:vie/features/finances/presentation/utils/finances_visuals.dart';
+import 'package:vie/features/finances/presentation/widgets/accounts/account_glass_surface.dart';
 
 /// Compact live preview reusing AccountGlassSurface for 1:1 parity with Cuentas.
 class AccountPreviewCard extends StatelessWidget {

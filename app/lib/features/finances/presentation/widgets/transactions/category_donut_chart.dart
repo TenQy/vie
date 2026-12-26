@@ -1,9 +1,9 @@
 import 'dart:math' as math;
 import 'package:material_ui/material_ui.dart';
-import '../../../../../core/theme/theme.dart';
-import '../../../../../core/widgets/money_text.dart';
-import '../../../domain/entities/category_breakdown.dart';
-import '../../utils/finances_visuals.dart';
+import 'package:vie/core/theme/theme.dart';
+import 'package:vie/core/widgets/money_text.dart';
+import 'package:vie/features/finances/domain/entities/category_breakdown.dart';
+import 'package:vie/features/finances/presentation/utils/finances_visuals.dart';
 
 /// Crystal-lens pastel donut chart with crisp seams, smooth entrance sweep,
 /// and interactive center readout.

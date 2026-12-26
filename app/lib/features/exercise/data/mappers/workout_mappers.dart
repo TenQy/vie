@@ -1,8 +1,8 @@
-import '../../../../core/database/app_database.dart';
-import '../../domain/entities/exercise_entity.dart';
-import '../../domain/entities/routine_entity.dart';
-import '../../domain/entities/set_record_entity.dart';
-import '../../domain/entities/workout_session_entity.dart';
+import 'package:vie/core/database/app_database.dart';
+import 'package:vie/features/exercise/domain/entities/exercise_entity.dart';
+import 'package:vie/features/exercise/domain/entities/routine_entity.dart';
+import 'package:vie/features/exercise/domain/entities/set_record_entity.dart';
+import 'package:vie/features/exercise/domain/entities/workout_session_entity.dart';
 
 abstract final class WorkoutMappers {
   static RoutineEntity toRoutineEntity(

@@ -1,7 +1,7 @@
 import 'package:flutter/services.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
-import '../theme/app_colors.dart';
+import 'package:vie/core/theme/app_colors.dart';
 
 /// Paints a diagonal refractive border — brighter frost on opposing corners.
 class CrystalRimPainter extends CustomPainter {

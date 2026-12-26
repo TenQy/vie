@@ -1,7 +1,7 @@
 import 'package:drift/drift.dart';
-import '../../../../core/database/app_database.dart';
-import '../../domain/entities/account_entity.dart';
-import '../../domain/entities/transaction_entity.dart';
+import 'package:vie/core/database/app_database.dart';
+import 'package:vie/features/finances/domain/entities/account_entity.dart';
+import 'package:vie/features/finances/domain/entities/transaction_entity.dart';
 
 /// Applies (sign = +1) or reverts (sign = -1) the balance side effects of a transaction.
 ///

@@ -1,4 +1,4 @@
-import 'package:app/core/utils/money_formatter.dart';
+import 'package:vie/core/utils/money_formatter.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

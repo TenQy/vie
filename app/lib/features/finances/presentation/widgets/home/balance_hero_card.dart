@@ -1,8 +1,8 @@
 import 'package:material_ui/material_ui.dart';
-import '../../../../../core/theme/theme.dart';
-import '../../../../../core/widgets/money_text.dart';
-import '../../../domain/entities/finances_summary_entity.dart';
-import '../shared/hero_glass_surface.dart';
+import 'package:vie/core/theme/theme.dart';
+import 'package:vie/core/widgets/money_text.dart';
+import 'package:vie/features/finances/domain/entities/finances_summary_entity.dart';
+import 'package:vie/features/finances/presentation/widgets/shared/hero_glass_surface.dart';
 
 /// Main aurora-frost summary card for the Finances home screen.
 class BalanceHeroCard extends StatelessWidget {

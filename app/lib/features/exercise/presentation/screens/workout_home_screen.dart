@@ -1,20 +1,20 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
-import '../../../../core/theme/theme.dart';
-import '../../../../core/utils/date_helpers.dart';
-import '../../../../core/widgets/app_bottom_nav_bar.dart';
-import '../../../../core/widgets/app_header.dart';
-import '../../../../core/widgets/empty_state.dart';
-import '../../domain/entities/routine_entity.dart';
-import '../../domain/entities/workout_session_entity.dart';
-import '../controllers/active_workout_controller.dart';
-import '../controllers/routine_list_controller.dart';
-import '../providers/workout_repository_provider.dart';
-import '../widgets/home/home.dart';
-import 'active_workout_screen.dart';
-import 'routine_editor_screen.dart';
-import 'workout_settings_screen.dart';
+import 'package:vie/core/theme/theme.dart';
+import 'package:vie/core/utils/date_helpers.dart';
+import 'package:vie/core/widgets/app_bottom_nav_bar.dart';
+import 'package:vie/core/widgets/app_header.dart';
+import 'package:vie/core/widgets/empty_state.dart';
+import 'package:vie/features/exercise/domain/entities/routine_entity.dart';
+import 'package:vie/features/exercise/domain/entities/workout_session_entity.dart';
+import 'package:vie/features/exercise/presentation/controllers/active_workout_controller.dart';
+import 'package:vie/features/exercise/presentation/controllers/routine_list_controller.dart';
+import 'package:vie/features/exercise/presentation/providers/workout_repository_provider.dart';
+import 'package:vie/features/exercise/presentation/widgets/home/home.dart';
+import 'package:vie/features/exercise/presentation/screens/active_workout_screen.dart';
+import 'package:vie/features/exercise/presentation/screens/routine_editor_screen.dart';
+import 'package:vie/features/exercise/presentation/screens/workout_settings_screen.dart';
 
 class WorkoutHomeScreen extends ConsumerWidget {
   const WorkoutHomeScreen({super.key});

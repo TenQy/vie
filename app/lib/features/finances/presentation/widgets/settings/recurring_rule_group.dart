@@ -1,16 +1,16 @@
 import 'package:flutter/services.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
-import '../../../../../core/theme/theme.dart';
-import '../../../../../core/utils/date_helpers.dart';
-import '../../../../../core/widgets/ice_grouped_list.dart';
-import '../../../../../core/widgets/money_text.dart';
-import '../../../domain/entities/account_entity.dart';
-import '../../../domain/entities/category_entity.dart';
-import '../../../domain/entities/pocket_entity.dart';
-import '../../../domain/entities/recurring_rule_entity.dart';
-import '../../utils/finances_visuals.dart';
-import '../shared/money_endpoint.dart';
+import 'package:vie/core/theme/theme.dart';
+import 'package:vie/core/utils/date_helpers.dart';
+import 'package:vie/core/widgets/ice_grouped_list.dart';
+import 'package:vie/core/widgets/money_text.dart';
+import 'package:vie/features/finances/domain/entities/account_entity.dart';
+import 'package:vie/features/finances/domain/entities/category_entity.dart';
+import 'package:vie/features/finances/domain/entities/pocket_entity.dart';
+import 'package:vie/features/finances/domain/entities/recurring_rule_entity.dart';
+import 'package:vie/features/finances/presentation/utils/finances_visuals.dart';
+import 'package:vie/features/finances/presentation/widgets/shared/money_endpoint.dart';
 
 /// Compact frosted group container for recurring expense or income rows.
 class RecurringRuleGroup extends StatelessWidget {

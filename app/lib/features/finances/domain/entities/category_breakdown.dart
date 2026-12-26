@@ -1,5 +1,5 @@
-import 'category_entity.dart';
-import 'transaction_entity.dart';
+import 'package:vie/features/finances/domain/entities/category_entity.dart';
+import 'package:vie/features/finances/domain/entities/transaction_entity.dart';
 
 /// Aggregated total and share for a single category within a period.
 class CategoryBreakdownEntry {

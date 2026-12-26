@@ -1,5 +1,5 @@
 import 'package:material_ui/material_ui.dart';
-import '../../../../../core/theme/theme.dart';
+import 'package:vie/core/theme/theme.dart';
 
 /// Shared frosted glass account card container with a softly blended
 /// watermark icon and ambient corner glow instead of a boxed icon badge.

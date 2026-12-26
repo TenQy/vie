@@ -1,6 +1,6 @@
-import '../../../domain/entities/account_entity.dart';
-import '../../../domain/entities/pocket_entity.dart';
-import '../../../domain/entities/transaction_entity.dart';
+import 'package:vie/features/finances/domain/entities/account_entity.dart';
+import 'package:vie/features/finances/domain/entities/pocket_entity.dart';
+import 'package:vie/features/finances/domain/entities/transaction_entity.dart';
 
 /// Represents a selectable account or pocket endpoint with grouping metadata.
 class MoneyEndpoint {

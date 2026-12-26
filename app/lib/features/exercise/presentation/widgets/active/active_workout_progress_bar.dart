@@ -1,5 +1,5 @@
 import 'package:material_ui/material_ui.dart';
-import '../../../../../core/theme/theme.dart';
+import 'package:vie/core/theme/theme.dart';
 
 class ActiveWorkoutProgressBar extends StatelessWidget {
   final int completedSets;

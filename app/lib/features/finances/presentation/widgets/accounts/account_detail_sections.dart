@@ -1,20 +1,20 @@
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
-import '../../../../../core/theme/theme.dart';
-import '../../../../../core/widgets/ice_ghost_button.dart';
-import '../../../domain/entities/account_entity.dart';
-import '../../../domain/entities/category_entity.dart';
-import '../../../domain/entities/pocket_entity.dart';
-import '../../../domain/entities/transaction_entity.dart';
-import '../../screens/account_detail_screen.dart';
-import '../../screens/pocket_detail_screen.dart';
-import '../shared/transaction_form_sheet.dart';
-import 'account_card.dart';
-import 'account_detail_tabs.dart';
-import 'card_form_sheet.dart';
-import 'credit_card_tile.dart';
-import 'pocket_card.dart';
-import 'pocket_form_sheet.dart';
+import 'package:vie/core/theme/theme.dart';
+import 'package:vie/core/widgets/ice_ghost_button.dart';
+import 'package:vie/features/finances/domain/entities/account_entity.dart';
+import 'package:vie/features/finances/domain/entities/category_entity.dart';
+import 'package:vie/features/finances/domain/entities/pocket_entity.dart';
+import 'package:vie/features/finances/domain/entities/transaction_entity.dart';
+import 'package:vie/features/finances/presentation/screens/account_detail_screen.dart';
+import 'package:vie/features/finances/presentation/screens/pocket_detail_screen.dart';
+import 'package:vie/features/finances/presentation/widgets/shared/transaction_form_sheet.dart';
+import 'package:vie/features/finances/presentation/widgets/accounts/account_card.dart';
+import 'package:vie/features/finances/presentation/widgets/accounts/account_detail_tabs.dart';
+import 'package:vie/features/finances/presentation/widgets/accounts/card_form_sheet.dart';
+import 'package:vie/features/finances/presentation/widgets/accounts/credit_card_tile.dart';
+import 'package:vie/features/finances/presentation/widgets/accounts/pocket_card.dart';
+import 'package:vie/features/finances/presentation/widgets/accounts/pocket_form_sheet.dart';
 
 /// Swipeable `Tarjetas | Apartados` layout for bank containers with debit cards.
 class InstitutionTabbedBody extends StatefulWidget {

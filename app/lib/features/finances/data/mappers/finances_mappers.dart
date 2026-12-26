@@ -1,11 +1,11 @@
 import 'package:drift/drift.dart';
-import '../../../../core/database/app_database.dart';
-import '../../domain/entities/account_entity.dart';
-import '../../domain/entities/category_entity.dart';
-import '../../domain/entities/pocket_entity.dart';
-import '../../domain/entities/quick_template_entity.dart';
-import '../../domain/entities/recurring_rule_entity.dart';
-import '../../domain/entities/transaction_entity.dart';
+import 'package:vie/core/database/app_database.dart';
+import 'package:vie/features/finances/domain/entities/account_entity.dart';
+import 'package:vie/features/finances/domain/entities/category_entity.dart';
+import 'package:vie/features/finances/domain/entities/pocket_entity.dart';
+import 'package:vie/features/finances/domain/entities/quick_template_entity.dart';
+import 'package:vie/features/finances/domain/entities/recurring_rule_entity.dart';
+import 'package:vie/features/finances/domain/entities/transaction_entity.dart';
 
 extension FinanceAccountMapper on FinanceAccount {
   AccountEntity toEntity() => AccountEntity(

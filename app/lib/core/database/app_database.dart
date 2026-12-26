@@ -1,8 +1,8 @@
 import 'package:drift/drift.dart';
 import 'package:drift_flutter/drift_flutter.dart';
-import 'tables/finance_tables.dart';
-import 'tables/routine_tables.dart';
-import 'tables/workout_tables.dart';
+import 'package:vie/core/database/tables/finance_tables.dart';
+import 'package:vie/core/database/tables/routine_tables.dart';
+import 'package:vie/core/database/tables/workout_tables.dart';
 
 part 'app_database.g.dart';
 
@@ -29,6 +29,9 @@ class AppDatabase extends _$AppDatabase {
   @override
   MigrationStrategy get migration => MigrationStrategy(
         onCreate: (m) => m.createAll(),
+        beforeOpen: (details) async {
+          await customStatement('PRAGMA foreign_keys = ON');
+        },
         onUpgrade: (m, from, to) async {
           if (from < 2) {
             // createTable uses the latest v6 schema with all columns included.

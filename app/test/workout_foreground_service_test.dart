@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:app/core/services/workout_foreground_service.dart';
-import 'package:app/features/exercise/presentation/controllers/rest_timer_controller.dart';
+import 'package:vie/core/services/workout_foreground_service.dart';
+import 'package:vie/features/exercise/presentation/controllers/rest_timer_controller.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();

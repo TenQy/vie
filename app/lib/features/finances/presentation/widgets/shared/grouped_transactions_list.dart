@@ -1,12 +1,12 @@
 import 'package:material_ui/material_ui.dart';
-import '../../../../../core/theme/theme.dart';
-import '../../../../../core/utils/date_helpers.dart';
-import '../../../domain/entities/account_entity.dart';
-import '../../../domain/entities/category_entity.dart';
-import '../../../domain/entities/pocket_entity.dart';
-import '../../../domain/entities/transaction_entity.dart';
-import 'transaction_form_sheet.dart';
-import 'transaction_tile.dart';
+import 'package:vie/core/theme/theme.dart';
+import 'package:vie/core/utils/date_helpers.dart';
+import 'package:vie/features/finances/domain/entities/account_entity.dart';
+import 'package:vie/features/finances/domain/entities/category_entity.dart';
+import 'package:vie/features/finances/domain/entities/pocket_entity.dart';
+import 'package:vie/features/finances/domain/entities/transaction_entity.dart';
+import 'package:vie/features/finances/presentation/widgets/shared/transaction_form_sheet.dart';
+import 'package:vie/features/finances/presentation/widgets/shared/transaction_tile.dart';
 
 /// Displays transactions grouped under clean day headers (Hoy, Ayer, etc.).
 class GroupedTransactionsList extends StatelessWidget {

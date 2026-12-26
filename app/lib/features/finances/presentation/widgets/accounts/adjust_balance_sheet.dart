@@ -1,14 +1,14 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
-import '../../../../../core/theme/ice_input_decoration.dart';
-import '../../../../../core/theme/theme.dart';
-import '../../../../../core/utils/money_formatter.dart';
-import '../../../../../core/utils/money_input_formatter.dart';
-import '../../../../../core/widgets/ice_bottom_sheet.dart';
-import '../../../../../core/widgets/ice_primary_button.dart';
-import '../../../../../core/widgets/money_text.dart';
-import '../../../../../core/widgets/safe_action.dart';
-import '../../providers/finances_repository_provider.dart';
+import 'package:vie/core/theme/ice_input_decoration.dart';
+import 'package:vie/core/theme/theme.dart';
+import 'package:vie/core/utils/money_formatter.dart';
+import 'package:vie/core/utils/money_input_formatter.dart';
+import 'package:vie/core/widgets/ice_bottom_sheet.dart';
+import 'package:vie/core/widgets/ice_primary_button.dart';
+import 'package:vie/core/widgets/money_text.dart';
+import 'package:vie/core/widgets/safe_action.dart';
+import 'package:vie/features/finances/presentation/providers/finances_repository_provider.dart';
 
 /// Frosted sheet to reconcile an account or pocket balance with live delta preview.
 Future<void> showAdjustBalanceSheet(

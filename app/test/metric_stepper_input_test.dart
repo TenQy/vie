@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
-import 'package:app/core/widgets/metric_stepper_input.dart';
+import 'package:vie/core/widgets/metric_stepper_input.dart';
 
 void main() {
   group('MetricStepperInput', () {

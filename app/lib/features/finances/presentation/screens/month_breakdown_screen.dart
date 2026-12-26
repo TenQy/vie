@@ -2,18 +2,18 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
-import '../../../../core/theme/theme.dart';
-import '../../../../core/utils/date_helpers.dart';
-import '../../../../core/widgets/app_header.dart';
-import '../../../../core/widgets/ice_background.dart';
-import '../../../../core/widgets/money_text.dart';
-import '../../domain/entities/category_breakdown.dart';
-import '../../domain/entities/transaction_entity.dart';
-import '../controllers/finances_providers.dart';
-import '../utils/finances_visuals.dart';
-import '../widgets/accounts/account_glass_surface.dart';
-import '../widgets/shared/grouped_transactions_list.dart';
-import '../widgets/transactions/category_donut_chart.dart';
+import 'package:vie/core/theme/theme.dart';
+import 'package:vie/core/utils/date_helpers.dart';
+import 'package:vie/core/widgets/app_header.dart';
+import 'package:vie/core/widgets/ice_background.dart';
+import 'package:vie/core/widgets/money_text.dart';
+import 'package:vie/features/finances/domain/entities/category_breakdown.dart';
+import 'package:vie/features/finances/domain/entities/transaction_entity.dart';
+import 'package:vie/features/finances/presentation/controllers/finances_providers.dart';
+import 'package:vie/features/finances/presentation/utils/finances_visuals.dart';
+import 'package:vie/features/finances/presentation/widgets/accounts/account_glass_surface.dart';
+import 'package:vie/features/finances/presentation/widgets/shared/grouped_transactions_list.dart';
+import 'package:vie/features/finances/presentation/widgets/transactions/category_donut_chart.dart';
 
 /// Monthly spending/income breakdown with interactive pastel donut chart.
 class MonthBreakdownScreen extends ConsumerStatefulWidget {

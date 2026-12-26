@@ -1,9 +1,9 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:drift/native.dart';
-import 'package:app/core/database/app_database.dart';
-import 'package:app/features/exercise/data/repositories/workout_repository_impl.dart';
-import 'package:app/features/exercise/domain/entities/exercise_entity.dart';
-import 'package:app/features/exercise/domain/entities/routine_entity.dart';
+import 'package:vie/core/database/app_database.dart';
+import 'package:vie/features/exercise/data/repositories/workout_repository_impl.dart';
+import 'package:vie/features/exercise/domain/entities/exercise_entity.dart';
+import 'package:vie/features/exercise/domain/entities/routine_entity.dart';
 
 void main() {
   test('saveRoutineWithExercises saves exercises and emits atomically in watchRoutines',

@@ -1,9 +1,9 @@
 import 'package:flutter/services.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
-import '../../../../../core/theme/theme.dart';
-import '../../../../../core/widgets/money_text.dart';
-import '../../../domain/entities/recurring_rule_entity.dart';
+import 'package:vie/core/theme/theme.dart';
+import 'package:vie/core/widgets/money_text.dart';
+import 'package:vie/features/finances/domain/entities/recurring_rule_entity.dart';
 
 /// Compact frosted card shown on Inicio only when manual recurring rules are due.
 class PendingRecurringCard extends StatelessWidget {

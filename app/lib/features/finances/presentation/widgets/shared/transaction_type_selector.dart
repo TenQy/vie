@@ -1,8 +1,8 @@
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
-import '../../../../../core/theme/theme.dart';
-import '../../../domain/entities/transaction_entity.dart';
-import '../../utils/finances_visuals.dart';
+import 'package:vie/core/theme/theme.dart';
+import 'package:vie/features/finances/domain/entities/transaction_entity.dart';
+import 'package:vie/features/finances/presentation/utils/finances_visuals.dart';
 
 /// Option A selector: 3 primary types in a fixed segmented bar, plus 2 subtle
 /// secondary pills below (no horizontal scrolling required).

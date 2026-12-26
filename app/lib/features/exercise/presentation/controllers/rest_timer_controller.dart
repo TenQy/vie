@@ -1,7 +1,7 @@
 import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import '../../../../core/services/workout_alert_service.dart';
-import '../../../../core/services/workout_foreground_service.dart';
+import 'package:vie/core/services/workout_alert_service.dart';
+import 'package:vie/core/services/workout_foreground_service.dart';
 
 class RestTimerState {
   final int remainingSeconds;

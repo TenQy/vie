@@ -1,10 +1,10 @@
-import '../entities/account_entity.dart';
-import '../entities/category_entity.dart';
-import '../entities/finances_backup_summary.dart';
-import '../entities/pocket_entity.dart';
-import '../entities/quick_template_entity.dart';
-import '../entities/recurring_rule_entity.dart';
-import '../entities/transaction_entity.dart';
+import 'package:vie/features/finances/domain/entities/account_entity.dart';
+import 'package:vie/features/finances/domain/entities/category_entity.dart';
+import 'package:vie/features/finances/domain/entities/finances_backup_summary.dart';
+import 'package:vie/features/finances/domain/entities/pocket_entity.dart';
+import 'package:vie/features/finances/domain/entities/quick_template_entity.dart';
+import 'package:vie/features/finances/domain/entities/recurring_rule_entity.dart';
+import 'package:vie/features/finances/domain/entities/transaction_entity.dart';
 
 /// Thrown when an operation references an account or pocket that no longer exists
 /// or has been archived.

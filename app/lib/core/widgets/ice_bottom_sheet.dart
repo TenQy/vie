@@ -1,6 +1,6 @@
 import 'dart:ui';
 import 'package:material_ui/material_ui.dart';
-import '../theme/app_colors.dart';
+import 'package:vie/core/theme/app_colors.dart';
 
 /// Shows a frosted-ice bottom sheet with keyboard padding outside the blur layer
 /// so IME animations stay fluid.

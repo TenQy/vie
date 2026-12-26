@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'app_colors.dart';
+import 'package:vie/core/theme/app_colors.dart';
 
 abstract final class AppTypography {
   static const List<FontFeature> tabular = [FontFeature.tabularFigures()];

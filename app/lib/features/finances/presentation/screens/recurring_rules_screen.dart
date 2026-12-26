@@ -1,22 +1,22 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
-import '../../../../core/theme/theme.dart';
-import '../../../../core/utils/date_helpers.dart';
-import '../../../../core/utils/money_formatter.dart';
-import '../../../../core/widgets/app_header.dart';
-import '../../../../core/widgets/ice_background.dart';
-import '../../../../core/widgets/ice_confirm_dialog.dart';
-import '../../../../core/widgets/ice_ghost_button.dart';
-import '../../../../core/widgets/ice_toast.dart';
-import '../../../../core/widgets/money_text.dart';
-import '../../domain/entities/recurring_rule_entity.dart';
-import '../../domain/repositories/finances_repository.dart';
-import '../controllers/finances_providers.dart';
-import '../providers/finances_repository_provider.dart';
-import '../widgets/settings/recurring_rule_form_sheet.dart';
-import '../widgets/settings/recurring_rule_group.dart';
-import '../widgets/shared/hero_glass_surface.dart';
+import 'package:vie/core/theme/theme.dart';
+import 'package:vie/core/utils/date_helpers.dart';
+import 'package:vie/core/utils/money_formatter.dart';
+import 'package:vie/core/widgets/app_header.dart';
+import 'package:vie/core/widgets/ice_background.dart';
+import 'package:vie/core/widgets/ice_confirm_dialog.dart';
+import 'package:vie/core/widgets/ice_ghost_button.dart';
+import 'package:vie/core/widgets/ice_toast.dart';
+import 'package:vie/core/widgets/money_text.dart';
+import 'package:vie/features/finances/domain/entities/recurring_rule_entity.dart';
+import 'package:vie/features/finances/domain/repositories/finances_repository.dart';
+import 'package:vie/features/finances/presentation/controllers/finances_providers.dart';
+import 'package:vie/features/finances/presentation/providers/finances_repository_provider.dart';
+import 'package:vie/features/finances/presentation/widgets/settings/recurring_rule_form_sheet.dart';
+import 'package:vie/features/finances/presentation/widgets/settings/recurring_rule_group.dart';
+import 'package:vie/features/finances/presentation/widgets/shared/hero_glass_surface.dart';
 
 /// Lists and manages recurring fixed expenses or recurring income rules.
 class RecurringRulesScreen extends ConsumerWidget {

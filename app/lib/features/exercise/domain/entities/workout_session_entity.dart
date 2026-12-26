@@ -1,4 +1,4 @@
-import 'set_record_entity.dart';
+import 'package:vie/features/exercise/domain/entities/set_record_entity.dart';
 
 class WorkoutSessionEntity {
   final String id;

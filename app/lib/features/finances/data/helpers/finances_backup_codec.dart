@@ -1,13 +1,13 @@
 import 'dart:convert';
-import '../../../../core/database/app_database.dart';
-import '../../domain/entities/account_entity.dart';
-import '../../domain/entities/category_entity.dart';
-import '../../domain/entities/finances_backup_summary.dart';
-import '../../domain/entities/pocket_entity.dart';
-import '../../domain/entities/quick_template_entity.dart';
-import '../../domain/entities/recurring_rule_entity.dart';
-import '../../domain/entities/transaction_entity.dart';
-import '../mappers/finances_mappers.dart';
+import 'package:vie/core/database/app_database.dart';
+import 'package:vie/features/finances/domain/entities/account_entity.dart';
+import 'package:vie/features/finances/domain/entities/category_entity.dart';
+import 'package:vie/features/finances/domain/entities/finances_backup_summary.dart';
+import 'package:vie/features/finances/domain/entities/pocket_entity.dart';
+import 'package:vie/features/finances/domain/entities/quick_template_entity.dart';
+import 'package:vie/features/finances/domain/entities/recurring_rule_entity.dart';
+import 'package:vie/features/finances/domain/entities/transaction_entity.dart';
+import 'package:vie/features/finances/data/mappers/finances_mappers.dart';
 
 /// Parsed and validated Finances backup ready to restore atomically.
 class DecodedFinancesBackup {

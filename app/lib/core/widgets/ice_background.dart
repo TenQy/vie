@@ -1,6 +1,6 @@
 import 'dart:math' as math;
 import 'package:material_ui/material_ui.dart';
-import '../theme/app_colors.dart';
+import 'package:vie/core/theme/app_colors.dart';
 
 enum IceIntensity {
   subtle(0.65),
