@@ -8,31 +8,40 @@ import 'package:vie/core/widgets/empty_state.dart';
 import 'package:vie/core/widgets/ice_toast.dart';
 import 'package:vie/features/finances/domain/entities/account_entity.dart';
 import 'package:vie/features/finances/domain/entities/balance_check.dart';
+import 'package:vie/features/finances/domain/entities/home_alert.dart';
 import 'package:vie/features/finances/domain/entities/quick_template_entity.dart';
 import 'package:vie/features/finances/domain/entities/recurring_rule_entity.dart';
+import 'package:vie/features/finances/domain/entities/transaction_entity.dart';
 import 'package:vie/features/finances/domain/repositories/finances_repository.dart';
 import 'package:vie/features/finances/presentation/controllers/finances_providers.dart';
 import 'package:vie/features/finances/presentation/providers/finances_repository_provider.dart';
+import 'package:vie/features/finances/presentation/screens/finances_settings_screen.dart';
+import 'package:vie/features/finances/presentation/screens/recurring_rules_screen.dart';
 import 'package:vie/features/finances/presentation/utils/finances_visuals.dart';
 import 'package:vie/features/finances/presentation/widgets/accounts/account_form_sheet.dart';
 import 'package:vie/features/finances/presentation/widgets/home/balance_hero_card.dart';
 import 'package:vie/features/finances/presentation/widgets/home/credit_coverage_card.dart';
-import 'package:vie/features/finances/presentation/widgets/home/pending_recurring_card.dart';
-import 'package:vie/features/finances/presentation/widgets/home/pockets_strip.dart';
+import 'package:vie/features/finances/presentation/widgets/home/home_alerts_strip.dart';
 import 'package:vie/features/finances/presentation/widgets/home/quick_actions_row.dart';
 import 'package:vie/features/finances/presentation/widgets/shared/balance_warning_dialog.dart';
 import 'package:vie/features/finances/presentation/widgets/shared/grouped_transactions_list.dart';
+import 'package:vie/features/finances/presentation/widgets/shared/transaction_form_sheet.dart';
 import 'package:vie/features/finances/presentation/widgets/templates/quick_template_form_sheet.dart';
-import 'package:vie/features/finances/presentation/screens/finances_settings_screen.dart';
-import 'package:vie/features/finances/presentation/screens/pocket_detail_screen.dart';
 
-class FinancesHomeScreen extends ConsumerWidget {
+class FinancesHomeScreen extends ConsumerStatefulWidget {
   final VoidCallback onOpenAccounts;
 
   const FinancesHomeScreen({super.key, required this.onOpenAccounts});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<FinancesHomeScreen> createState() => _FinancesHomeScreenState();
+}
+
+class _FinancesHomeScreenState extends ConsumerState<FinancesHomeScreen> {
+  String? _lockedTemplateId;
+
+  @override
+  Widget build(BuildContext context) {
     final accounts = ref.watch(financeAccountsProvider).valueOrNull ?? const [];
     final pockets = ref.watch(financePocketsProvider).valueOrNull ?? const [];
     final categories =
@@ -43,11 +52,14 @@ class FinancesHomeScreen extends ConsumerWidget {
         ref.watch(financeQuickTemplatesProvider).valueOrNull ?? const [];
     final recurringRules =
         ref.watch(financeRecurringRulesProvider).valueOrNull ?? const [];
-    final dueManualRules = recurringRules
-        .where((r) => !r.autoRegister && r.isDueOn(DateTime.now()))
-        .toList();
+    final masked = ref.watch(privacyModeProvider);
     final summary = ref.watch(financesSummaryProvider);
 
+    final alerts = HomeAlert.build(
+      accounts: accounts,
+      pockets: pockets,
+      recurringRules: recurringRules,
+    );
     final recent = transactions.take(8).toList();
     final onlyEmptyDefaultCash = accounts.isEmpty ||
         (accounts.every(
@@ -88,13 +100,33 @@ class FinancesHomeScreen extends ConsumerWidget {
           : ListView(
               padding: EdgeInsets.fromLTRB(16, topPadding + 8, 16, 112),
               children: [
-                BalanceHeroCard(summary: summary),
-                if (dueManualRules.isNotEmpty) ...[
+                BalanceHeroCard(
+                  summary: summary,
+                  masked: masked,
+                  onTogglePrivacy: () => ref
+                      .read(privacyModeProvider.notifier)
+                      .state = !masked,
+                ),
+                if (alerts.isNotEmpty) ...[
                   const SizedBox(height: 12),
-                  PendingRecurringCard(
-                    dueRules: dueManualRules,
-                    onConfirm: (r) => _executeRecurring(context, ref, r),
-                    onSkip: (r) => _skipRecurring(context, ref, r),
+                  HomeAlertsStrip(
+                    alerts: alerts,
+                    onConfirmRule: (r) => _executeRecurring(context, r),
+                    onSkipRule: (r) => _skipRecurring(context, r),
+                    onPayCreditCard: (acc) => showTransactionFormSheet(
+                      context,
+                      initialType: TransactionType.creditPayment,
+                      preselectedDestinationAccountId: acc.id,
+                    ),
+                    onOpenRule: (r) => Navigator.of(context).push(
+                      MaterialPageRoute<void>(
+                        builder: (_) => RecurringRulesScreen(
+                          mode: r.isTransfer
+                              ? RecurringRuleMode.transfer
+                              : RecurringRuleMode.expense,
+                        ),
+                      ),
+                    ),
                   ),
                 ],
                 const SizedBox(height: 14),
@@ -104,22 +136,12 @@ class FinancesHomeScreen extends ConsumerWidget {
                   const SizedBox(height: 18),
                 QuickActionsRow(
                   templates: templates,
-                  onExecute: (t) => _executeTemplate(context, ref, t),
+                  onExecute: (t) => _executeTemplate(context, t),
                   onAddTemplate: () => showQuickTemplateFormSheet(context),
                   onLongPressTemplate: (t) =>
                       showQuickTemplateFormSheet(context, existing: t),
                 ),
                 const SizedBox(height: 18),
-                PocketsStrip(
-                  pockets: pockets,
-                  accounts: accounts,
-                  onTapPocket: (p) => Navigator.of(context).push(
-                    MaterialPageRoute<void>(
-                      builder: (_) => PocketDetailScreen(pocketId: p.id),
-                    ),
-                  ),
-                ),
-                if (pockets.isNotEmpty) const SizedBox(height: 18),
                 Row(
                   children: [
                     Expanded(
@@ -131,7 +153,7 @@ class FinancesHomeScreen extends ConsumerWidget {
                       ),
                     ),
                     TextButton(
-                      onPressed: onOpenAccounts,
+                      onPressed: widget.onOpenAccounts,
                       child: Text(
                         'Ver cuentas',
                         style: AppTypography.labelSmall.copyWith(
@@ -161,9 +183,10 @@ class FinancesHomeScreen extends ConsumerWidget {
 
   Future<void> _executeTemplate(
     BuildContext context,
-    WidgetRef ref,
     QuickTemplateEntity template,
   ) async {
+    if (_lockedTemplateId == template.id) return;
+
     if (template.sourcePocketId != null || template.sourceAccountId != null) {
       final accounts =
           ref.read(financeAccountsProvider).valueOrNull ?? const [];
@@ -204,9 +227,13 @@ class FinancesHomeScreen extends ConsumerWidget {
       }
     }
 
+    final repo = ref.read(financesRepositoryProvider);
+    _lockedTemplateId = template.id;
+    final String createdTxId;
     try {
-      await ref.read(financesRepositoryProvider).executeQuickTemplate(template);
+      createdTxId = await repo.executeQuickTemplate(template);
     } on ArchivedEndpointException catch (error) {
+      if (_lockedTemplateId == template.id) _lockedTemplateId = null;
       if (!context.mounted) return;
       showIceToast(
         context,
@@ -216,6 +243,7 @@ class FinancesHomeScreen extends ConsumerWidget {
       );
       return;
     } catch (_) {
+      if (_lockedTemplateId == template.id) _lockedTemplateId = null;
       if (!context.mounted) return;
       showIceToast(
         context,
@@ -225,19 +253,35 @@ class FinancesHomeScreen extends ConsumerWidget {
       );
       return;
     }
-    if (!context.mounted) return;
+    if (!context.mounted) {
+      if (_lockedTemplateId == template.id) _lockedTemplateId = null;
+      return;
+    }
     showIceToast(
       context,
       message:
           '${template.title} · ${MoneyFormatter.format(template.amountCents, compactZeroDecimals: true)}',
       icon: LucideIcons.check,
       accent: FinancesVisuals.colorForTransactionType(template.type),
+      duration: const Duration(milliseconds: 4000),
+      actionLabel: 'Deshacer',
+      onAction: () async {
+        try {
+          await repo.deleteTransaction(createdTxId);
+        } catch (_) {
+          // Best-effort undo; repository error already handled safely.
+        }
+      },
+      onDismissed: () {
+        if (_lockedTemplateId == template.id) {
+          _lockedTemplateId = null;
+        }
+      },
     );
   }
 
   Future<void> _executeRecurring(
     BuildContext context,
-    WidgetRef ref,
     RecurringRuleEntity rule,
   ) async {
     try {
@@ -279,7 +323,6 @@ class FinancesHomeScreen extends ConsumerWidget {
 
   Future<void> _skipRecurring(
     BuildContext context,
-    WidgetRef ref,
     RecurringRuleEntity rule,
   ) async {
     try {

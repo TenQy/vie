@@ -1,3 +1,5 @@
+import 'package:flutter/services.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:vie/core/theme/theme.dart';
 import 'package:vie/core/widgets/money_text.dart';
@@ -7,8 +9,15 @@ import 'package:vie/features/finances/presentation/widgets/shared/hero_glass_sur
 /// Main aurora-frost summary card for the Finances home screen.
 class BalanceHeroCard extends StatelessWidget {
   final FinancesSummaryEntity summary;
+  final bool masked;
+  final VoidCallback? onTogglePrivacy;
 
-  const BalanceHeroCard({super.key, required this.summary});
+  const BalanceHeroCard({
+    super.key,
+    required this.summary,
+    this.masked = false,
+    this.onTogglePrivacy,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -23,13 +32,35 @@ class BalanceHeroCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
-            'Disponible libre',
-            style: AppTypography.labelSmall.copyWith(
-              color: AppColors.iceBlue,
-              fontSize: 12,
-              letterSpacing: 0.25,
-            ),
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  'Disponible libre',
+                  style: AppTypography.labelSmall.copyWith(
+                    color: AppColors.iceBlue,
+                    fontSize: 12,
+                    letterSpacing: 0.25,
+                  ),
+                ),
+              ),
+              if (onTogglePrivacy != null)
+                GestureDetector(
+                  behavior: HitTestBehavior.opaque,
+                  onTap: () {
+                    HapticFeedback.selectionClick();
+                    onTogglePrivacy!();
+                  },
+                  child: Padding(
+                    padding: const EdgeInsets.all(4),
+                    child: Icon(
+                      masked ? LucideIcons.eyeOff : LucideIcons.eye,
+                      size: 16,
+                      color: AppColors.iceTextMuted,
+                    ),
+                  ),
+                ),
+            ],
           ),
           const SizedBox(height: 4),
           MoneyText(

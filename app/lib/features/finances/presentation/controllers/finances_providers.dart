@@ -66,6 +66,9 @@ final financeRecurringRulesProvider =
   return ref.watch(financesRepositoryProvider).watchRecurringRules();
 });
 
+/// Global privacy toggle hiding all [MoneyText] figures across the app.
+final privacyModeProvider = StateProvider<bool>((ref) => false);
+
 final selectedFinanceMonthProvider = StateProvider<DateTime>((ref) {
   final now = DateTime.now();
   return DateTime(now.year, now.month);

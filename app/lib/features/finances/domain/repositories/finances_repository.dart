@@ -66,7 +66,8 @@ abstract class FinancesRepository {
   // Quick templates
   Future<void> saveQuickTemplate(QuickTemplateEntity template);
   Future<void> deleteQuickTemplate(String templateId);
-  Future<void> executeQuickTemplate(QuickTemplateEntity template);
+  /// Records a transaction from [template] and returns the created transaction ID.
+  Future<String> executeQuickTemplate(QuickTemplateEntity template);
 
   // Recurring rules (subscriptions, fixed bills, salary)
   Future<void> saveRecurringRule(RecurringRuleEntity rule);

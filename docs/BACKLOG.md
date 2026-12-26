@@ -24,5 +24,7 @@
   - Recordatorios locales antes de la **fecha de corte** y de la **fecha de pago** configuradas en cada tarjeta de crédito.
 - [ ] **Rendimiento anual (%) en cuentas y apartados:**
   - Permitir configurar un porcentaje de incremento anual (ej. tasa de rendimiento), contemplando tanto tasa general por cuenta bancaria (como en Mercado Pago) como tasas distintas por apartado (como en Nu, donde unas cajitas dan más y otras menos).
+- [ ] **Centro de análisis y metas financieras mayores (futura versión):**
+  - Pantalla separada para cuando exista más historial: salario, gastos promedio, tasa de ahorro mensual, comparativa mensual/anual, presupuesto para *"malgastar"* o compras inteligentes, sugerencias y metas grandes con fecha estimada de cumplimiento (sin necesidad de crear un apartado por cada meta).
 
 

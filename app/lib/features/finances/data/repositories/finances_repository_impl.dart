@@ -354,8 +354,8 @@ class FinancesRepositoryImpl implements FinancesRepository {
   }
 
   @override
-  Future<void> executeQuickTemplate(QuickTemplateEntity template) async {
-    await _db.transaction(() async {
+  Future<String> executeQuickTemplate(QuickTemplateEntity template) async {
+    return _db.transaction(() async {
       await _ensureActiveEndpoint(
         accountId: template.sourceAccountId,
         pocketId: template.sourcePocketId,
@@ -366,8 +366,9 @@ class FinancesRepositoryImpl implements FinancesRepository {
       );
 
       final now = DateTime.now();
+      final txId = _uuid.v4();
       final tx = TransactionEntity(
-        id: _uuid.v4(),
+        id: txId,
         type: template.type,
         amountCents: template.amountCents,
         title: template.title,
@@ -382,6 +383,7 @@ class FinancesRepositoryImpl implements FinancesRepository {
       );
       await _db.into(_db.financeTransactions).insert(tx.toCompanion());
       await _applier.apply(tx, sign: 1);
+      return txId;
     });
   }
 

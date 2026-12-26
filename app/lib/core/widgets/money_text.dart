@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:vie/core/theme/theme.dart';
+import 'package:vie/core/widgets/privacy_mode_scope.dart';
 
 /// Displays an integer-cent MXN amount with tabular figures and smaller, softer decimals.
 class MoneyText extends StatelessWidget {
@@ -26,7 +27,7 @@ class MoneyText extends StatelessWidget {
       fontFeatures: AppTypography.tabular,
     );
 
-    if (masked) {
+    if (masked || PrivacyModeScope.isMasked(context)) {
       return Text(
         '${prefix ?? ''}\$••••',
         style: effectiveStyle,

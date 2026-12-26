@@ -1,9 +1,11 @@
+import 'dart:async';
 import 'dart:ui';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:vie/core/theme/theme.dart';
 
 OverlayEntry? _activeIceToast;
+VoidCallback? _activeOnDismissed;
 
 /// Shows a sleek frosted-ice floating toast above the detached bottom nav bar.
 void showIceToast(
@@ -12,13 +14,22 @@ void showIceToast(
   IconData icon = LucideIcons.check,
   Color accent = AppColors.iceMint,
   Duration duration = const Duration(milliseconds: 2200),
+  String? actionLabel,
+  VoidCallback? onAction,
+  VoidCallback? onDismissed,
 }) {
   _activeIceToast?.remove();
   _activeIceToast = null;
+  _activeOnDismissed?.call();
+  _activeOnDismissed = null;
 
   final overlay = Overlay.maybeOf(context);
-  if (overlay == null) return;
+  if (overlay == null) {
+    onDismissed?.call();
+    return;
+  }
 
+  _activeOnDismissed = onDismissed;
   late OverlayEntry entry;
   entry = OverlayEntry(
     builder: (_) => _IceToastOverlay(
@@ -26,9 +37,14 @@ void showIceToast(
       icon: icon,
       accent: accent,
       duration: duration,
+      actionLabel: actionLabel,
+      onAction: onAction,
       onDone: () {
         if (_activeIceToast == entry) {
           _activeIceToast = null;
+          final cb = _activeOnDismissed;
+          _activeOnDismissed = null;
+          cb?.call();
         }
         entry.remove();
       },
@@ -43,6 +59,8 @@ class _IceToastOverlay extends StatefulWidget {
   final IconData icon;
   final Color accent;
   final Duration duration;
+  final String? actionLabel;
+  final VoidCallback? onAction;
   final VoidCallback onDone;
 
   const _IceToastOverlay({
@@ -50,6 +68,8 @@ class _IceToastOverlay extends StatefulWidget {
     required this.icon,
     required this.accent,
     required this.duration,
+    this.actionLabel,
+    this.onAction,
     required this.onDone,
   });
 
@@ -62,6 +82,8 @@ class _IceToastOverlayState extends State<_IceToastOverlay>
   late final AnimationController _ctrl;
   late final Animation<double> _fade;
   late final Animation<Offset> _slide;
+  Timer? _timer;
+  bool _dismissing = false;
 
   @override
   void initState() {
@@ -77,16 +99,21 @@ class _IceToastOverlayState extends State<_IceToastOverlay>
       end: Offset.zero,
     ).animate(CurvedAnimation(parent: _ctrl, curve: Curves.easeOutCubic));
 
-    _ctrl.forward();
-    Future<void>.delayed(widget.duration, () async {
-      if (!mounted) return;
-      await _ctrl.reverse();
-      if (mounted) widget.onDone();
-    });
+    unawaited(_ctrl.forward());
+    _timer = Timer(widget.duration, _dismiss);
+  }
+
+  Future<void> _dismiss() async {
+    if (_dismissing || !mounted) return;
+    _dismissing = true;
+    _timer?.cancel();
+    await _ctrl.reverse();
+    if (mounted) widget.onDone();
   }
 
   @override
   void dispose() {
+    _timer?.cancel();
     _ctrl.dispose();
     super.dispose();
   }
@@ -94,11 +121,13 @@ class _IceToastOverlayState extends State<_IceToastOverlay>
   @override
   Widget build(BuildContext context) {
     final bottomInset = MediaQuery.paddingOf(context).bottom + 94;
+    final hasAction = widget.actionLabel != null && widget.onAction != null;
     return Positioned(
       left: 20,
       right: 20,
       bottom: bottomInset,
       child: IgnorePointer(
+        ignoring: !hasAction,
         child: SlideTransition(
           position: _slide,
           child: FadeTransition(
@@ -109,9 +138,11 @@ class _IceToastOverlayState extends State<_IceToastOverlay>
                 child: BackdropFilter(
                   filter: ImageFilter.blur(sigmaX: 16, sigmaY: 16),
                   child: Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 16,
-                      vertical: 11,
+                    padding: EdgeInsets.fromLTRB(
+                      14,
+                      10,
+                      hasAction ? 8 : 16,
+                      10,
                     ),
                     decoration: BoxDecoration(
                       borderRadius: BorderRadius.circular(999),
@@ -165,6 +196,35 @@ class _IceToastOverlayState extends State<_IceToastOverlay>
                             ),
                           ),
                         ),
+                        if (hasAction) ...[
+                          const SizedBox(width: 10),
+                          GestureDetector(
+                            behavior: HitTestBehavior.opaque,
+                            onTap: () {
+                              widget.onAction!();
+                              unawaited(_dismiss());
+                            },
+                            child: Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 10,
+                                vertical: 5,
+                              ),
+                              decoration: BoxDecoration(
+                                borderRadius: BorderRadius.circular(999),
+                                color: widget.accent.withValues(alpha: 0.20),
+                              ),
+                              child: Text(
+                                widget.actionLabel!,
+                                style: AppTypography.labelSmall.copyWith(
+                                  fontSize: 11.5,
+                                  fontWeight: FontWeight.w700,
+                                  color: AppColors.iceTextPrimary,
+                                  decoration: TextDecoration.none,
+                                ),
+                              ),
+                            ),
+                          ),
+                        ],
                       ],
                     ),
                   ),
