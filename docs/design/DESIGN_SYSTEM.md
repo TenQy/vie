@@ -1,81 +1,114 @@
-# Vie — Sistema de Diseño Global
+# Vie — Sistema de Diseño Global ("Hielo / Escarcha")
 
-> Documento vivo del lenguaje visual de **Vie** (aplica a Finanzas y futuros módulos).
-> Cada ajuste de estilo que validemos se refleja aquí para mantener consistencia en toda la app.
+> Lenguaje visual transversal de **Vie** aplicable a **todos** los módulos (Finanzas y futuros módulos).  
+> Las decisiones específicas de cada pantalla viven en `docs/design/<MODULO>_UI.md`.
 
 ---
 
 ## 1. Principios Visuales
 
-1. **Oscuro limpio, no saturado:** fondos profundos con capas tonales sutiles en lugar de bordes duros por todas partes.
-2. **Jerarquía clara por tipografía:** los datos principales (saldos, métricas) resaltan por tamaño y peso, no por cajas dentro de cajas.
-3. **Menos ruido en listas:** las filas de movimientos y elementos repetidos usan espaciado limpio o divisores tenues en vez de encapsular cada renglón en una tarjeta con borde.
-4. **Acciones rápidas al pulgar:** controles táctiles grandes (píldoras/chips) en lugar de dropdowns largos; botón principal accesible desde la barra inferior flotante.
-5. **Color con propósito:** la base es neutra/oscura con acento **Electric Celeste**; cada entidad externa (banco, tarjeta, categoría) aporta solo un **toque sutil** de su color propio.
+1. **Oscuro profundo y sereno:** fondos obsidiana/azul ártico con capas translúcidas en lugar de bordes duros por todas partes.
+2. **Jerarquía por tipografía, no por cajas:** los datos clave resaltan por tamaño, peso y opacidad; no por tarjetas anidadas innecesarias.
+3. **Listas limpias y agrupadas:** las filas repetidas viven dentro de **una sola superficie de cristal** con divisores finos (`0.6px`), nunca en tarjetas pesadas por renglón.
+4. **Acciones rápidas al pulgar:** píldoras/chips táctiles, navegación dentro del mismo sheet (`AnimatedSwitcher`) y botón principal separado en la barra inferior flotante.
+5. **Color con propósito y armonía pastel:** base fría neutra con acentos **hielo pastel**; el color de cada entidad externa (cuenta, categoría, apartado) solo aporta un acento suave.
+6. **Cero componentes Material genéricos sin estilo:** todo el UI usa los componentes `Ice*` y exclusivamente `lucide_icons_flutter` (nunca `Icons.*`, `showModalBottomSheet` directo, `AlertDialog`, `SnackBar`, `DropdownButton` ni `showDatePicker` por defecto).
 
 ---
 
-## 2. Paleta y Superficies (`AppColors`)
+## 2. Paleta Global (`AppColors`)
+
+### Base Hielo / Escarcha (marca global de Vie)
 
 | Token | Hex | Uso |
 | :--- | :--- | :--- |
-| `background` | `#080C14` | Fondo raíz de todas las pantallas |
-| `surface` | `#101724` | Barra flotante, hojas modales, headers |
-| `surfaceCard` | `#141C2B` | Tarjetas principales y grupos de filas |
-| `surfaceElevated` | `#1B2436` | Chips inactivos, controles internos |
-| `border` | `#1F2A3E` | Bordes sutiles (opacidad baja cuando aplique) |
-| `primary` | `#38BDF8` | Acento global de Vie (Electric Celeste) |
-| `secondary` | `#7DD3FC` | Textos de acento y estados suaves |
-| `accent` | `#00E5FF` | Destellos/glow puntual en hero |
-| `textPrimary` | `#F8FAFC` | Títulos y cifras principales |
-| `textSecondary` | `#94A3B8` | Subtítulos, metadatos, decimales tenues |
-| `textMuted` | `#64748B` | Etiquetas discretas y placeholders |
-| `success` / `warning` / `error` | `#10B981` / `#F59E0B` / `#EF4444` | Estados semánticos |
+| `iceBlue` | `#9BC7E8` | Acento principal hielo pastel |
+| `iceLight` | `#CDE5F7` | Extremo claro de gradientes CTA / toggles |
+| `iceDeep` | `#8ABBE0` | Extremo profundo de gradientes CTA / toggles |
+| `frostMist` | `#CFE4F5` | Bordes finos translúcidos (`alpha 0.08–0.30`) y divisores |
+| `iceArcticSteel` | `#5C8FB5` | Halos ambientales y contraste en superficies activas |
+| `iceInk` | `#0A111D` | Texto oscuro sobre botones claros o halos activos |
+| `iceTextPrimary` | `#ECF6FC` | Títulos y cifras principales |
+| `iceTextSoft` | `#D6E9F7` | Subtítulos, labels activos e iconos de header |
+| `iceTextMuted` | `#8CA2BA` | Metadatos, etiquetas discretas y placeholders |
+
+### Superficies de cristal y fondos
+
+| Token | Hex | Uso |
+| :--- | :--- | :--- |
+| `background` | `#080C14` | Fondo raíz oscuro |
+| `iceGlassTop` | `#152235` | Inicio de degradados de cristal / header al scrollear |
+| `iceGlassMid` | `#0E1725` | Punto medio de sheets y modales |
+| `iceGlassBottom` | `#0A111D` | Base de degradados translúcidos |
+| `iceDialogSurface` | `#132033` | Fondo de diálogos `IceConfirmDialog` |
+
+### Acentos semánticos pastel
+
+| Token | Hex | Uso |
+| :--- | :--- | :--- |
+| `iceMint` | `#8ED4B8` | Ahorro, apartados, acciones positivas secundarias |
+| `iceEmerald` | `#96D6A6` | Ingresos, estados cubiertos/restaurados |
+| `iceCoral` | `#E59494` | Gastos, errores, acciones destructivas |
+| `iceDebtAmber` | `#EFC999` | Deuda, alertas no bloqueantes, archivados |
+| `iceLavender` | `#B3A4E8` | Crédito, pagos TDC, gastos fijos/recurrentes |
+
+*(Los tokens `primary` `#38BDF8`, `surface*`, `success`/`warning`/`error` y colores musculares se mantienen solo por compatibilidad con el módulo `exercise` pospuesto.)*
 
 ---
 
-## 3. Tipografía y Números
+## 3. Tipografía, Cifras y Entradas
 
-- **Títulos y cifras:** `Outfit` con `FontFeature.tabularFigures()` en **todos los montos** para que las columnas no "salten".
-- **Texto y etiquetas:** `Inter`.
-- **Formato monetario (`MoneyText`):**
-  - Parte entera grande y sólida (`textPrimary` o color semántico).
-  - Centavos más pequeños (~62–68% del tamaño) y más tenues (`alpha: 0.62`), ej. `$1,234` + `.56`.
-  - Soporte global de **modo privacidad** (oculta montos como `$••••`).
+- **Títulos y cifras:** `Outfit` con `FontFeature.tabularFigures()` en **todos los números** para evitar saltos horizontales.
+- **Cuerpo y etiquetas:** `Inter`.
+- **`MoneyText`:** parte entera sólida y centavos más pequeños (~62–68%) y tenues (`alpha: 0.62`), con soporte para `compactZeroDecimals` y modo privacidad futuro.
+- **`MoneyInputFormatter`:** formato en vivo con separador de miles (`,`) y límite seguro de dígitos/decimales en todos los inputs monetarios.
 
 ---
 
-## 4. Espaciado, Radios y Componentes Base
+## 4. Fondo Ambiental, Navegación y Headers
 
-- **Radio de tarjetas hero / físicas:** `24px`
-- **Radio de contenedores / grupos:** `18px`
-- **Radio de botones / inputs:** `14px`
-- **Radio de pills / barra inferior flotante:** `28px` / `999px`
-- **Barra de navegación inferior:** cápsula flotante de cristal esmerilado (`BackdropFilter` blur + borde helado fino) con indicador activo deslizante en azul hielo pastel, y botón circular `+` separado a la derecha (evita duplicar el FAB y mantiene simetría con 3 pestañas).
-- **Headers (`AppHeader`):** transparentes sin borde inferior ni fondo sólido para que el fondo hielo fluya hasta arriba. Títulos cortos de una sola palabra (`Finanzas`, `Cuentas`, `Movimientos`), **sin subtítulos de relleno** ni prefijos `"Vie · ..."`.
-
----
-
-## 5. Identidad Visual: "Hielo / Escarcha"
-
-La marca personal de **Vie** gira en torno al hielo, los cristales y el frío limpio sobre fondo oscuro profundo:
-
-- **Fondo base ("Glaciar nocturno"):** degradado profundo obsidiana → azul ártico con halos celestes que "respiran" muy despacio.
-- **Animaciones ambientales (probando una por una):**
-  1. `crystalShards` *(versión marcada)* — *(Descartada: demasiado llamativa por sí sola).*
-  2. `snowDrift` — *(Descartada: no convenció).*
-  3. `iceCaustics` + **facetas sutiles** — **En prueba actual:** pozos de luz azul hielo pastel (`#9BC7E8`, `#CFE4F5`, `#5C8FB5`), ondas suaves de refracción y 5 facetas geométricas casi transparentes (`alpha 0.024–0.032`) con trazo `0.7px` pegadas a los bordes.
-  4. `edgeFrost` — *(Alternativa disponible)* escarcha sutil en los bordes y esquinas.
-- **Detalles secundarios / micro-interacciones:** se definirán y añadirán uno a uno después de validar el fondo.
+- **Fondo (`IceBackground`):** degradado nocturno *Glaciar nocturno* con animación `iceCaustics` + 5 facetas geométricas casi transparentes (`alpha 0.024–0.032`, trazo `0.7px`). *(Se descartaron `crystalShards` y `snowDrift` por ser demasiado llamativos.)*
+- **Header (`IceScrollHeaderScaffold` + `AppHeader`):**
+  - Transparente arriba; al hacer scroll (`depth == 0`, ignorando listas anidadas), desvanece suavemente un `BackdropFilter` (`sigma: 18`) con tinte `iceGlassTop` (`0.46`) → `iceGlassBottom` (`0.30`) y línea inferior `frostMist` (`0.13`).
+  - Títulos breves de una palabra cuando sea posible, sin prefijos ni subtítulos de relleno.
+- **Barra de navegación inferior:** cápsula flotante de cristal esmerilado con borde refractivo diagonal, pestañas `Inicio`, `Cuentas`, `Historial` y botón circular **`+`** separado a la derecha.
 
 ---
 
-## 6. Registro de Decisiones de Diseño
+## 5. Librería de Componentes Compartidos (`core/widgets/`)
 
-- *2026-12-24:* Se acuerda mantener un diseño general para toda la app e ir documentándolo aquí en cada iteración.
-- *2026-12-24:* Decimales pequeños y tenues en `MoneyText` + números tabulares.
-- *2026-12-24:* Colores de banco/cuenta usados como acento sutil (Nu morado, MP azul/celeste, Urbani verde, Efectivo esmeralda).
-- *2026-12-24:* Se define la identidad de marca **"Hielo / Escarcha"**; aprobado fondo `iceCaustics` + facetas sutiles (`IceBackground`).
-- *2026-12-24:* Headers minimalistas y transparentes (sin borde ni fondo sólido), títulos de una palabra (`Finanzas`, `Cuentas`, `Movimientos`), cero subtítulos de relleno y sin `+` duplicado en el header.
-- *2026-12-24:* Bottom bar en cristal esmerilado flotante con borde refractivo diagonal (`_CrystalRimPainter`), tinte hielo ahumado, aura fría en pestaña activa, botón circular `+` separado a la derecha, iconos `snowflake` (temporal hasta crear logo propio de flor de hielo) / `creditCard` / `scrollText`, labels `Inicio` / `Cuentas` / `Historial`, hápticos y micro-escala.
-- *2026-12-24:* `EmptyState` rediseñado con icono incrustado en halo de escarcha y 6 marcas hexagonales sutiles (sin círculo/borde duro), tipografía más limpia y copy breve. Botón `IceGhostButton` **sin borde**: nube radial de escarcha detrás del texto, halo suave en el `+` y subrayado degradado frío que se ilumina/ensancha al tocar.
+| Componente | Uso |
+| :--- | :--- |
+| `HeroGlassSurface` | Tarjetas hero de resumen grandes (sin marca de agua en esquina para mantener calma visual). |
+| `AccountGlassSurface` | Tarjetas compactas de entidad con icono/watermark difuminado en el fondo. |
+| `IceGroupedList` + `IceSectionLabel` | Contenedor agrupado de cristal (`radius: 20`, `white @ 0.035`, `frostMist @ 0.09`, divisores `0.6px`). |
+| `IceToggleSwitch` | Switch degradado suave (`iceLight` → `iceDeep`) con transición fluida y sin cápsula negra. |
+| `IcePrimaryButton` | Cápsula degradada hielo pastel (`#CDE5F7` → `#8ABBE0`) para CTA principal. |
+| `IceGhostButton` | Botón **sin borde**: nube radial de escarcha + subrayado frío que se ilumina al tocar. |
+| `IceMoreTrigger` | Disparo compacto `"Más"` para abrir sub-paneles dentro del mismo sheet. |
+| `IcePanelHeader` | Encabezado reutilizable (`‹ Título`) para sub-paneles dentro de sheets. |
+| `IceDatePickerPanel` | Selector de fecha de cristal integrado en sheets (reemplaza `showDatePicker`). |
+| `showIceBottomSheet` | Sheet de cristal ahumado con `BackdropFilter` y handle centrado. |
+| `showIceConfirmDialog` | Diálogo de confirmación de cristal (reemplaza `AlertDialog`). |
+| `showIceToast` | Notificación flotante de cristal (reemplaza `SnackBar`). |
+| `IceArchiveAction` | Acción discreta de texto (sin borde ni relleno pesado) para archivar/eliminar. |
+| `EmptyState` | Icono incrustado en halo de escarcha + copy breve + `IceGhostButton`. |
+| `runSafeAction` | Helper uniforme para persistencia segura con feedback en `IceToast`. |
+
+---
+
+## 6. Reglas Globales de Interacción
+
+1. **Sin `autofocus: true` en sheets:** ningún modal abre el teclado de golpe al entrar; el usuario toca el input cuando decide escribir.
+2. **Sin modales apilados:** paletas de color, iconos, selector de fecha y selectores largos navegan **dentro del mismo sheet** mediante `AnimatedSwitcher`.
+3. **Paleta curada:** 20 colores pastel en 4 familias (*Fríos*, *Morados y rosas*, *Verdes*, *Cálidos y neutros*), sin nombres comerciales ni rueda de color libre; 5 tonos rápidos + hasta **2 recientes**.
+4. **Iconos unificados:** paleta de 35 iconos (`FinancesVisuals.pocketIconGroups`) compartida entre apartados y categorías.
+5. **Orden inteligente por uso:** los selectores de entidades ordenan por frecuencia/recencia de uso real.
+6. **Confirmación de saldo e integridad:** las acciones destructivas o fuera de saldo muestran diálogos/advertencias claras antes de escribir en SQLite.
+
+---
+
+## 7. Registro de Decisiones Globales
+
+- *2026-12-24:* Identidad **"Hielo / Escarcha"**, fondo `iceCaustics`, `MoneyText`, barra inferior de cristal, `EmptyState` e `IceGhostButton` sin borde.
+- *2026-12-25 (`0.1.0`):* Consolidación total del sistema en tokens `AppColors.ice*` (`0` hex literales en `finances/`), eliminación de widgets Material Phase-1, `IceScrollHeaderScaffold`, `IceDatePickerPanel`, `IceToast`, `IceConfirmDialog`, `IceGroupedList`, `IceToggleSwitch` y separación de reglas globales (`DESIGN_SYSTEM.md`) vs. por módulo (`FINANCES_UI.md`).
