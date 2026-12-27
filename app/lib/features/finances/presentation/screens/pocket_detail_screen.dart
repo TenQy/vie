@@ -7,6 +7,7 @@ import 'package:vie/core/utils/date_helpers.dart';
 import 'package:vie/core/widgets/app_header.dart';
 import 'package:vie/core/widgets/ice_background.dart';
 import 'package:vie/core/widgets/ice_confirm_dialog.dart';
+import 'package:vie/core/widgets/ice_toast.dart';
 import 'package:vie/core/widgets/money_text.dart';
 import 'package:vie/core/widgets/safe_action.dart';
 import 'package:vie/features/finances/domain/entities/pocket_entity.dart';
@@ -237,12 +238,26 @@ class PocketDetailScreen extends ConsumerWidget {
       confirmLabel: 'Archivar',
     );
     if (!ok || !context.mounted) return;
+    final repo = ref.read(financesRepositoryProvider);
     final archived = await runSafeAction(
       context,
-      () => ref.read(financesRepositoryProvider).archivePocket(pocket.id),
+      () => repo.archivePocket(pocket.id),
       fallbackMessage: 'No se pudo archivar el apartado.',
     );
-    if (archived && context.mounted) Navigator.of(context).pop();
+    if (!archived || !context.mounted) return;
+    showIceToast(
+      context,
+      message: 'Archivado: ${pocket.name}',
+      icon: LucideIcons.archive,
+      accent: AppColors.iceBlue,
+      duration: const Duration(milliseconds: 4000),
+      actionLabel: 'Deshacer',
+      onAction: () => runDetachedAction(
+        () => repo.restorePocket(pocket.id),
+        debugLabel: 'undo archive pocket',
+      ),
+    );
+    Navigator.of(context).pop();
   }
 }
 

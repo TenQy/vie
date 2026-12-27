@@ -8,6 +8,7 @@ import 'package:vie/core/theme/theme.dart';
 import 'package:vie/core/widgets/ice_bottom_sheet.dart';
 import 'package:vie/core/widgets/ice_confirm_dialog.dart';
 import 'package:vie/core/widgets/ice_primary_button.dart';
+import 'package:vie/core/widgets/ice_toast.dart';
 import 'package:vie/core/widgets/safe_action.dart';
 import 'package:vie/features/finances/domain/entities/category_entity.dart';
 import 'package:vie/features/finances/presentation/controllers/finances_providers.dart';
@@ -281,7 +282,14 @@ class _CategoryFormSheetState extends ConsumerState<_CategoryFormSheet> {
       () => ref.read(financesRepositoryProvider).deleteCategory(existing.id),
       fallbackMessage: 'No se pudo eliminar la categoría.',
     );
-    if (deleted && mounted) Navigator.of(context).pop();
+    if (!deleted || !mounted) return;
+    showIceToast(
+      context,
+      message: 'Categoría eliminada: ${existing.name}',
+      icon: LucideIcons.trash2,
+      accent: AppColors.iceCoral,
+    );
+    Navigator.of(context).pop();
   }
 
   Future<void> _submit() async {
@@ -307,7 +315,14 @@ class _CategoryFormSheetState extends ConsumerState<_CategoryFormSheet> {
       () => ref.read(financesRepositoryProvider).saveCategory(category),
       fallbackMessage: 'No se pudo guardar la categoría.',
     );
-    if (saved && mounted) Navigator.of(context).pop();
+    if (!saved || !mounted) return;
+    showIceToast(
+      context,
+      message: existing == null
+          ? 'Categoría creada: $name'
+          : 'Categoría guardada: $name',
+    );
+    Navigator.of(context).pop();
   }
 }
 

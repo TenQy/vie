@@ -1,5 +1,6 @@
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:uuid/uuid.dart';
 import 'package:vie/core/theme/ice_input_decoration.dart';
@@ -9,6 +10,7 @@ import 'package:vie/core/utils/money_input_formatter.dart';
 import 'package:vie/core/widgets/ice_bottom_sheet.dart';
 import 'package:vie/core/widgets/ice_confirm_dialog.dart';
 import 'package:vie/core/widgets/ice_primary_button.dart';
+import 'package:vie/core/widgets/ice_toast.dart';
 import 'package:vie/core/widgets/safe_action.dart';
 import 'package:vie/features/finances/domain/entities/account_entity.dart';
 import 'package:vie/features/finances/domain/entities/pocket_entity.dart';
@@ -276,12 +278,26 @@ class _PocketFormSheetState extends ConsumerState<_PocketFormSheet> {
       confirmLabel: 'Archivar',
     );
     if (!ok || !mounted) return;
+    final repo = ref.read(financesRepositoryProvider);
     final archived = await runSafeAction(
       context,
-      () => ref.read(financesRepositoryProvider).archivePocket(existing.id),
+      () => repo.archivePocket(existing.id),
       fallbackMessage: 'No se pudo archivar el apartado.',
     );
-    if (archived && mounted) Navigator.of(context).pop();
+    if (!archived || !mounted) return;
+    showIceToast(
+      context,
+      message: 'Archivado: ${existing.name}',
+      icon: LucideIcons.archive,
+      accent: AppColors.iceBlue,
+      duration: const Duration(milliseconds: 4000),
+      actionLabel: 'Deshacer',
+      onAction: () => runDetachedAction(
+        () => repo.restorePocket(existing.id),
+        debugLabel: 'undo archive pocket',
+      ),
+    );
+    Navigator.of(context).pop();
   }
 
   Future<void> _submit() async {
@@ -325,7 +341,14 @@ class _PocketFormSheetState extends ConsumerState<_PocketFormSheet> {
           ),
       fallbackMessage: 'No se pudo guardar el apartado.',
     );
-    if (saved && mounted) Navigator.of(context).pop();
+    if (!saved || !mounted) return;
+    showIceToast(
+      context,
+      message: widget.existing == null
+          ? 'Apartado creado: $name'
+          : 'Apartado guardado: $name',
+    );
+    Navigator.of(context).pop();
   }
 }
 

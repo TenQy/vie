@@ -11,6 +11,7 @@ import 'package:vie/core/widgets/ice_bottom_sheet.dart';
 import 'package:vie/core/widgets/ice_confirm_dialog.dart';
 import 'package:vie/core/widgets/ice_date_picker_panel.dart';
 import 'package:vie/core/widgets/ice_primary_button.dart';
+import 'package:vie/core/widgets/ice_toast.dart';
 import 'package:vie/core/widgets/safe_action.dart';
 import 'package:vie/features/finances/domain/constants/finance_ids.dart';
 import 'package:vie/features/finances/domain/entities/category_entity.dart';
@@ -466,14 +467,26 @@ class _RecurringRuleFormSheetState
       icon: LucideIcons.trash2,
     );
     if (!ok || !mounted) return;
+    final repo = ref.read(financesRepositoryProvider);
     final deleted = await runSafeAction(
       context,
-      () => ref
-          .read(financesRepositoryProvider)
-          .deleteRecurringRule(existing.id),
+      () => repo.deleteRecurringRule(existing.id),
       fallbackMessage: 'No se pudo eliminar la regla.',
     );
-    if (deleted && mounted) Navigator.of(context).pop();
+    if (!deleted || !mounted) return;
+    showIceToast(
+      context,
+      message: 'Regla eliminada: ${existing.title}',
+      icon: LucideIcons.trash2,
+      accent: AppColors.iceCoral,
+      duration: const Duration(milliseconds: 4000),
+      actionLabel: 'Deshacer',
+      onAction: () => runDetachedAction(
+        () => repo.saveRecurringRule(existing),
+        debugLabel: 'undo delete recurring rule',
+      ),
+    );
+    Navigator.of(context).pop();
   }
 
   Future<void> _submit(List<CategoryEntity> allCats) async {
@@ -549,6 +562,13 @@ class _RecurringRuleFormSheetState
       () => ref.read(financesRepositoryProvider).saveRecurringRule(rule),
       fallbackMessage: 'No se pudo guardar la regla.',
     );
-    if (saved && mounted) Navigator.of(context).pop();
+    if (!saved || !mounted) return;
+    showIceToast(
+      context,
+      message: widget.existing == null
+          ? 'Regla creada: $title'
+          : 'Regla guardada: $title',
+    );
+    Navigator.of(context).pop();
   }
 }

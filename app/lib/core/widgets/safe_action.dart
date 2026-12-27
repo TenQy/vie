@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
@@ -28,4 +29,19 @@ Future<bool> runSafeAction(
     }
     return false;
   }
+}
+
+/// Runs a fire-and-forget async action (such as toast undo) without relying on
+/// a widget's [BuildContext] or [WidgetRef] remaining mounted.
+void runDetachedAction(
+  Future<void> Function() action, {
+  String debugLabel = 'detached action',
+}) {
+  unawaited(
+    action().catchError((Object error, StackTrace stackTrace) {
+      if (kDebugMode) {
+        debugPrint('$debugLabel failed: $error\n$stackTrace');
+      }
+    }),
+  );
 }

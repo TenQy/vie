@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:uuid/uuid.dart';
 import 'package:vie/core/theme/ice_input_decoration.dart';
@@ -8,6 +9,7 @@ import 'package:vie/core/utils/money_input_formatter.dart';
 import 'package:vie/core/widgets/ice_bottom_sheet.dart';
 import 'package:vie/core/widgets/ice_confirm_dialog.dart';
 import 'package:vie/core/widgets/ice_primary_button.dart';
+import 'package:vie/core/widgets/ice_toast.dart';
 import 'package:vie/core/widgets/safe_action.dart';
 import 'package:vie/features/finances/domain/entities/account_entity.dart';
 import 'package:vie/features/finances/presentation/controllers/finances_providers.dart';
@@ -261,15 +263,27 @@ class _AccountFormSheetState extends ConsumerState<_AccountFormSheet> {
       confirmLabel: 'Archivar',
     );
     if (!confirmed || !mounted) return;
+    final repo = ref.read(financesRepositoryProvider);
     final archived = await runSafeAction(
       context,
-      () => ref.read(financesRepositoryProvider).archiveAccount(existing.id),
+      () => repo.archiveAccount(existing.id),
       fallbackMessage: 'No se pudo archivar la cuenta.',
     );
-    if (archived && mounted) {
-      Navigator.of(context).pop();
-      widget.onArchived?.call();
-    }
+    if (!archived || !mounted) return;
+    showIceToast(
+      context,
+      message: 'Archivada: ${existing.name}',
+      icon: LucideIcons.archive,
+      accent: AppColors.iceBlue,
+      duration: const Duration(milliseconds: 4000),
+      actionLabel: 'Deshacer',
+      onAction: () => runDetachedAction(
+        () => repo.restoreAccount(existing.id),
+        debugLabel: 'undo archive account',
+      ),
+    );
+    Navigator.of(context).pop();
+    widget.onArchived?.call();
   }
 
   Future<void> _submit() async {
@@ -304,6 +318,13 @@ class _AccountFormSheetState extends ConsumerState<_AccountFormSheet> {
       () => ref.read(financesRepositoryProvider).saveAccount(saved),
       fallbackMessage: 'No se pudo guardar la cuenta.',
     );
-    if (ok && mounted) Navigator.of(context).pop(saved);
+    if (!ok || !mounted) return;
+    showIceToast(
+      context,
+      message: widget.existing == null
+          ? 'Cuenta creada: $name'
+          : 'Cuenta guardada: $name',
+    );
+    Navigator.of(context).pop(saved);
   }
 }

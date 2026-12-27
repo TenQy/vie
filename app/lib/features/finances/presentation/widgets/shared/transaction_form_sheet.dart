@@ -506,12 +506,43 @@ class _TransactionFormSheetState extends ConsumerState<_TransactionFormSheet> {
     final repo = ref.read(financesRepositoryProvider);
     final saved = await runSafeAction(
       context,
-      () => widget.existing == null
+      () => existing == null
           ? repo.recordTransaction(tx)
           : repo.updateTransaction(tx),
       fallbackMessage: 'No se pudo guardar el movimiento.',
     );
-    if (saved && mounted) Navigator.of(context).pop();
+    if (!saved || !mounted) return;
+    final formatted = MoneyFormatter.format(
+      tx.amountCents,
+      compactZeroDecimals: true,
+    );
+    final accent = FinancesVisuals.colorForTransactionType(tx.type);
+    if (existing == null) {
+      showIceToast(
+        context,
+        message: '${tx.title} · $formatted',
+        accent: accent,
+        duration: const Duration(milliseconds: 4000),
+        actionLabel: 'Deshacer',
+        onAction: () => runDetachedAction(
+          () => repo.deleteTransaction(tx.id),
+          debugLabel: 'undo create transaction',
+        ),
+      );
+    } else {
+      showIceToast(
+        context,
+        message: 'Movimiento actualizado',
+        accent: accent,
+        duration: const Duration(milliseconds: 4000),
+        actionLabel: 'Deshacer',
+        onAction: () => runDetachedAction(
+          () => repo.updateTransaction(existing),
+          debugLabel: 'undo update transaction',
+        ),
+      );
+    }
+    Navigator.of(context).pop();
   }
 
   int _refundedPreviousCents() {
@@ -621,11 +652,25 @@ class _TransactionFormSheetState extends ConsumerState<_TransactionFormSheet> {
       icon: LucideIcons.trash2,
     );
     if (!ok || !mounted) return;
+    final repo = ref.read(financesRepositoryProvider);
     final deleted = await runSafeAction(
       context,
-      () => ref.read(financesRepositoryProvider).deleteTransaction(existing.id),
+      () => repo.deleteTransaction(existing.id),
       fallbackMessage: 'No se pudo eliminar el movimiento.',
     );
-    if (deleted && mounted) Navigator.of(context).pop();
+    if (!deleted || !mounted) return;
+    showIceToast(
+      context,
+      message: 'Eliminado: ${existing.title}',
+      icon: LucideIcons.trash2,
+      accent: AppColors.iceCoral,
+      duration: const Duration(milliseconds: 4000),
+      actionLabel: 'Deshacer',
+      onAction: () => runDetachedAction(
+        () => repo.recordTransaction(existing),
+        debugLabel: 'undo delete transaction',
+      ),
+    );
+    Navigator.of(context).pop();
   }
 }

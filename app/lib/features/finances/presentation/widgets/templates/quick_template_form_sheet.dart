@@ -9,6 +9,7 @@ import 'package:vie/core/utils/money_input_formatter.dart';
 import 'package:vie/core/widgets/ice_bottom_sheet.dart';
 import 'package:vie/core/widgets/ice_confirm_dialog.dart';
 import 'package:vie/core/widgets/ice_primary_button.dart';
+import 'package:vie/core/widgets/ice_toast.dart';
 import 'package:vie/core/widgets/safe_action.dart';
 import 'package:vie/features/finances/domain/entities/category_entity.dart';
 import 'package:vie/features/finances/domain/entities/quick_template_entity.dart';
@@ -260,14 +261,26 @@ class _QuickTemplateFormSheetState
       icon: LucideIcons.trash2,
     );
     if (!ok || !mounted) return;
+    final repo = ref.read(financesRepositoryProvider);
     final deleted = await runSafeAction(
       context,
-      () => ref
-          .read(financesRepositoryProvider)
-          .deleteQuickTemplate(existing.id),
+      () => repo.deleteQuickTemplate(existing.id),
       fallbackMessage: 'No se pudo eliminar el acceso rápido.',
     );
-    if (deleted && mounted) Navigator.of(context).pop();
+    if (!deleted || !mounted) return;
+    showIceToast(
+      context,
+      message: 'Eliminado: ${existing.title}',
+      icon: LucideIcons.trash2,
+      accent: AppColors.iceCoral,
+      duration: const Duration(milliseconds: 4000),
+      actionLabel: 'Deshacer',
+      onAction: () => runDetachedAction(
+        () => repo.saveQuickTemplate(existing),
+        debugLabel: 'undo delete quick template',
+      ),
+    );
+    Navigator.of(context).pop();
   }
 
   Future<void> _submit() async {
@@ -306,6 +319,13 @@ class _QuickTemplateFormSheetState
           ),
       fallbackMessage: 'No se pudo guardar el acceso rápido.',
     );
-    if (saved && mounted) Navigator.of(context).pop();
+    if (!saved || !mounted) return;
+    showIceToast(
+      context,
+      message: widget.existing == null
+          ? 'Acceso rápido creado: $title'
+          : 'Acceso rápido guardado: $title',
+    );
+    Navigator.of(context).pop();
   }
 }
