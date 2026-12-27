@@ -40,14 +40,18 @@ void main() {
       const body = '''
 ### Novedades
 - Guarda tus finanzas en la nube.
+  Y sincroniza al instante.
 
 ### Correcciones
-- Corrige aviso duplicado.
+* Corrige aviso duplicado.
 ''';
       final sections = ChangelogParser.parseSections(body);
       expect(sections, hasLength(2));
-      expect(sections.first.title, 'Novedades');
-      expect(sections.last.title, 'Correcciones');
+      expect(
+        sections.first.items.single,
+        'Guarda tus finanzas en la nube. Y sincroniza al instante.',
+      );
+      expect(sections.last.items.single, 'Corrige aviso duplicado.');
     });
   });
 
@@ -57,6 +61,25 @@ void main() {
       expect(compareSemver('0.1.10', '0.1.2'), greaterThan(0));
       expect(compareSemver('v0.1.0', '0.1.0'), 0);
       expect(compareSemver('0.1.0', '1.0.0'), lessThan(0));
+    });
+
+    test('ranks stable releases above prereleases with the same core', () {
+      expect(compareSemver('0.2.0', '0.2.0-beta.1'), greaterThan(0));
+      expect(compareSemver('0.2.0-beta.2', '0.2.0-beta.1'), greaterThan(0));
+      expect(compareSemver('0.2.0-alpha', '0.2.0-beta'), lessThan(0));
+      expect(compareSemver('0.2.0-beta.1', '0.2.0-beta.1'), 0);
+    });
+  });
+
+  group('DownloadCancelToken', () {
+    test('invokes onCancel callback once when cancelled', () {
+      final token = DownloadCancelToken();
+      var calls = 0;
+      token.attachOnCancel(() => calls++);
+      token.cancel();
+      token.cancel();
+      expect(token.isCancelled, isTrue);
+      expect(calls, 1);
     });
   });
 

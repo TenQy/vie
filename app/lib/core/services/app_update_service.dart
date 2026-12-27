@@ -95,8 +95,16 @@ class ApkDownloadResult {
 
 class DownloadCancelToken {
   bool isCancelled = false;
+  VoidCallback? _onCancel;
 
-  void cancel() => isCancelled = true;
+  void attachOnCancel(VoidCallback? callback) => _onCancel = callback;
+
+  void cancel() {
+    if (isCancelled) return;
+    isCancelled = true;
+    _onCancel?.call();
+    _onCancel = null;
+  }
 }
 
 String normalizeVersion(String raw) {
@@ -107,25 +115,54 @@ String normalizeVersion(String raw) {
 }
 
 /// Returns positive if [a] > [b], negative if [a] < [b], `0` if equal.
+/// Follows SemVer precedence including prerelease tags (e.g. `0.2.0 > 0.2.0-beta.1`).
 int compareSemver(String a, String b) {
-  List<int> parts(String v) => normalizeVersion(v)
-      .split('+')
-      .first
-      .split('-')
-      .first
+  List<int> coreParts(String v) => v
       .split('.')
       .map((s) => int.tryParse(s) ?? 0)
       .toList();
 
-  final pa = parts(a);
-  final pb = parts(b);
+  (String core, List<String> pre) splitVersion(String raw) {
+    final withoutBuild = normalizeVersion(raw).split('+').first;
+    final dashIndex = withoutBuild.indexOf('-');
+    if (dashIndex == -1) return (withoutBuild, const []);
+    final core = withoutBuild.substring(0, dashIndex);
+    final preRaw = withoutBuild.substring(dashIndex + 1);
+    final pre = preRaw.isEmpty ? const <String>[] : preRaw.split('.');
+    return (core, pre);
+  }
+
+  final sa = splitVersion(a);
+  final sb = splitVersion(b);
+  final pa = coreParts(sa.$1);
+  final pb = coreParts(sb.$1);
   final len = pa.length > pb.length ? pa.length : pb.length;
   for (var i = 0; i < len; i++) {
     final va = i < pa.length ? pa[i] : 0;
     final vb = i < pb.length ? pb[i] : 0;
     if (va != vb) return va.compareTo(vb);
   }
-  return 0;
+
+  // Same core version: stable release ranks higher than any prerelease.
+  final preA = sa.$2;
+  final preB = sb.$2;
+  if (preA.isEmpty && preB.isEmpty) return 0;
+  if (preA.isEmpty) return 1;
+  if (preB.isEmpty) return -1;
+
+  final preLen = preA.length < preB.length ? preA.length : preB.length;
+  for (var i = 0; i < preLen; i++) {
+    final idA = preA[i];
+    final idB = preB[i];
+    if (idA == idB) continue;
+    final numA = int.tryParse(idA);
+    final numB = int.tryParse(idB);
+    if (numA != null && numB != null) return numA.compareTo(numB);
+    if (numA != null) return -1;
+    if (numB != null) return 1;
+    return idA.compareTo(idB);
+  }
+  return preA.length.compareTo(preB.length);
 }
 
 /// Formats bytes into compact human-readable megabytes (e.g. `14.2 MB`).
@@ -214,27 +251,37 @@ class AppUpdateService {
   }) async {
     final client = HttpClient()
       ..connectionTimeout = const Duration(seconds: 10);
+    cancelToken.attachOnCancel(() => client.close(force: true));
     File? targetFile;
     IOSink? sink;
     try {
+      if (cancelToken.isCancelled) {
+        return const ApkDownloadResult.failed(ApkDownloadFailure.cancelled);
+      }
+
       final cacheDir = await getTemporaryDirectory();
       final updatesDir = Directory('${cacheDir.path}/updates');
       if (!updatesDir.existsSync()) {
         updatesDir.createSync(recursive: true);
+      } else {
+        _pruneOldApks(updatesDir);
       }
       targetFile = File('${updatesDir.path}/Vie-v$version.apk');
-      if (targetFile.existsSync()) {
-        targetFile.deleteSync();
-      }
 
       final request = await client
           .getUrl(Uri.parse(url))
           .timeout(const Duration(seconds: 12));
+      if (cancelToken.isCancelled) {
+        return const ApkDownloadResult.failed(ApkDownloadFailure.cancelled);
+      }
       request.followRedirects = true;
       request.headers.set(HttpHeaders.userAgentHeader, 'Vie-App');
 
       final response =
           await request.close().timeout(const Duration(seconds: 15));
+      if (cancelToken.isCancelled) {
+        return const ApkDownloadResult.failed(ApkDownloadFailure.cancelled);
+      }
       if (response.statusCode != HttpStatus.ok) {
         return const ApkDownloadResult.failed(ApkDownloadFailure.error);
       }
@@ -267,18 +314,71 @@ class AppUpdateService {
       return ApkDownloadResult.success(targetFile.path);
     } on SocketException {
       await _cleanup(sink, targetFile);
-      return const ApkDownloadResult.failed(ApkDownloadFailure.offline);
+      return ApkDownloadResult.failed(
+        cancelToken.isCancelled
+            ? ApkDownloadFailure.cancelled
+            : ApkDownloadFailure.offline,
+      );
+    } on HttpException {
+      await _cleanup(sink, targetFile);
+      return ApkDownloadResult.failed(
+        cancelToken.isCancelled
+            ? ApkDownloadFailure.cancelled
+            : ApkDownloadFailure.error,
+      );
     } on TimeoutException {
       await _cleanup(sink, targetFile);
-      return const ApkDownloadResult.failed(ApkDownloadFailure.offline);
+      return ApkDownloadResult.failed(
+        cancelToken.isCancelled
+            ? ApkDownloadFailure.cancelled
+            : ApkDownloadFailure.offline,
+      );
     } catch (error) {
-      if (kDebugMode) {
+      if (kDebugMode && !cancelToken.isCancelled) {
         debugPrint('AppUpdateService downloadApk failed: $error');
       }
       await _cleanup(sink, targetFile);
-      return const ApkDownloadResult.failed(ApkDownloadFailure.error);
+      return ApkDownloadResult.failed(
+        cancelToken.isCancelled
+            ? ApkDownloadFailure.cancelled
+            : ApkDownloadFailure.error,
+      );
     } finally {
+      cancelToken.attachOnCancel(null);
       client.close(force: true);
+    }
+  }
+
+  /// Reads the version dismissed via "Omitir esta versión", if any.
+  Future<String?> getSkippedVersion() async {
+    try {
+      final file = await _prefsFile();
+      if (!file.existsSync()) return null;
+      final decoded = jsonDecode(await file.readAsString());
+      if (decoded is Map<String, dynamic>) {
+        final raw = decoded['skippedVersion'];
+        if (raw is String && raw.trim().isNotEmpty) return raw.trim();
+      }
+    } catch (error) {
+      if (kDebugMode) {
+        debugPrint('AppUpdateService getSkippedVersion failed: $error');
+      }
+    }
+    return null;
+  }
+
+  /// Persists (or clears when `null`) the skipped update version locally.
+  Future<void> setSkippedVersion(String? version) async {
+    try {
+      final file = await _prefsFile();
+      final payload = version == null || version.trim().isEmpty
+          ? <String, dynamic>{}
+          : <String, dynamic>{'skippedVersion': normalizeVersion(version)};
+      await file.writeAsString(jsonEncode(payload), flush: true);
+    } catch (error) {
+      if (kDebugMode) {
+        debugPrint('AppUpdateService setSkippedVersion failed: $error');
+      }
     }
   }
 
@@ -315,6 +415,22 @@ class AppUpdateService {
       }
       return false;
     }
+  }
+
+  Future<File> _prefsFile() async {
+    final dir = await getApplicationSupportDirectory();
+    if (!dir.existsSync()) dir.createSync(recursive: true);
+    return File('${dir.path}/update_prefs.json');
+  }
+
+  void _pruneOldApks(Directory updatesDir) {
+    try {
+      for (final entity in updatesDir.listSync()) {
+        if (entity is File && entity.path.toLowerCase().endsWith('.apk')) {
+          _safeDelete(entity);
+        }
+      }
+    } catch (_) {}
   }
 
   Future<void> _cleanup(IOSink? sink, File? file) async {

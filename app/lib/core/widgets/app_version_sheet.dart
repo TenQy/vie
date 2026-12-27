@@ -4,12 +4,11 @@ import 'package:material_ui/material_ui.dart';
 import 'package:vie/core/services/app_update_service.dart';
 import 'package:vie/core/services/changelog_parser.dart';
 import 'package:vie/core/theme/theme.dart';
-import 'package:vie/core/widgets/changelog_section_view.dart';
+import 'package:vie/core/widgets/app_update_progress_panel.dart';
 import 'package:vie/core/widgets/ice_bottom_sheet.dart';
 import 'package:vie/core/widgets/ice_ghost_button.dart';
 import 'package:vie/core/widgets/ice_primary_button.dart';
 import 'package:vie/core/widgets/ice_toast.dart';
-import 'package:vie/core/widgets/vie_logo_mark.dart';
 
 /// Prompts the user when a newer GitHub Release APK is available and handles
 /// in-app streaming download with a frosted progress bar.
@@ -27,56 +26,6 @@ Future<void> showUpdateAvailableSheet(
       release: release,
       updateService: updateService,
       simulateDownload: simulateDownload,
-    ),
-  );
-}
-
-/// Celebratory sheet shown once after updating to a newer version.
-Future<void> showWhatsNewSheet(
-  BuildContext context, {
-  required ChangelogRelease release,
-  VoidCallback? onViewAll,
-}) {
-  return showIceBottomSheet<void>(
-    context,
-    builder: (sheetContext) => Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        _UpdateSheetHeader(
-          title: 'Vie se actualizó',
-          subtitle: release.date.isEmpty
-              ? 'Versión ${release.version}'
-              : 'Versión ${release.version} · ${release.date}',
-          subtitleColor: AppColors.iceMint,
-        ),
-        if (release.sections.isNotEmpty) ...[
-          const SizedBox(height: 16),
-          ConstrainedBox(
-            constraints: const BoxConstraints(maxHeight: 280),
-            child: SingleChildScrollView(
-              child: _SectionsColumn(sections: release.sections),
-            ),
-          ),
-        ],
-        const SizedBox(height: 20),
-        IcePrimaryButton(
-          label: 'Continuar',
-          onTap: () => Navigator.of(sheetContext).pop(),
-        ),
-        if (onViewAll != null) ...[
-          const SizedBox(height: 8),
-          Center(
-            child: IceGhostButton(
-              label: 'Ver todo el historial',
-              onTap: () {
-                Navigator.of(sheetContext).pop();
-                onViewAll();
-              },
-            ),
-          ),
-        ],
-      ],
     ),
   );
 }
@@ -223,6 +172,18 @@ class _UpdateAvailableSheetState extends State<_UpdateAvailableSheet> {
     }
   }
 
+  Future<void> _skipVersion() async {
+    await widget.updateService.setSkippedVersion(widget.release.version);
+    if (!mounted) return;
+    Navigator.of(context).pop();
+    showIceToast(
+      context,
+      message: 'Se omitió v${widget.release.version}. Puedes verla en Ajustes.',
+      icon: LucideIcons.bellOff,
+      accent: AppColors.iceBlue,
+    );
+  }
+
   void _cancelDownload() {
     _cancelToken?.cancel();
     _cancelToken = null;
@@ -240,7 +201,7 @@ class _UpdateAvailableSheetState extends State<_UpdateAvailableSheet> {
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        _UpdateSheetHeader(
+        UpdateSheetHeader(
           title: 'Nueva versión disponible',
           subtitle: 'v${widget.currentVersion} → v${widget.release.version}',
           subtitleColor: AppColors.iceBlue,
@@ -251,7 +212,7 @@ class _UpdateAvailableSheetState extends State<_UpdateAvailableSheet> {
             constraints: const BoxConstraints(maxHeight: 260),
             child: SingleChildScrollView(
               child: sections.isNotEmpty
-                  ? _SectionsColumn(sections: sections)
+                  ? UpdateSectionsColumn(sections: sections)
                   : Text(
                       widget.release.notes,
                       style: AppTypography.bodyMedium.copyWith(
@@ -287,15 +248,24 @@ class _UpdateAvailableSheetState extends State<_UpdateAvailableSheet> {
               onTap: _startDownload,
             ),
             const SizedBox(height: 8),
-            Center(
-              child: IceGhostButton(
-                label: 'Más tarde',
-                onTap: () => Navigator.of(context).pop(),
-              ),
+            Wrap(
+              alignment: WrapAlignment.center,
+              spacing: 8,
+              runSpacing: 4,
+              children: [
+                IceGhostButton(
+                  label: 'Más tarde',
+                  onTap: () => Navigator.of(context).pop(),
+                ),
+                IceGhostButton(
+                  label: 'Omitir esta versión',
+                  onTap: () => unawaited(_skipVersion()),
+                ),
+              ],
             ),
           ],
         ),
-      _DownloadPhase.downloading => _DownloadProgressPanel(
+      _DownloadPhase.downloading => UpdateDownloadProgressPanel(
           key: const ValueKey('upd_dl'),
           progress: _progress,
           onCancel: _cancelDownload,
@@ -361,214 +331,5 @@ class _UpdateAvailableSheetState extends State<_UpdateAvailableSheet> {
           ],
         ),
     };
-  }
-}
-
-class _DownloadProgressPanel extends StatefulWidget {
-  final ApkDownloadProgress progress;
-  final VoidCallback onCancel;
-
-  const _DownloadProgressPanel({
-    super.key,
-    required this.progress,
-    required this.onCancel,
-  });
-
-  @override
-  State<_DownloadProgressPanel> createState() => _DownloadProgressPanelState();
-}
-
-class _DownloadProgressPanelState extends State<_DownloadProgressPanel>
-    with SingleTickerProviderStateMixin {
-  late final AnimationController _shimmerCtrl;
-
-  @override
-  void initState() {
-    super.initState();
-    _shimmerCtrl = AnimationController(
-      vsync: this,
-      duration: const Duration(milliseconds: 1250),
-    )..repeat();
-  }
-
-  @override
-  void dispose() {
-    _shimmerCtrl.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final fraction = widget.progress.fraction;
-    final pctText = fraction != null ? '${(fraction * 100).round()}%' : '';
-    final sizeText = widget.progress.totalBytes > 0
-        ? '${formatMegabytes(widget.progress.receivedBytes)} / ${formatMegabytes(widget.progress.totalBytes)}'
-        : formatMegabytes(widget.progress.receivedBytes);
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Row(
-          children: [
-            Text(
-              pctText.isEmpty ? 'Descargando...' : 'Descargando · $pctText',
-              style: AppTypography.bodyMedium.copyWith(
-                fontSize: 13,
-                fontWeight: FontWeight.w600,
-                color: AppColors.iceTextPrimary,
-              ),
-            ),
-            const Spacer(),
-            Text(
-              sizeText,
-              style: AppTypography.labelSmall.copyWith(
-                fontSize: 11.5,
-                color: AppColors.iceTextMuted,
-              ),
-            ),
-          ],
-        ),
-        const SizedBox(height: 10),
-        ClipRRect(
-          borderRadius: BorderRadius.circular(999),
-          child: SizedBox(
-            height: 10,
-            child: Stack(
-              fit: StackFit.expand,
-              children: [
-                ColoredBox(color: Colors.white.withValues(alpha: 0.08)),
-                LayoutBuilder(
-                  builder: (_, constraints) {
-                    final targetWidth = fraction != null
-                        ? constraints.maxWidth * fraction
-                        : constraints.maxWidth * 0.35;
-                    return AnimatedBuilder(
-                      animation: _shimmerCtrl,
-                      builder: (_, _) {
-                        final left = fraction != null
-                            ? 0.0
-                            : (constraints.maxWidth - targetWidth) *
-                                _shimmerCtrl.value;
-                        return Align(
-                          alignment: Alignment.centerLeft,
-                          child: Transform.translate(
-                            offset: Offset(left, 0),
-                            child: AnimatedContainer(
-                              duration: const Duration(milliseconds: 120),
-                              width: targetWidth,
-                              height: 10,
-                              decoration: BoxDecoration(
-                                borderRadius: BorderRadius.circular(999),
-                                gradient: const LinearGradient(
-                                  colors: [
-                                    AppColors.iceBlue,
-                                    AppColors.iceLight,
-                                    AppColors.iceBlue,
-                                  ],
-                                ),
-                              ),
-                              child: ClipRRect(
-                                borderRadius: BorderRadius.circular(999),
-                                child: FractionallySizedBox(
-                                  widthFactor: 0.45,
-                                  heightFactor: 1.0,
-                                  alignment: Alignment(
-                                    -1.8 + (_shimmerCtrl.value * 3.6),
-                                    0,
-                                  ),
-                                  child: DecoratedBox(
-                                    decoration: BoxDecoration(
-                                      gradient: LinearGradient(
-                                        colors: [
-                                          Colors.white.withValues(alpha: 0.0),
-                                          Colors.white.withValues(alpha: 0.45),
-                                          Colors.white.withValues(alpha: 0.0),
-                                        ],
-                                      ),
-                                    ),
-                                  ),
-                                ),
-                              ),
-                            ),
-                          ),
-                        );
-                      },
-                    );
-                  },
-                ),
-              ],
-            ),
-          ),
-        ),
-        const SizedBox(height: 10),
-        Center(
-          child: IceGhostButton(
-            label: 'Cancelar',
-            onTap: widget.onCancel,
-          ),
-        ),
-      ],
-    );
-  }
-}
-
-class _UpdateSheetHeader extends StatelessWidget {
-  final String title;
-  final String subtitle;
-  final Color subtitleColor;
-
-  const _UpdateSheetHeader({
-    required this.title,
-    required this.subtitle,
-    required this.subtitleColor,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Row(
-      children: [
-        const VieLogoMark(size: 40),
-        const SizedBox(width: 12),
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                title,
-                style: AppTypography.titleLarge.copyWith(fontSize: 20),
-              ),
-              const SizedBox(height: 2),
-              Text(
-                subtitle,
-                style: AppTypography.labelSmall.copyWith(
-                  color: subtitleColor,
-                  fontSize: 12,
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
-            ],
-          ),
-        ),
-      ],
-    );
-  }
-}
-
-class _SectionsColumn extends StatelessWidget {
-  final List<ChangelogSection> sections;
-
-  const _SectionsColumn({required this.sections});
-
-  @override
-  Widget build(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        for (var i = 0; i < sections.length; i++) ...[
-          ChangelogSectionView(section: sections[i], compact: true),
-          if (i < sections.length - 1) const SizedBox(height: 16),
-        ],
-      ],
-    );
   }
 }

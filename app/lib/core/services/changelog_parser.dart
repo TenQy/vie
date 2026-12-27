@@ -25,66 +25,38 @@ abstract final class ChangelogParser {
     r'^##\s+\[([^\]]+)\](?:\s*-\s*(.+))?$',
   );
   static final _sectionHeader = RegExp(r'^###\s+(.+)$');
-  static final _bulletLine = RegExp(r'^-\s+(.+)$');
+  static final _bulletLine = RegExp(r'^[-*]\s+(.+)$');
 
   static List<ChangelogRelease> parse(String markdown) {
     final releases = <ChangelogRelease>[];
     String? currentVersion;
     var currentDate = '';
-    var currentSections = <ChangelogSection>[];
-    String? currentSectionTitle;
-    var currentItems = <String>[];
-
-    void flushSection() {
-      if (currentSectionTitle != null && currentItems.isNotEmpty) {
-        currentSections.add(
-          ChangelogSection(
-            title: currentSectionTitle!,
-            items: List.unmodifiable(currentItems),
-          ),
-        );
-      }
-      currentSectionTitle = null;
-      currentItems = <String>[];
-    }
+    var bodyLines = <String>[];
 
     void flushRelease() {
-      flushSection();
       if (currentVersion != null) {
         releases.add(
           ChangelogRelease(
             version: currentVersion!,
             date: currentDate,
-            sections: List.unmodifiable(currentSections),
+            sections: _collectSections(bodyLines),
           ),
         );
       }
       currentVersion = null;
       currentDate = '';
-      currentSections = <ChangelogSection>[];
+      bodyLines = <String>[];
     }
 
     for (final rawLine in markdown.split('\n')) {
-      final line = rawLine.trim();
-      final releaseMatch = _releaseHeader.firstMatch(line);
+      final releaseMatch = _releaseHeader.firstMatch(rawLine.trim());
       if (releaseMatch != null) {
         flushRelease();
         currentVersion = releaseMatch.group(1)!.trim();
         currentDate = (releaseMatch.group(2) ?? '').trim();
         continue;
       }
-      if (currentVersion == null) continue;
-
-      final sectionMatch = _sectionHeader.firstMatch(line);
-      if (sectionMatch != null) {
-        flushSection();
-        currentSectionTitle = sectionMatch.group(1)!.trim();
-        continue;
-      }
-      final bulletMatch = _bulletLine.firstMatch(line);
-      if (bulletMatch != null && currentSectionTitle != null) {
-        currentItems.add(bulletMatch.group(1)!.trim());
-      }
+      if (currentVersion != null) bodyLines.add(rawLine);
     }
 
     flushRelease();
@@ -94,6 +66,10 @@ abstract final class ChangelogParser {
   /// Parses release notes body (without a `## [version]` header), such as
   /// the markdown returned by GitHub Releases.
   static List<ChangelogSection> parseSections(String markdown) {
+    return _collectSections(markdown.split('\n'));
+  }
+
+  static List<ChangelogSection> _collectSections(List<String> lines) {
     final sections = <ChangelogSection>[];
     String? currentTitle;
     var currentItems = <String>[];
@@ -111,17 +87,25 @@ abstract final class ChangelogParser {
       currentItems = <String>[];
     }
 
-    for (final rawLine in markdown.split('\n')) {
+    for (final rawLine in lines) {
       final line = rawLine.trim();
+      if (line.isEmpty) continue;
       final sectionMatch = _sectionHeader.firstMatch(line);
       if (sectionMatch != null) {
         flush();
         currentTitle = sectionMatch.group(1)!.trim();
         continue;
       }
+      if (currentTitle == null) continue;
+
       final bulletMatch = _bulletLine.firstMatch(line);
-      if (bulletMatch != null && currentTitle != null) {
+      if (bulletMatch != null) {
         currentItems.add(bulletMatch.group(1)!.trim());
+      } else if (currentItems.isNotEmpty &&
+          (rawLine.startsWith('  ') || rawLine.startsWith('\t'))) {
+        // Append wrapped continuation line to the previous bullet entry.
+        currentItems[currentItems.length - 1] =
+            '${currentItems.last} $line';
       }
     }
 

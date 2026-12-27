@@ -46,7 +46,7 @@ void showIceToast(
           _activeOnDismissed = null;
           cb?.call();
         }
-        entry.remove();
+        if (entry.mounted) entry.remove();
       },
     ),
   );
@@ -201,8 +201,10 @@ class _IceToastOverlayState extends State<_IceToastOverlay>
                           GestureDetector(
                             behavior: HitTestBehavior.opaque,
                             onTap: () {
-                              widget.onAction!();
+                              if (_dismissing) return;
+                              final action = widget.onAction!;
                               unawaited(_dismiss());
+                              action();
                             },
                             child: Container(
                               padding: const EdgeInsets.symmetric(

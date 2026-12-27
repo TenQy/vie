@@ -4,8 +4,7 @@ import 'package:material_ui/material_ui.dart';
 /// Vector brand mark for Vie ("V" superpuesta en cristal con gema champán).
 ///
 /// Renders via anti-aliased GPU [CustomPainter] so the mark stays razor-sharp
-/// at any scale (nav icons, headers, splash screen) and supports smooth color
-/// cross-fades via [colorMix] (`0.0` monochrome .. `1.0` full crystal color).
+/// at any scale (nav icons, headers, splash screen).
 class VieLogoMark extends StatelessWidget {
   final double size;
   final double rightWingProgress;
@@ -13,7 +12,6 @@ class VieLogoMark extends StatelessWidget {
   final double gemProgress;
   final double sheenProgress;
   final bool monochrome;
-  final double? colorMix;
   final Color monochromeColor;
 
   const VieLogoMark({
@@ -24,13 +22,12 @@ class VieLogoMark extends StatelessWidget {
     this.gemProgress = 1.0,
     this.sheenProgress = 0.0,
     this.monochrome = false,
-    this.colorMix,
     this.monochromeColor = const Color(0xFF8CA2BA),
   });
 
   @override
   Widget build(BuildContext context) {
-    final resolvedMix = (colorMix ?? (monochrome ? 0.0 : 1.0)).clamp(0.0, 1.0);
+    final resolvedMix = monochrome ? 0.0 : 1.0;
     return RepaintBoundary(
       child: SizedBox.square(
         dimension: size,

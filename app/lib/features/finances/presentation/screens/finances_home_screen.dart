@@ -7,6 +7,7 @@ import 'package:vie/core/widgets/app_header.dart';
 import 'package:vie/core/widgets/empty_state.dart';
 import 'package:vie/core/widgets/ice_loading_view.dart';
 import 'package:vie/core/widgets/ice_toast.dart';
+import 'package:vie/core/widgets/safe_action.dart';
 import 'package:vie/features/finances/domain/entities/account_entity.dart';
 import 'package:vie/features/finances/domain/entities/balance_check.dart';
 import 'package:vie/features/finances/domain/entities/home_alert.dart';
@@ -271,13 +272,19 @@ class _FinancesHomeScreenState extends ConsumerState<FinancesHomeScreen> {
       accent: FinancesVisuals.colorForTransactionType(template.type),
       duration: const Duration(milliseconds: 4000),
       actionLabel: 'Deshacer',
-      onAction: () async {
-        try {
-          await repo.deleteTransaction(createdTxId);
-        } catch (_) {
-          // Best-effort undo; repository error already handled safely.
-        }
-      },
+      onAction: () => runDetachedAction(
+        () async {
+          try {
+            await repo.deleteTransaction(createdTxId);
+          } catch (_) {
+            if (context.mounted) {
+              _showErrorToast(context, 'No se pudo deshacer el movimiento.');
+            }
+            rethrow;
+          }
+        },
+        debugLabel: 'undo quick template',
+      ),
       onDismissed: () {
         if (_lockedTemplateId == template.id) {
           _lockedTemplateId = null;
@@ -296,21 +303,11 @@ class _FinancesHomeScreenState extends ConsumerState<FinancesHomeScreen> {
           .executeRecurringRule(rule, occurredAt: DateTime.now());
     } on ArchivedEndpointException catch (error) {
       if (!context.mounted) return;
-      showIceToast(
-        context,
-        message: error.message,
-        icon: LucideIcons.archive,
-        accent: AppColors.iceDebtAmber,
-      );
+      _showArchivedToast(context, error.message);
       return;
     } catch (_) {
       if (!context.mounted) return;
-      showIceToast(
-        context,
-        message: 'No se pudo registrar "${rule.title}".',
-        icon: LucideIcons.triangleAlert,
-        accent: AppColors.iceCoral,
-      );
+      _showErrorToast(context, 'No se pudo registrar "${rule.title}".');
       return;
     }
     if (!context.mounted) return;
@@ -333,14 +330,13 @@ class _FinancesHomeScreenState extends ConsumerState<FinancesHomeScreen> {
   ) async {
     try {
       await ref.read(financesRepositoryProvider).skipRecurringRule(rule);
+    } on ArchivedEndpointException catch (error) {
+      if (!context.mounted) return;
+      _showArchivedToast(context, error.message);
+      return;
     } catch (_) {
       if (!context.mounted) return;
-      showIceToast(
-        context,
-        message: 'No se pudo omitir "${rule.title}".',
-        icon: LucideIcons.triangleAlert,
-        accent: AppColors.iceCoral,
-      );
+      _showErrorToast(context, 'No se pudo omitir "${rule.title}".');
       return;
     }
     if (!context.mounted) return;
@@ -349,6 +345,24 @@ class _FinancesHomeScreenState extends ConsumerState<FinancesHomeScreen> {
       message: 'Ciclo omitido: ${rule.title}',
       icon: LucideIcons.skipForward,
       accent: AppColors.iceDebtAmber,
+    );
+  }
+
+  void _showArchivedToast(BuildContext context, String message) {
+    showIceToast(
+      context,
+      message: message,
+      icon: LucideIcons.archive,
+      accent: AppColors.iceDebtAmber,
+    );
+  }
+
+  void _showErrorToast(BuildContext context, String message) {
+    showIceToast(
+      context,
+      message: message,
+      icon: LucideIcons.triangleAlert,
+      accent: AppColors.iceCoral,
     );
   }
 }

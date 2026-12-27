@@ -42,8 +42,14 @@ class _FinancesShellScreenState extends ConsumerState<FinancesShellScreen> {
     // Wait until the launch splash finishes before checking/prompting.
     await Future<void>.delayed(const Duration(milliseconds: 3200));
     if (!mounted) return;
-    final releases = await ref.read(changelogReleasesProvider.future);
-    final currentVersion = releases.isEmpty ? '0.1.0' : releases.first.version;
+
+    try {
+      await ref.read(changelogReleasesProvider.future);
+    } catch (_) {
+      // Fallback safely to currentAppVersionProvider default.
+    }
+    if (!mounted) return;
+    final currentVersion = ref.read(currentAppVersionProvider);
     final service = ref.read(appUpdateServiceProvider);
     final result = await service.checkForUpdate(currentVersion: currentVersion);
     if (!mounted ||
@@ -51,6 +57,13 @@ class _FinancesShellScreenState extends ConsumerState<FinancesShellScreen> {
         result.release == null) {
       return;
     }
+
+    final skipped = await service.getSkippedVersion();
+    if (!mounted || skipped == result.release!.version) return;
+
+    // Never stack the update prompt on top of an active modal/sheet.
+    if (ModalRoute.of(context)?.isCurrent != true) return;
+
     await showUpdateAvailableSheet(
       context,
       currentVersion: currentVersion,
