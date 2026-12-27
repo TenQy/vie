@@ -10,7 +10,7 @@ Novedades y mejoras de **Vie**, contadas de forma breve y clara.
 - Administra tus cuentas, tarjetas de débito y crédito, y apartados con meta de ahorro.
 - Registra gastos, ingresos, transferencias y pagos de tarjeta con sugerencias y vista del saldo que te quedará.
 - Programa tus gastos, transferencias e ingresos fijos en modo manual, automático o en pausa.
-- Revisa tu historial por mes, busca movimientos incluso con pequeños errores al escribir y explora el desglose por categoría.
+- Revisa tu historial por mes, busca movimientos y explora el desglose por categoría.
 - Personaliza tus categorías, recupera elementos archivados y guarda o restaura copias de seguridad desde tu celular.
 - Oculta tus saldos cuando necesites privacidad, recibe avisos útiles en Inicio y deshaz acciones por accidente.
 - Entérate dentro de la app cuando salga una nueva versión para descargarla al momento.

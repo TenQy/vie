@@ -1,0 +1,15 @@
+# Environment variables & secrets
+.env
+.env.*
+!.env.example
+
+# Android signing keys & generated release artifacts
+*.jks
+*.keystore
+key.properties
+release_notes.md
+
+# OS / editor noise
+.DS_Store
+Thumbs.db
+*.log
