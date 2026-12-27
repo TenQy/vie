@@ -1,6 +1,8 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:vie/core/providers/app_info_providers.dart';
+import 'package:vie/core/screens/changelog_screen.dart';
 import 'package:vie/core/theme/theme.dart';
 import 'package:vie/core/utils/money_formatter.dart';
 import 'package:vie/core/widgets/app_header.dart';
@@ -49,6 +51,7 @@ class FinancesSettingsScreen extends ConsumerWidget {
         ref.watch(allAccountsIncludingArchivedProvider).valueOrNull ?? const [];
     final txCount =
         (ref.watch(financeTransactionsProvider).valueOrNull ?? const []).length;
+    final appVersion = ref.watch(currentAppVersionProvider);
 
     final topPadding = MediaQuery.paddingOf(context).top + 58;
 
@@ -164,6 +167,20 @@ class FinancesSettingsScreen extends ConsumerWidget {
               title: 'Importar respaldo',
               subtitle: 'Restaurar desde un archivo .json',
               onTap: () => importFinancesBackup(context, ref),
+            ),
+            const SizedBox(height: 22),
+            const IceSectionLabel('Acerca de'),
+            const SizedBox(height: 8),
+            _SettingsRow(
+              icon: LucideIcons.sparkles,
+              accent: AppColors.iceBlue,
+              title: 'Novedades',
+              subtitle: 'Versión $appVersion',
+              onTap: () => Navigator.of(context).push(
+                MaterialPageRoute<void>(
+                  builder: (_) => const ChangelogScreen(),
+                ),
+              ),
             ),
           ],
         ),

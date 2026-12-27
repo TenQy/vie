@@ -28,6 +28,7 @@
 - **Arquitectura:** Clean Architecture por feature (`domain` Dart puro, `data`, `presentation`), offline-first con Drift/SQLite y Riverpod 2.x.
 - **Idioma:** código en **inglés**; textos de UI y docs en **español**.
 - **Tamaño:** objetivo máx. **200 líneas** por archivo y **30 líneas** por método cuando sea razonable.
+- **Changelog (`CHANGELOG.md` y `app/assets/changelog.md`):** mantener ambos sincronizados, siempre en **español**, usando únicamente las categorías necesarias (`Novedades`, `Mejoras`, `Diseño`, `Correcciones`; añadir `Eliminado` o `Cambios importantes` solo si aplica). Redactar cada punto en **lenguaje humano, corto y sin jerga técnica**, explicando qué se puede hacer con la app o qué problema se resolvió (sin nombres de clases, tablas, archivos, flags ni conceptos internos).
 - **Módulo `exercise`:** pospuesto temporalmente y oculto en navegación; **no modificarlo** salvo indicación explícita.
 - **Verificación:** al terminar cambios en código Dart, ejecutar `flutter analyze --no-fatal-infos` (0 errores, 0 advertencias) y las pruebas relevantes (`flutter test`).
 - **Auditoría post-bloque:** después de cerrar varios cambios o terminar una sección/pantalla completa, realizar una auditoría **sin modificar cómo se ve ni cómo funciona la app** revisando:
