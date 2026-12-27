@@ -8,10 +8,12 @@ import 'package:vie/core/widgets/ice_nav_chrome.dart';
 class AppNavItem {
   final IconData icon;
   final String label;
+  final Widget Function(bool isSelected)? iconBuilder;
 
   const AppNavItem({
     required this.icon,
     required this.label,
+    this.iconBuilder,
   });
 }
 
@@ -218,19 +220,21 @@ class _NavPillTab extends StatelessWidget {
             scale: isSelected ? 1.1 : 1.0,
             duration: const Duration(milliseconds: 220),
             curve: Curves.easeOutBack,
-            child: Icon(
-              item.icon,
-              color: color,
-              size: 21,
-              shadows: isSelected
-                  ? [
-                      Shadow(
-                        color: AppColors.iceBlue.withValues(alpha: 0.55),
-                        blurRadius: 10,
-                      ),
-                    ]
-                  : null,
-            ),
+            child: item.iconBuilder != null
+                ? item.iconBuilder!(isSelected)
+                : Icon(
+                    item.icon,
+                    color: color,
+                    size: 21,
+                    shadows: isSelected
+                        ? [
+                            Shadow(
+                              color: AppColors.iceBlue.withValues(alpha: 0.55),
+                              blurRadius: 10,
+                            ),
+                          ]
+                        : null,
+                  ),
           ),
           const SizedBox(height: 3),
           Text(

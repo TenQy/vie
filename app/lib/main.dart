@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:vie/core/theme/theme.dart';
 import 'package:vie/core/widgets/privacy_mode_scope.dart';
+import 'package:vie/core/widgets/vie_splash_gate.dart';
 import 'package:vie/features/finances/presentation/controllers/finances_providers.dart';
 import 'package:vie/features/finances/presentation/screens/finances_shell_screen.dart';
 
@@ -24,7 +25,7 @@ class VieApp extends ConsumerWidget {
         masked: masked,
         child: child ?? const SizedBox.shrink(),
       ),
-      home: const FinancesShellScreen(),
+      home: const VieSplashGate(child: FinancesShellScreen()),
     );
   }
 }

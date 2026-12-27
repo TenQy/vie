@@ -1,8 +1,10 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:vie/core/theme/app_colors.dart';
 import 'package:vie/core/widgets/app_bottom_nav_bar.dart';
 import 'package:vie/core/widgets/ice_background.dart';
+import 'package:vie/core/widgets/vie_logo_mark.dart';
 import 'package:vie/features/finances/presentation/controllers/finances_providers.dart';
 import 'package:vie/features/finances/presentation/widgets/shared/transaction_form_sheet.dart';
 import 'package:vie/features/finances/presentation/screens/accounts_screen.dart';
@@ -20,10 +22,17 @@ class FinancesShellScreen extends ConsumerStatefulWidget {
 class _FinancesShellScreenState extends ConsumerState<FinancesShellScreen> {
   int _tabIndex = 0;
 
-  static const _navItems = [
-    AppNavItem(icon: LucideIcons.snowflake, label: 'Inicio'),
-    AppNavItem(icon: LucideIcons.creditCard, label: 'Cuentas'),
-    AppNavItem(icon: LucideIcons.scrollText, label: 'Historial'),
+  static final _navItems = [
+    AppNavItem(
+      icon: LucideIcons.snowflake,
+      label: 'Inicio',
+      iconBuilder: (selected) => VieNavLogoIcon(
+        selected: selected,
+        inactiveColor: AppColors.iceTextMuted,
+      ),
+    ),
+    const AppNavItem(icon: LucideIcons.creditCard, label: 'Cuentas'),
+    const AppNavItem(icon: LucideIcons.scrollText, label: 'Historial'),
   ];
 
   @override
